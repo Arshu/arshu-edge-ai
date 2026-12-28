@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Module 1: Meet your GPU server | Edge AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
+<title>Module 2: Serve a model with vLLM | Edge AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202a;--ink:#e7edf4;--muted:#9aa7b6;--line:#2a3441;--accent:#5aa9ec;--accent-ink:#06121e;--code:#0a0f15;--code-ink:#e6edf5;--ok:#58c58a;--bad:#ff8a80;--warn-bg:#2b2412;--warn-line:#8a7120;--pred-bg:#14263a;--pred-line:#2f5d8f;--expl-bg:#12281d;--expl-line:#2f6b49;--src-line:#3a4554}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -182,395 +182,449 @@ body.menu .ui h2.ui-title{margin:0}
 .restable .num{text-align:right;font-variant-numeric:tabular-nums}.restable .best{color:var(--ok);font-weight:700}
 .rows .dot.off{background:var(--line)}.grptab:disabled,.side .grp-h:disabled{opacity:.4;cursor:not-allowed}
 </style></head>
-<body class="lesson" data-lesson="module-1" data-role="single">
-<header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="lessons.html" class="on">Lessons</a></nav></header>
+<body class="lesson" data-lesson="module-2" data-role="single">
+<header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="lessons.html" class="on">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
 <div class="shell">
-<nav class="side" aria-label="Sections"><a class="home" href="lessons.html">All lessons</a><div class="side-t">Your server</div>
+<nav class="side" aria-label="Sections"><a class="home" href="lessons.html">All lessons</a><div class="side-t">Serve with vLLM</div>
 <div class="bar"><div class="bar-i" id="bar"></div></div><div class="bar-t" id="bar-t"></div>
-<ol><li><a href="#module-1-meet-your-gpu-server" data-nav="module-1-meet-your-gpu-server"><input type="checkbox" tabindex="-1" disabled data-mirror="module-1-meet-your-gpu-server"> Module 1: Meet your GPU server</a></li>
-<li><a href="#1-who-and-where-am-i" data-nav="1-who-and-where-am-i"><input type="checkbox" tabindex="-1" disabled data-mirror="1-who-and-where-am-i"> 1. Who and where am I?</a></li>
-<li><a href="#2-which-gpus-does-it-have" data-nav="2-which-gpus-does-it-have"><input type="checkbox" tabindex="-1" disabled data-mirror="2-which-gpus-does-it-have"> 2. Which GPUs does it have?</a></li>
-<li><a href="#3-how-much-room-is-there" data-nav="3-how-much-room-is-there"><input type="checkbox" tabindex="-1" disabled data-mirror="3-how-much-room-is-there"> 3. How much room is there?</a></li>
-<li><a href="#4-what-is-already-installed" data-nav="4-what-is-already-installed"><input type="checkbox" tabindex="-1" disabled data-mirror="4-what-is-already-installed"> 4. What is already installed?</a></li>
-<li><a href="#5-make-a-clean-place-to-work" data-nav="5-make-a-clean-place-to-work"><input type="checkbox" tabindex="-1" disabled data-mirror="5-make-a-clean-place-to-work"> 5. Make a clean place to work</a></li>
-<li><a href="#6-is-the-gpu-usable-from-python" data-nav="6-is-the-gpu-usable-from-python"><input type="checkbox" tabindex="-1" disabled data-mirror="6-is-the-gpu-usable-from-python"> 6. Is the GPU usable from Python?</a></li>
+<ol><li><a href="#module-2-serve-a-model-with-vllm" data-nav="module-2-serve-a-model-with-vllm"><input type="checkbox" tabindex="-1" disabled data-mirror="module-2-serve-a-model-with-vllm"> Module 2: Serve a model with vLLM</a></li>
+<li><a href="#1-install-vllm" data-nav="1-install-vllm"><input type="checkbox" tabindex="-1" disabled data-mirror="1-install-vllm"> 1. Install vLLM</a></li>
+<li><a href="#2-choose-a-model-that-fits" data-nav="2-choose-a-model-that-fits"><input type="checkbox" tabindex="-1" disabled data-mirror="2-choose-a-model-that-fits"> 2. Choose a model that fits</a></li>
+<li><a href="#3-download-the-model" data-nav="3-download-the-model"><input type="checkbox" tabindex="-1" disabled data-mirror="3-download-the-model"> 3. Download the model</a></li>
+<li><a href="#4-start-the-server" data-nav="4-start-the-server"><input type="checkbox" tabindex="-1" disabled data-mirror="4-start-the-server"> 4. Start the server</a></li>
+<li><a href="#5-wait-until-it-is-ready" data-nav="5-wait-until-it-is-ready"><input type="checkbox" tabindex="-1" disabled data-mirror="5-wait-until-it-is-ready"> 5. Wait until it is ready</a></li>
+<li><a href="#6-talk-to-it" data-nav="6-talk-to-it"><input type="checkbox" tabindex="-1" disabled data-mirror="6-talk-to-it"> 6. Talk to it</a></li>
+<li><a href="#7-stop-it-and-check-the-memory" data-nav="7-stop-it-and-check-the-memory"><input type="checkbox" tabindex="-1" disabled data-mirror="7-stop-it-and-check-the-memory"> 7. Stop it and check the memory</a></li>
 <li><a href="#what-you-learned" data-nav="what-you-learned"><input type="checkbox" tabindex="-1" disabled data-mirror="what-you-learned"> What you learned</a></li><li><a href="#recap" data-nav="recap">Recap</a></li></ol><button type="button" class="btn ghost" id="reset">Reset my progress</button></nav>
 <main>
-<header class="top"><p class="eyebrow">Edge AI Learning</p><h1>Module 1: Meet your GPU server</h1>
-<p class="meta"><span>Runs on: a rented RunPod pod</span><span>About 15 minutes</span><span>Outcome: You can identify a GPU server, check its resources and prepare a clean Python environment that sees the GPU.</span></p>
+<header class="top"><p class="eyebrow">Edge AI Learning</p><h1>Module 2: Serve a model with vLLM</h1>
+<p class="meta"><span>Runs on: a rented RunPod pod</span><span>About 25 minutes</span><span>Outcome: You can start vLLM, call it through the standard chat API and stop it cleanly.</span></p>
 <div class="banner" id="helper-banner">Lesson text. Run buttons appear when the workshop helper is running on your PC.</div></header>
 <div class="ui mactarget podtarget">
 <h2 class="ui-title">The pod for this lesson</h2>
-<p class="ui-sub">The steps run on a rented RunPod pod with one GPU. Which GPU is offered, and the model, are set on <a href="setup.html#pods">Get set up</a>.</p>
-<div class="podnew"><div class="fields">
-<label class="field w6">GPU and price an hour<select class="podgpu" disabled><option>Look at the price first</option></select></label>
-<label class="field w3">Remove it after<select class="podmin"><option value="30">30 minutes</option><option value="60" selected>60 minutes</option><option value="120">2 hours</option></select></label>
-</div><div class="actions"><button type="button" class="btn alt podprices" disabled>Look at prices</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
+<p class="ui-sub">The steps run on a rented RunPod pod with one GPU. Which pod is rented, and the model, are set on <a href="setup.html#pods">Get set up</a>.</p>
+<div class="podnew"><p class="podplan"></p>
+<p class="ui-sub">Choose another pod on <a href="setup.html#pods">Get set up</a>.</p>
+<div class="actions"><button type="button" class="btn alt podprices" disabled>Look again</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
 <div class="podlive" hidden><p class="podsays"></p><div class="actions"><button type="button" class="btn danger podremove">Remove the pod</button></div></div>
 <p class="macstate podstate" role="status">Renting and running work only with the workshop skill running.</p></div>
 
-<section class="sec" id="module-1-meet-your-gpu-server" data-sec="module-1-meet-your-gpu-server">
-<header class="sec-h"><span class="kicker">Introduction</span><label class="done"><input type="checkbox" data-done="module-1-meet-your-gpu-server"> I have done this</label></header>
-<div class="box predict" data-predict="module-1-meet-your-gpu-server"><div class="box-h">Predict first</div><p>Before you start: what do you want to know about a server before you put a model on it?</p>
+<section class="sec" id="module-2-serve-a-model-with-vllm" data-sec="module-2-serve-a-model-with-vllm">
+<header class="sec-h"><span class="kicker">Introduction</span><label class="done"><input type="checkbox" data-done="module-2-serve-a-model-with-vllm"> I have done this</label></header>
+<div class="box predict" data-predict="module-2-serve-a-model-with-vllm"><div class="box-h">Predict first</div><p>A single-user server such as llama-server already answers requests. What do you expect a server built for many users to do differently?</p>
 <textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Which <strong>GPUs</strong> it has and how much memory each has, which <strong>driver</strong> and CUDA version it supports, and how much <strong>disk, RAM and CPU</strong> is left. Those decide which models and software can run.</p>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Handle <strong>many requests at the same time</strong> by batching them into the same pass over the GPU, and manage GPU memory for each request&#39;s working data (the cache) so that concurrency does not run the GPU out of memory.</p>
 </div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h1>Module 1: Meet your GPU server</h1>
-<p>Running a model on the GPU in your own computer is what the <a href="https://localai.arshucs.com" target="_blank" rel="noopener noreferrer">Local AI Learning</a> workshop covers. Here the work happens on a <strong>server</strong>: a Linux machine with one or more NVIDIA GPUs that you reach over the network. It is where models are served to many users at once. Your server is a GPU pod rented from RunPod: you start it in the box at the top of this lesson, and you remove it when you finish. In this module you look at the server before you put anything on it, and prepare a clean place to work.</p>
-<figure class="code" data-code-id="module-1-meet-your-gpu-server.c1">
-<figcaption><span class="lang">output / diagram</span><button type="button" class="copy" data-copy="module-1-meet-your-gpu-server.c1">Copy</button></figcaption>
-<pre><code>this PC               the network               the server
-your browser  ------- SSH ------------------&gt;  a Linux shell
-the lesson page                                 GPUs, driver, CUDA, disk</code></pre>
-</figure><p>Every step below runs on the server, not on your PC. The page sends it there for you; if you work by hand, type the same commands in an SSH session.</p>
-</div><template class="srcraw" data-section="module-1-meet-your-gpu-server"># Module 1: Meet your GPU server
+<div class="md"><h1>Module 2: Serve a model with vLLM</h1>
+<p>You may have served a model on your own PC with <code>llama-server</code>. A real server has to answer many people at once, quickly. <strong>vLLM</strong> is a serving engine built for that: it keeps the model in GPU memory, packs many requests into the same pass over the GPU, and speaks the same chat API format as hosted AI services. In this module you start it on the server, wait until it is ready, talk to it, and shut it down cleanly.</p>
+<figure class="code" data-code-id="module-2-serve-a-model-with-vllm.c1">
+<figcaption><span class="lang">output / diagram</span><button type="button" class="copy" data-copy="module-2-serve-a-model-with-vllm.c1">Copy</button></figcaption>
+<pre><code>many callers          vLLM                         the GPU
+  request 1  \                                    weights  (fixed)
+  request 2   &gt;---&gt;  batches them together  ---&gt;  cache    (grows per request)
+  request 3  /        one HTTP API                work space</code></pre>
+</figure><p>All steps run on the server (the rented pod), in the folder and environment from Module 1.</p>
+<p><strong>The pod:</strong> a new pod starts empty, so the helper first prepares it with what this module builds on (the environment from Module 1 and the packages from the earlier modules). Only what is missing is installed, and the steps are shown as they run.</p>
+</div><template class="srcraw" data-section="module-2-serve-a-model-with-vllm"># Module 2: Serve a model with vLLM
 
-Running a model on the GPU in your own computer is what the [Local AI Learning](https://localai.arshucs.com) workshop covers. Here the work happens on a **server**: a Linux machine with one or more NVIDIA GPUs that you reach over the network. It is where models are served to many users at once. Your server is a GPU pod rented from RunPod: you start it in the box at the top of this lesson, and you remove it when you finish. In this module you look at the server before you put anything on it, and prepare a clean place to work.
+You may have served a model on your own PC with `llama-server`. A real server has to answer many people at once, quickly. **vLLM** is a serving engine built for that: it keeps the model in GPU memory, packs many requests into the same pass over the GPU, and speaks the same chat API format as hosted AI services. In this module you start it on the server, wait until it is ready, talk to it, and shut it down cleanly.
 
 ```text
-this PC               the network               the server
-your browser  ------- SSH ------------------&gt;  a Linux shell
-the lesson page                                 GPUs, driver, CUDA, disk
+many callers          vLLM                         the GPU
+  request 1  \                                    weights  (fixed)
+  request 2   &gt;---&gt;  batches them together  ---&gt;  cache    (grows per request)
+  request 3  /        one HTTP API                work space
 ```
 
-Every step below runs on the server, not on your PC. The page sends it there for you; if you work by hand, type the same commands in an SSH session.
+All steps run on the server (the rented pod), in the folder and environment from Module 1.
+
+**The pod:** a new pod starts empty, so the helper first prepares it with what this module builds on (the environment from Module 1 and the packages from the earlier modules). Only what is missing is installed, and the steps are shown as they run.
 
 </template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>On a rented pod you are usually the only user and the machine starts clean. On a shared server other people&#39;s work may already be running, so never stop or delete anything you did not start yourself.</p>
+<div class="box watch"><div class="box-h">Watch out</div><p>Everything here runs on the rented pod, not in your PC&#39;s own terminal.</p>
 </div>
-<div class="box explain"><div class="box-h">In plain words</div><p>A server is the same stack as your PC (GPU, driver, CUDA, program) but shared, bigger and reached over the network. The habit this module teaches is to <strong>look before you install</strong>: a few read-only commands save an hour of debugging later.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p>Serving is where the GPU pays off. One request at a time leaves most of the GPU idle; several together use it well. vLLM&#39;s design (continuous batching and a paged cache for each request) is about exactly that, and the numbers in its log in step 5 show the result.</p>
 </div>
 </section>
-<section class="sec" id="1-who-and-where-am-i" data-sec="1-who-and-where-am-i">
-<header class="sec-h"><span class="kicker">Step 1 of 6</span><label class="done"><input type="checkbox" data-done="1-who-and-where-am-i"> I have done this</label></header>
-<div class="box predict" data-predict="1-who-and-where-am-i"><div class="box-h">Predict first</div><p>Which of these will the first commands show: the machine&#39;s name, your user name, the Linux distribution, the kernel?</p>
+<section class="sec" id="1-install-vllm" data-sec="1-install-vllm">
+<header class="sec-h"><span class="kicker">Step 1 of 7</span><label class="done"><input type="checkbox" data-done="1-install-vllm"> I have done this</label></header>
+<div class="box predict" data-predict="1-install-vllm"><div class="box-h">Predict first</div><p>Why is the vLLM install so much bigger than a normal Python package?</p>
 <textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>All four. On a cloud pod the user is often <code>root</code>, which is normal inside a pod and not something to copy on a shared server.</p>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>It brings its own build of PyTorch and the CUDA libraries, plus GPU kernels. Several gigabytes in total.</p>
 </div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>1. Who and where am I?</h2>
-<p>Ask the machine what it is and who you are on it:</p>
-<figure class="code cmd" data-code-id="1-who-and-where-am-i.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="1-who-and-where-am-i.c1">Copy</button></figcaption>
-<pre><code>hostname
-whoami
-. /etc/os-release &amp;&amp; echo &quot;$PRETTY_NAME&quot;
-uname -r</code></pre>
-</figure><div class="runbar" data-run="1-who-and-where-am-i.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">hostname
-whoami
-. /etc/os-release &amp;&amp; echo &quot;$PRETTY_NAME&quot;
-uname -r</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>You should see a hostname, a user name, a Linux distribution and a kernel version. Knowing this first saves time later: package names and paths depend on the distribution.</p>
-</div><template class="srcraw" data-section="1-who-and-where-am-i">## 1. Who and where am I?
-
-Ask the machine what it is and who you are on it:
-
-```bash
-hostname
-whoami
-. /etc/os-release &amp;&amp; echo &quot;$PRETTY_NAME&quot;
-uname -r
-```
-
-You should see a hostname, a user name, a Linux distribution and a kernel version. Knowing this first saves time later: package names and paths depend on the distribution.
-
-</template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p><code>hostname</code> names the machine, <code>whoami</code> the account you are using, <code>/etc/os-release</code> the distribution (for example Ubuntu 22.04), and <code>uname -r</code> the kernel. Commands and package names differ between distributions, so this is the first thing to know.</p>
-</div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="1-who-and-where-am-i.q1" data-answer="1"><p class="qt">Why check the Linux distribution before installing anything?</p>
-<label class="choice"><input type="radio" name="1-who-and-where-am-i.q1" value="0"> <span>It changes the GPU&#39;s speed</span></label>
-<label class="choice"><input type="radio" name="1-who-and-where-am-i.q1" value="1"> <span>Package names and paths differ between distributions</span></label>
-<label class="choice"><input type="radio" name="1-who-and-where-am-i.q1" value="2"> <span>It is required by nvidia-smi</span></label>
-<label class="choice"><input type="radio" name="1-who-and-where-am-i.q1" value="3"> <span>To pick a password</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Instructions written for one distribution may not match another.</div></div></div>
-</section>
-<section class="sec" id="2-which-gpus-does-it-have" data-sec="2-which-gpus-does-it-have">
-<header class="sec-h"><span class="kicker">Step 2 of 6</span><label class="done"><input type="checkbox" data-done="2-which-gpus-does-it-have"> I have done this</label></header>
-<div class="box predict" data-predict="2-which-gpus-does-it-have"><div class="box-h">Predict first</div><p>Which number will matter most when you decide which model to put on this GPU?</p>
-<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p><strong>memory.total</strong>. The model&#39;s weights must fit in GPU memory with room left for the working data of each request.</p>
-</div></div>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>2. Which GPUs does it have?</h2>
-<figure class="code cmd" data-code-id="2-which-gpus-does-it-have.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="2-which-gpus-does-it-have.c1">Copy</button></figcaption>
-<pre><code>nvidia-smi -L</code></pre>
-</figure><div class="runbar" data-run="2-which-gpus-does-it-have.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">nvidia-smi -L</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>One line per GPU, numbered from 0, exactly like on your PC. Now the details you will need for every later decision:</p>
-<figure class="code cmd" data-code-id="2-which-gpus-does-it-have.c2">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="2-which-gpus-does-it-have.c2">Copy</button></figcaption>
-<pre><code>nvidia-smi --query-gpu=index,name,memory.total,memory.used,driver_version --format=csv</code></pre>
-</figure><div class="runbar" data-run="2-which-gpus-does-it-have.c2" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">nvidia-smi --query-gpu=index,name,memory.total,memory.used,driver_version --format=csv</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Memory decides which models fit. The driver version decides which CUDA versions the software on this server can use:</p>
-<figure class="code cmd" data-code-id="2-which-gpus-does-it-have.c3">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="2-which-gpus-does-it-have.c3">Copy</button></figcaption>
-<pre><code>nvidia-smi | grep -E &quot;CUDA (UMD )?Version&quot;</code></pre>
-</figure><div class="runbar" data-run="2-which-gpus-does-it-have.c3" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">nvidia-smi | grep -E &quot;CUDA (UMD )?Version&quot;</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="2-which-gpus-does-it-have">## 2. Which GPUs does it have?
-
-```bash
-nvidia-smi -L
-```
-
-One line per GPU, numbered from 0, exactly like on your PC. Now the details you will need for every later decision:
-
-```bash
-nvidia-smi --query-gpu=index,name,memory.total,memory.used,driver_version --format=csv
-```
-
-Memory decides which models fit. The driver version decides which CUDA versions the software on this server can use:
-
-```bash
-nvidia-smi | grep -E &quot;CUDA (UMD )?Version&quot;
-```
-
-</template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>A rented pod can have fewer GPUs than you expect, or already show memory in use if it is shared. Read <code>memory.used</code> before you plan.</p>
-</div>
-<div class="box explain"><div class="box-h">In plain words</div><p><code>-L</code> lists the GPUs by index, <code>--query-gpu</code> prints the fields you ask for as a table, and the header line tells the CUDA version the driver supports. It is the same tool you may know from a PC with an NVIDIA card, now on the server. If <code>nvidia-smi</code> fails here, nothing later will work, so stop and fix the server first.</p>
-</div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="2-which-gpus-does-it-have.q1" data-answer="1"><p class="qt">`nvidia-smi` says it cannot communicate with the driver. What do you conclude?</p>
-<label class="choice"><input type="radio" name="2-which-gpus-does-it-have.q1" value="0"> <span>The model is too big</span></label>
-<label class="choice"><input type="radio" name="2-which-gpus-does-it-have.q1" value="1"> <span>The server&#39;s driver or GPU access is broken, so stop and fix that first</span></label>
-<label class="choice"><input type="radio" name="2-which-gpus-does-it-have.q1" value="2"> <span>Python is missing</span></label>
-<label class="choice"><input type="radio" name="2-which-gpus-does-it-have.q1" value="3"> <span>The disk is full</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Everything above the driver depends on it.</div></div></div>
-</section>
-<section class="sec" id="3-how-much-room-is-there" data-sec="3-how-much-room-is-there">
-<header class="sec-h"><span class="kicker">Step 3 of 6</span><label class="done"><input type="checkbox" data-done="3-how-much-room-is-there"> I have done this</label></header>
-<div class="box predict" data-predict="3-how-much-room-is-there"><div class="box-h">Predict first</div><p>Why does the disk matter for a model server?</p>
-<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Model files are several to hundreds of gigabytes, and the software with its CUDA libraries is several gigabytes more. A full disk stops a download half way.</p>
-</div></div>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>3. How much room is there?</h2>
-<p>A model server needs CPU threads, RAM to stage the weights, and disk for the model files and the software:</p>
-<figure class="code cmd" data-code-id="3-how-much-room-is-there.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="3-how-much-room-is-there.c1">Copy</button></figcaption>
-<pre><code>nproc
-free -h
-df -h &quot;$HOME&quot;</code></pre>
-</figure><div class="runbar" data-run="3-how-much-room-is-there.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">nproc
-free -h
-df -h &quot;$HOME&quot;</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Read the <strong>Avail</strong> column of <code>free</code> and of <code>df</code>. Models are large: leave at least 20 GB of disk free before you continue.</p>
-</div><template class="srcraw" data-section="3-how-much-room-is-there">## 3. How much room is there?
-
-A model server needs CPU threads, RAM to stage the weights, and disk for the model files and the software:
-
-```bash
-nproc
-free -h
-df -h &quot;$HOME&quot;
-```
-
-Read the **Avail** column of `free` and of `df`. Models are large: leave at least 20 GB of disk free before you continue.
-
-</template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p><code>nproc</code> counts CPU threads, <code>free -h</code> shows RAM (look at <strong>available</strong>, not free), and <code>df -h</code> shows the disk of your home folder. A pod&#39;s disk is usually small by default, which is why this check comes before the downloads.</p>
-</div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="3-how-much-room-is-there.q1" data-answer="2"><p class="qt">Which column of `free -h` tells you how much memory a new program can use?</p>
-<label class="choice"><input type="radio" name="3-how-much-room-is-there.q1" value="0"> <span>total</span></label>
-<label class="choice"><input type="radio" name="3-how-much-room-is-there.q1" value="1"> <span>used</span></label>
-<label class="choice"><input type="radio" name="3-how-much-room-is-there.q1" value="2"> <span>available</span></label>
-<label class="choice"><input type="radio" name="3-how-much-room-is-there.q1" value="3"> <span>shared</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>`available` already counts memory the system can reclaim.</div></div></div>
-</section>
-<section class="sec" id="4-what-is-already-installed" data-sec="4-what-is-already-installed">
-<header class="sec-h"><span class="kicker">Step 4 of 6</span><label class="done"><input type="checkbox" data-done="4-what-is-already-installed"> I have done this</label></header>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>4. What is already installed?</h2>
-<figure class="code cmd" data-code-id="4-what-is-already-installed.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="4-what-is-already-installed.c1">Copy</button></figcaption>
-<pre><code>python3 --version
-pip --version
-curl --version | head -1
-git --version
-gcc --version | head -1</code></pre>
-</figure><div class="runbar" data-run="4-what-is-already-installed.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">python3 --version
-pip --version
-curl --version | head -1
-git --version
-gcc --version | head -1</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Everything here is only read. Python 3.11 or newer is needed. <code>gcc</code> is a C compiler: the serving software compiles small GPU helper programs when it starts, so a server without one fails later with a confusing message. On Ubuntu, <code>apt install build-essential</code> adds it.</p>
-</div><template class="srcraw" data-section="4-what-is-already-installed">## 4. What is already installed?
-
-```bash
-python3 --version
-pip --version
-curl --version | head -1
-git --version
-gcc --version | head -1
-```
-
-Everything here is only read. Python 3.11 or newer is needed. `gcc` is a C compiler: the serving software compiles small GPU helper programs when it starts, so a server without one fails later with a confusing message. On Ubuntu, `apt install build-essential` adds it.
-
-</template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p>Only reading again. Python 3.11 or newer is needed by the packages in later modules. A C compiler (<code>gcc</code>) is needed too, because serving software compiles small GPU helper programs when it starts. If something is missing, say so now, not after a 10-minute install.</p>
-</div>
-</section>
-<section class="sec" id="5-make-a-clean-place-to-work" data-sec="5-make-a-clean-place-to-work">
-<header class="sec-h"><span class="kicker">Step 5 of 6</span><label class="done"><input type="checkbox" data-done="5-make-a-clean-place-to-work"> I have done this</label></header>
-<div class="box predict" data-predict="5-make-a-clean-place-to-work"><div class="box-h">Predict first</div><p>What is the advantage of a Python environment (venv) inside one folder, compared with installing packages into the system Python?</p>
-<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Nothing outside the folder changes, two projects cannot break each other&#39;s versions, and cleanup is deleting the folder.</p>
-</div></div>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>5. Make a clean place to work</h2>
-<p>Everything this learning path installs goes in one folder, <code>nvl</code>, in your home directory, with its own Python environment. That way nothing touches the system&#39;s Python, and removing the folder removes it all.</p>
-<figure class="code cmd" data-code-id="5-make-a-clean-place-to-work.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="5-make-a-clean-place-to-work.c1">Copy</button></figcaption>
-<pre><code>mkdir -p &quot;$HOME/nvl&quot;
-cd &quot;$HOME/nvl&quot;
-python3 -m venv venv
+<div class="md"><h2>1. Install vLLM</h2>
+<p>Go to the work folder, switch on the environment and install. This is the largest download of the path (several gigabytes), so it takes a few minutes:</p>
+<figure class="code cmd" data-code-id="1-install-vllm.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="1-install-vllm.c1">Copy</button></figcaption>
+<pre><code>cd &quot;$HOME/nvl&quot;
 . venv/bin/activate
-python --version
-pip install --quiet --upgrade pip uv
-uv --version</code></pre>
-</figure><div class="runbar" data-run="5-make-a-clean-place-to-work.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">mkdir -p &quot;$HOME/nvl&quot;
-cd &quot;$HOME/nvl&quot;
-python3 -m venv venv
+uv pip install --quiet vllm</code></pre>
+</figure><div class="runbar" data-run="1-install-vllm.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="runnote">The largest download of the path (several GB). It can take 10 minutes or more the first time.</span>
+<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
 . venv/bin/activate
-python --version
-pip install --quiet --upgrade pip uv
-uv --version</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p><code>uv</code> is a fast installer for Python packages. The later modules use it because their packages are several gigabytes.</p>
-</div><template class="srcraw" data-section="5-make-a-clean-place-to-work">## 5. Make a clean place to work
+uv pip install --quiet vllm</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Check that it installed and which version you have:</p>
+<figure class="code cmd" data-code-id="1-install-vllm.c2">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="1-install-vllm.c2">Copy</button></figcaption>
+<pre><code>python -c &quot;import vllm; print(&#39;vllm&#39;, vllm.__version__)&quot;</code></pre>
+</figure><div class="runbar" data-run="1-install-vllm.c2" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">python -c &quot;import vllm; print(&#39;vllm&#39;, vllm.__version__)&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="1-install-vllm">## 1. Install vLLM
 
-Everything this learning path installs goes in one folder, `nvl`, in your home directory, with its own Python environment. That way nothing touches the system&#39;s Python, and removing the folder removes it all.
+Go to the work folder, switch on the environment and install. This is the largest download of the path (several gigabytes), so it takes a few minutes:
 
 ```bash
-mkdir -p &quot;$HOME/nvl&quot;
 cd &quot;$HOME/nvl&quot;
-python3 -m venv venv
 . venv/bin/activate
-python --version
-pip install --quiet --upgrade pip uv
-uv --version
+uv pip install --quiet vllm
 ```
 
-`uv` is a fast installer for Python packages. The later modules use it because their packages are several gigabytes.
+Check that it installed and which version you have:
+
+```bash
+python -c &quot;import vllm; print(&#39;vllm&#39;, vllm.__version__)&quot;
+```
 
 </template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>If you open a <strong>new</strong> terminal, activate again with <code>. ~/nvl/venv/bin/activate</code>. The lesson page keeps one terminal open for you.</p>
+<div class="box watch"><div class="box-h">Watch out</div><p>Do not stop the install half way. If it is interrupted, run the same step again: it resumes from the packages already downloaded.</p>
 </div>
-<div class="box explain"><div class="box-h">In plain words</div><p><code>python3 -m venv venv</code> makes a private copy of Python&#39;s package area. <code>. venv/bin/activate</code> switches the shell to use it, and the switch lasts for the rest of this terminal, so later steps use it without repeating the activation. <code>uv</code> installs packages much faster than plain <code>pip</code>.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p><code>uv pip install vllm</code> installs vLLM and everything it depends on into the environment from Module 1. Because that is slow and large, it happens once and everything later reuses it.</p>
 </div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="5-make-a-clean-place-to-work.q1" data-answer="1"><p class="qt">You open a fresh terminal on the server. What must you do before using the packages you installed?</p>
-<label class="choice"><input type="radio" name="5-make-a-clean-place-to-work.q1" value="0"> <span>Reinstall them</span></label>
-<label class="choice"><input type="radio" name="5-make-a-clean-place-to-work.q1" value="1"> <span>Activate the environment again</span></label>
-<label class="choice"><input type="radio" name="5-make-a-clean-place-to-work.q1" value="2"> <span>Reboot the server</span></label>
-<label class="choice"><input type="radio" name="5-make-a-clean-place-to-work.q1" value="3"> <span>Nothing</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Activation applies to one shell session only.</div></div></div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="1-install-vllm.q1" data-answer="1"><p class="qt">Where does vLLM get installed?</p>
+<label class="choice"><input type="radio" name="1-install-vllm.q1" value="0"> <span>Into the system Python</span></label>
+<label class="choice"><input type="radio" name="1-install-vllm.q1" value="1"> <span>Into the venv in the nvl folder</span></label>
+<label class="choice"><input type="radio" name="1-install-vllm.q1" value="2"> <span>Onto the GPU</span></label>
+<label class="choice"><input type="radio" name="1-install-vllm.q1" value="3"> <span>Into your Windows folders</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Into the environment you made and activated in Module 1.</div></div></div>
 </section>
-<section class="sec" id="6-is-the-gpu-usable-from-python" data-sec="6-is-the-gpu-usable-from-python">
-<header class="sec-h"><span class="kicker">Step 6 of 6</span><label class="done"><input type="checkbox" data-done="6-is-the-gpu-usable-from-python"> I have done this</label></header>
-<div class="box predict" data-predict="6-is-the-gpu-usable-from-python"><div class="box-h">Predict first</div><p>nvidia-smi already showed the GPU. Why check again from Python?</p>
+<section class="sec" id="2-choose-a-model-that-fits" data-sec="2-choose-a-model-that-fits">
+<header class="sec-h"><span class="kicker">Step 2 of 7</span><label class="done"><input type="checkbox" data-done="2-choose-a-model-that-fits"> I have done this</label></header>
+<div class="box predict" data-predict="2-choose-a-model-that-fits"><div class="box-h">Predict first</div><p>A 7-billion-parameter model stored at 2 bytes per parameter: how much memory do the weights alone need?</p>
 <textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p><code>nvidia-smi</code> only proves the driver sees the GPU. This proves a program using CUDA can use it, which is what the model server will do.</p>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>About <strong>14 GB</strong>. That is why it does not fit an 8 GB GPU, and why this module uses a 1.5-billion-parameter model (about 3 GB).</p>
 </div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>6. Is the GPU usable from Python?</h2>
-<p>The last check goes one layer up from <code>nvidia-smi</code>: can a program in the new environment see the GPU through CUDA? Install the PyTorch library and ask it:</p>
-<figure class="code cmd" data-code-id="6-is-the-gpu-usable-from-python.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="6-is-the-gpu-usable-from-python.c1">Copy</button></figcaption>
-<pre><code>uv pip install --quiet torch numpy
-python -c &quot;import torch; print(&#39;torch&#39;, torch.__version__); print(&#39;cuda available:&#39;, torch.cuda.is_available()); print(&#39;gpus:&#39;, torch.cuda.device_count(), torch.cuda.get_device_name(0))&quot;</code></pre>
-</figure><div class="runbar" data-run="6-is-the-gpu-usable-from-python.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="runnote">Downloads PyTorch (about 1 to 3 GB). Takes a few minutes the first time.</span>
-<details class="preview"><summary>What will run</summary><pre><code class="script">uv pip install --quiet torch numpy
-python -c &quot;import torch; print(&#39;torch&#39;, torch.__version__); print(&#39;cuda available:&#39;, torch.cuda.is_available()); print(&#39;gpus:&#39;, torch.cuda.device_count(), torch.cuda.get_device_name(0))&quot;</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p><code>cuda available: True</code> and your GPU&#39;s name mean the whole stack works: driver, CUDA and Python.</p>
-</div><template class="srcraw" data-section="6-is-the-gpu-usable-from-python">## 6. Is the GPU usable from Python?
+<div class="md"><h2>2. Choose a model that fits</h2>
+<p>A model&#39;s weights must fit in GPU memory, and so must a working area for every request being answered. The weights alone need roughly the number of parameters times the bytes per parameter. This module uses a small model with 1.5 billion parameters, stored at 2 bytes each:</p>
+<figure class="code cmd" data-code-id="2-choose-a-model-that-fits.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="2-choose-a-model-that-fits.c1">Copy</button></figcaption>
+<pre><code>python -c &quot;print(&#39;weights about&#39;, 1.5e9 * 2 / 1e9, &#39;GB&#39;)&quot;
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader</code></pre>
+</figure><div class="runbar" data-run="2-choose-a-model-that-fits.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">python -c &quot;print(&#39;weights about&#39;, 1.5e9 * 2 / 1e9, &#39;GB&#39;)&quot;
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>If the weights are well below the GPU&#39;s memory, there is room left for the cache, which is what lets the server handle several requests at once.</p>
+</div><template class="srcraw" data-section="2-choose-a-model-that-fits">## 2. Choose a model that fits
 
-The last check goes one layer up from `nvidia-smi`: can a program in the new environment see the GPU through CUDA? Install the PyTorch library and ask it:
+A model&#39;s weights must fit in GPU memory, and so must a working area for every request being answered. The weights alone need roughly the number of parameters times the bytes per parameter. This module uses a small model with 1.5 billion parameters, stored at 2 bytes each:
 
 ```bash
-uv pip install --quiet torch numpy
-python -c &quot;import torch; print(&#39;torch&#39;, torch.__version__); print(&#39;cuda available:&#39;, torch.cuda.is_available()); print(&#39;gpus:&#39;, torch.cuda.device_count(), torch.cuda.get_device_name(0))&quot;
+python -c &quot;print(&#39;weights about&#39;, 1.5e9 * 2 / 1e9, &#39;GB&#39;)&quot;
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 ```
 
-`cuda available: True` and your GPU&#39;s name mean the whole stack works: driver, CUDA and Python.
+If the weights are well below the GPU&#39;s memory, there is room left for the cache, which is what lets the server handle several requests at once.
 
 </template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>The first install downloads a lot. If it seems stuck, wait: the step has a long time limit and prints when it finishes.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p>Weights are a fixed cost: parameters times bytes each. On top of that every request needs cache memory that grows with its length. So the real question is not only &quot;do the weights fit&quot; but &quot;how much room is left for the cache&quot;.</p>
 </div>
-<div class="box explain"><div class="box-h">In plain words</div><p>PyTorch is the library most serving software is built on. <code>torch.cuda.is_available()</code> is the quickest single test of the whole chain from driver to CUDA to Python.</p>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="2-choose-a-model-that-fits.q1" data-answer="0"><p class="qt">A GPU has 16 GB. Which model can run on it comfortably in 16-bit weights?</p>
+<label class="choice"><input type="radio" name="2-choose-a-model-that-fits.q1" value="0"> <span>A 3-billion-parameter model (about 6 GB)</span></label>
+<label class="choice"><input type="radio" name="2-choose-a-model-that-fits.q1" value="1"> <span>A 13-billion-parameter model (about 26 GB)</span></label>
+<label class="choice"><input type="radio" name="2-choose-a-model-that-fits.q1" value="2"> <span>A 70-billion-parameter model</span></label>
+<label class="choice"><input type="radio" name="2-choose-a-model-that-fits.q1" value="3"> <span>Any model</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Weights plus cache must fit: 6 GB leaves room, 26 GB does not.</div></div></div>
+</section>
+<section class="sec" id="3-download-the-model" data-sec="3-download-the-model">
+<header class="sec-h"><span class="kicker">Step 3 of 7</span><label class="done"><input type="checkbox" data-done="3-download-the-model"> I have done this</label></header>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>3. Download the model</h2>
+<p>The server would download the model itself on first start, but doing it as a separate step lets you see the size and time it takes, and means the start in the next step is only loading:</p>
+<figure class="code cmd" data-code-id="3-download-the-model.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="3-download-the-model.c1">Copy</button></figcaption>
+<pre><code>. &quot;$HOME/nvl/venv/bin/activate&quot;
+python -c &quot;from huggingface_hub import snapshot_download; print(snapshot_download(&#39;Qwen/Qwen2.5-1.5B-Instruct&#39;))&quot;
+du -sh &quot;$HOME/.cache/huggingface&quot;</code></pre>
+</figure><div class="runbar" data-run="3-download-the-model.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="runnote">About 3 GB.</span>
+<details class="preview"><summary>What will run</summary><pre><code class="script">. &quot;$HOME/nvl/venv/bin/activate&quot;
+python -c &quot;from huggingface_hub import snapshot_download; print(snapshot_download(&#39;Qwen/Qwen2.5-1.5B-Instruct&#39;))&quot;
+du -sh &quot;$HOME/.cache/huggingface&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="3-download-the-model">## 3. Download the model
+
+The server would download the model itself on first start, but doing it as a separate step lets you see the size and time it takes, and means the start in the next step is only loading:
+
+```bash
+. &quot;$HOME/nvl/venv/bin/activate&quot;
+python -c &quot;from huggingface_hub import snapshot_download; print(snapshot_download(&#39;Qwen/Qwen2.5-1.5B-Instruct&#39;))&quot;
+du -sh &quot;$HOME/.cache/huggingface&quot;
+```
+
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p>The model comes from the Hugging Face hub and is kept in a cache folder, so a second start does not download it again. Doing it in its own step separates the slow part (network) from the part you want to time (loading to the GPU).</p>
 </div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="6-is-the-gpu-usable-from-python.q1" data-answer="1"><p class="qt">`cuda available: False` although nvidia-smi works. Where is the likely problem?</p>
-<label class="choice"><input type="radio" name="6-is-the-gpu-usable-from-python.q1" value="0"> <span>The GPU is broken</span></label>
-<label class="choice"><input type="radio" name="6-is-the-gpu-usable-from-python.q1" value="1"> <span>The installed PyTorch build does not match the driver&#39;s CUDA support</span></label>
-<label class="choice"><input type="radio" name="6-is-the-gpu-usable-from-python.q1" value="2"> <span>The disk is full</span></label>
-<label class="choice"><input type="radio" name="6-is-the-gpu-usable-from-python.q1" value="3"> <span>The folder name</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>A PyTorch built for a newer CUDA than the driver supports will not use the GPU.</div></div></div>
+</section>
+<section class="sec" id="4-start-the-server" data-sec="4-start-the-server">
+<header class="sec-h"><span class="kicker">Step 4 of 7</span><label class="done"><input type="checkbox" data-done="4-start-the-server"> I have done this</label></header>
+<div class="box predict" data-predict="4-start-the-server"><div class="box-h">Predict first</div><p>Why start the server in the background and save its process number to a file?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>So this terminal stays free for the next steps, and so you can stop <strong>exactly this</strong> server later without hunting for it or touching anything else.</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>4. Start the server</h2>
+<p>Start <code>vllm serve</code> in the background, so you can keep using this terminal. Its messages go to a log file, and its process number goes to a file so that you can stop exactly this server later:</p>
+<figure class="code cmd" data-code-id="4-start-the-server.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="4-start-the-server.c1">Copy</button></figcaption>
+<pre><code>cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
+echo $! &gt; vllm.pid
+echo &quot;started, process $(cat vllm.pid)&quot;</code></pre>
+</figure><div class="runbar" data-run="4-start-the-server.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
+echo $! &gt; vllm.pid
+echo &quot;started, process $(cat vllm.pid)&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p><code>--max-model-len</code> is the longest conversation it will accept, and <code>--gpu-memory-utilization 0.85</code> lets it use at most 85 % of the GPU&#39;s memory for weights plus cache.</p>
+<p><code>VLLM_USE_FLASHINFER_SAMPLER=0</code> tells vLLM not to build an optional faster sampling kernel when it starts. That build needs a compiler whose CUDA version matches PyTorch&#39;s, and a rented server often has a different one; without the switch the start can fail with a <code>ninja</code> error in the log. The server works the same, only the sampling step is done by the standard kernel.</p>
+</div><template class="srcraw" data-section="4-start-the-server">## 4. Start the server
+
+Start `vllm serve` in the background, so you can keep using this terminal. Its messages go to a log file, and its process number goes to a file so that you can stop exactly this server later:
+
+```bash
+cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
+echo $! &gt; vllm.pid
+echo &quot;started, process $(cat vllm.pid)&quot;
+```
+
+`--max-model-len` is the longest conversation it will accept, and `--gpu-memory-utilization 0.85` lets it use at most 85 % of the GPU&#39;s memory for weights plus cache.
+
+`VLLM_USE_FLASHINFER_SAMPLER=0` tells vLLM not to build an optional faster sampling kernel when it starts. That build needs a compiler whose CUDA version matches PyTorch&#39;s, and a rented server often has a different one; without the switch the start can fail with a `ninja` error in the log. The server works the same, only the sampling step is done by the standard kernel.
+
+</template></div><!--/src-->
+<div class="box watch"><div class="box-h">Watch out</div><p>If a rented server has a different CUDA compiler from PyTorch, a start without the <code>VLLM_USE_FLASHINFER_SAMPLER=0</code> switch can fail with a <code>ninja</code> error. This is why the step carries it.</p>
+</div>
+<div class="box explain"><div class="box-h">In plain words</div><p><code>nohup ... &amp;</code> runs it detached from the terminal, <code>&gt; vllm.log 2&gt;&amp;1</code> sends everything it prints to a file, and <code>echo $! &gt; vllm.pid</code> saves its process number. The two limits matter: <code>--max-model-len</code> caps the conversation length, <code>--gpu-memory-utilization</code> caps the share of GPU memory it may use.</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="4-start-the-server.q1" data-answer="1"><p class="qt">What does --gpu-memory-utilization 0.85 limit?</p>
+<label class="choice"><input type="radio" name="4-start-the-server.q1" value="0"> <span>The GPU&#39;s temperature</span></label>
+<label class="choice"><input type="radio" name="4-start-the-server.q1" value="1"> <span>The share of GPU memory vLLM may use</span></label>
+<label class="choice"><input type="radio" name="4-start-the-server.q1" value="2"> <span>The number of users</span></label>
+<label class="choice"><input type="radio" name="4-start-the-server.q1" value="3"> <span>The download speed</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Weights, cache and work space together must stay within 85 % of the memory.</div></div></div>
+</section>
+<section class="sec" id="5-wait-until-it-is-ready" data-sec="5-wait-until-it-is-ready">
+<header class="sec-h"><span class="kicker">Step 5 of 7</span><label class="done"><input type="checkbox" data-done="5-wait-until-it-is-ready"> I have done this</label></header>
+<div class="box predict" data-predict="5-wait-until-it-is-ready"><div class="box-h">Predict first</div><p>How do you know a server is ready, without guessing a number of seconds?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>You ask it. A health address answers only when the model is loaded; the loop asks every few seconds and stops as soon as it does (or when the process has died).</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>5. Wait until it is ready</h2>
+<p>Loading takes a minute or two. The server is ready when its health address answers. This command waits for that, for up to ten minutes, and gives up early with a message if the server process has died:</p>
+<figure class="code cmd" data-code-id="5-wait-until-it-is-ready.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="5-wait-until-it-is-ready.c1">Copy</button></figcaption>
+<pre><code>timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre>
+</figure><div class="runbar" data-run="5-wait-until-it-is-ready.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Then read what the server decided about memory. These lines come from the log:</p>
+<figure class="code cmd" data-code-id="5-wait-until-it-is-ready.c2">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="5-wait-until-it-is-ready.c2">Copy</button></figcaption>
+<pre><code>grep -iE &quot;model weights|KV cache|concurrency&quot; &quot;$HOME/nvl/vllm.log&quot; | head -6</code></pre>
+</figure><div class="runbar" data-run="5-wait-until-it-is-ready.c2" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">grep -iE &quot;model weights|KV cache|concurrency&quot; &quot;$HOME/nvl/vllm.log&quot; | head -6</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>The <strong>KV cache</strong> is the working memory kept for each request. The line about maximum concurrency tells you how many full-length conversations fit at once.</p>
+</div><template class="srcraw" data-section="5-wait-until-it-is-ready">## 5. Wait until it is ready
+
+Loading takes a minute or two. The server is ready when its health address answers. This command waits for that, for up to ten minutes, and gives up early with a message if the server process has died:
+
+```bash
+timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;
+```
+
+Then read what the server decided about memory. These lines come from the log:
+
+```bash
+grep -iE &quot;model weights|KV cache|concurrency&quot; &quot;$HOME/nvl/vllm.log&quot; | head -6
+```
+
+The **KV cache** is the working memory kept for each request. The line about maximum concurrency tells you how many full-length conversations fit at once.
+
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p>Waiting for a fixed time is fragile: the first start downloads and compiles things, later ones do not. A health check is exact. The log lines then show the engine&#39;s own plan: the memory the weights took, the <strong>KV cache</strong> size in tokens, and how many full-length conversations fit at once (maximum concurrency).</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="5-wait-until-it-is-ready.q1" data-answer="1"><p class="qt">The log says maximum concurrency 21x for 4096 tokens per request. What does that mean?</p>
+<label class="choice"><input type="radio" name="5-wait-until-it-is-ready.q1" value="0"> <span>21 GPUs</span></label>
+<label class="choice"><input type="radio" name="5-wait-until-it-is-ready.q1" value="1"> <span>About 21 full-length conversations fit in the cache at once</span></label>
+<label class="choice"><input type="radio" name="5-wait-until-it-is-ready.q1" value="2"> <span>21 seconds to load</span></label>
+<label class="choice"><input type="radio" name="5-wait-until-it-is-ready.q1" value="3"> <span>21 users maximum, always</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>It is how many requests of that length fit in the cache together.</div></div></div>
+</section>
+<section class="sec" id="6-talk-to-it" data-sec="6-talk-to-it">
+<header class="sec-h"><span class="kicker">Step 6 of 7</span><label class="done"><input type="checkbox" data-done="6-talk-to-it"> I have done this</label></header>
+<div class="box predict" data-predict="6-talk-to-it"><div class="box-h">Predict first</div><p>The chat request names a model. Where did you get that exact name?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>From the previous call: <code>/v1/models</code> lists what the server offers. A client that cannot find its model should ask there first.</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>6. Talk to it</h2>
+<p>List the models the server offers. A tool written for a hosted chat service finds the name here:</p>
+<figure class="code cmd" data-code-id="6-talk-to-it.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="6-talk-to-it.c1">Copy</button></figcaption>
+<pre><code>curl -s http://127.0.0.1:8000/v1/models</code></pre>
+</figure><div class="runbar" data-run="6-talk-to-it.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">curl -s http://127.0.0.1:8000/v1/models</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Send a chat request:</p>
+<figure class="code cmd" data-code-id="6-talk-to-it.c2">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="6-talk-to-it.c2">Copy</button></figcaption>
+<pre><code>curl -s http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;In one sentence, why serve a model instead of running it once?&quot;}], &quot;max_tokens&quot;: 80}&#39;</code></pre>
+</figure><div class="runbar" data-run="6-talk-to-it.c2" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">curl -s http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;In one sentence, why serve a model instead of running it once?&quot;}], &quot;max_tokens&quot;: 80}&#39;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Now ask for the answer as a stream, the way a chat window shows words as they are written (the lines that start with <code>data:</code> arrive one after another):</p>
+<figure class="code cmd" data-code-id="6-talk-to-it.c3">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="6-talk-to-it.c3">Copy</button></figcaption>
+<pre><code>curl -sN http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Count from one to five.&quot;}], &quot;max_tokens&quot;: 40, &quot;stream&quot;: true}&#39; | head -8</code></pre>
+</figure><div class="runbar" data-run="6-talk-to-it.c3" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">curl -sN http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Count from one to five.&quot;}], &quot;max_tokens&quot;: 40, &quot;stream&quot;: true}&#39; | head -8</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="6-talk-to-it">## 6. Talk to it
+
+List the models the server offers. A tool written for a hosted chat service finds the name here:
+
+```bash
+curl -s http://127.0.0.1:8000/v1/models
+```
+
+Send a chat request:
+
+```bash
+curl -s http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;In one sentence, why serve a model instead of running it once?&quot;}], &quot;max_tokens&quot;: 80}&#39;
+```
+
+Now ask for the answer as a stream, the way a chat window shows words as they are written (the lines that start with `data:` arrive one after another):
+
+```bash
+curl -sN http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Count from one to five.&quot;}], &quot;max_tokens&quot;: 40, &quot;stream&quot;: true}&#39; | head -8
+```
+
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p>This is the same API format that hosted AI services use, so a tool built for one can use yours by changing the address. Streaming returns the answer in small pieces as they are produced: each <code>data:</code> line is one piece, and the stream ends with <code>data: [DONE]</code>.</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="6-talk-to-it.q1" data-answer="1"><p class="qt">What do you change in a tool made for a hosted chat API to use your server?</p>
+<label class="choice"><input type="radio" name="6-talk-to-it.q1" value="0"> <span>The model weights</span></label>
+<label class="choice"><input type="radio" name="6-talk-to-it.q1" value="1"> <span>The base address (and the model name)</span></label>
+<label class="choice"><input type="radio" name="6-talk-to-it.q1" value="2"> <span>Your GPU</span></label>
+<label class="choice"><input type="radio" name="6-talk-to-it.q1" value="3"> <span>Nothing, it cannot work</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>The format is the same; only the address and name differ.</div></div></div>
+</section>
+<section class="sec" id="7-stop-it-and-check-the-memory" data-sec="7-stop-it-and-check-the-memory">
+<header class="sec-h"><span class="kicker">Step 7 of 7</span><label class="done"><input type="checkbox" data-done="7-stop-it-and-check-the-memory"> I have done this</label></header>
+<div class="box predict" data-predict="7-stop-it-and-check-the-memory"><div class="box-h">Predict first</div><p>After stopping the server, what should the GPU memory in use be?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Close to what it was before you started (near 0 MiB on a quiet machine).</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>7. Stop it and check the memory</h2>
+<p>Stop the server you started, using the process number saved earlier, then confirm that the GPU memory is free again:</p>
+<figure class="code cmd" data-code-id="7-stop-it-and-check-the-memory.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="7-stop-it-and-check-the-memory.c1">Copy</button></figcaption>
+<pre><code>kill &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot;
+sleep 8
+nvidia-smi --query-gpu=memory.used --format=csv,noheader</code></pre>
+</figure><div class="runbar" data-run="7-stop-it-and-check-the-memory.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">kill &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot;
+sleep 8
+nvidia-smi --query-gpu=memory.used --format=csv,noheader</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="7-stop-it-and-check-the-memory">## 7. Stop it and check the memory
+
+Stop the server you started, using the process number saved earlier, then confirm that the GPU memory is free again:
+
+```bash
+kill &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot;
+sleep 8
+nvidia-smi --query-gpu=memory.used --format=csv,noheader
+```
+
+</template></div><!--/src-->
+<div class="box watch"><div class="box-h">Watch out</div><p>On a shared server never use <code>pkill</code> by name or kill other people&#39;s processes. Stop only what you started, by its saved process number.</p>
+</div>
+<div class="box explain"><div class="box-h">In plain words</div><p>Stopping the process by its saved number removes only your server. Checking the memory afterwards proves it let go; a server that did not stop would still hold gigabytes and block the next module.</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="7-stop-it-and-check-the-memory.q1" data-answer="1"><p class="qt">Why stop the server with the process number you saved?</p>
+<label class="choice"><input type="radio" name="7-stop-it-and-check-the-memory.q1" value="0"> <span>It is faster</span></label>
+<label class="choice"><input type="radio" name="7-stop-it-and-check-the-memory.q1" value="1"> <span>It stops exactly your server and nothing else</span></label>
+<label class="choice"><input type="radio" name="7-stop-it-and-check-the-memory.q1" value="2"> <span>It is the only way Linux allows</span></label>
+<label class="choice"><input type="radio" name="7-stop-it-and-check-the-memory.q1" value="3"> <span>It saves disk</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>On a shared machine other processes may look similar.</div></div></div>
 </section>
 <section class="sec" id="what-you-learned" data-sec="what-you-learned">
 <header class="sec-h"><span class="kicker">Summary</span><label class="done"><input type="checkbox" data-done="what-you-learned"> I have done this</label></header>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
 <div class="md"><h2>What you learned</h2>
 <ul>
-<li>how to identify a server, its GPUs, driver, CUDA support and free resources before using it</li>
-<li>how to make one folder with its own Python environment for everything that follows</li>
-<li>how to check that Python can reach the GPU</li>
+<li>how to install and start vLLM, in the background, with a log and a process file</li>
+<li>how to wait for it with its health address and read its memory decisions from the log</li>
+<li>how to call it with the standard chat API, including streaming</li>
+<li>how to stop only the server you started and confirm the memory was released</li>
 </ul>
 </div><template class="srcraw" data-section="what-you-learned">## What you learned
 
-- how to identify a server, its GPUs, driver, CUDA support and free resources before using it
-- how to make one folder with its own Python environment for everything that follows
-- how to check that Python can reach the GPU
+- how to install and start vLLM, in the background, with a log and a process file
+- how to wait for it with its health address and read its memory decisions from the log
+- how to call it with the standard chat API, including streaming
+- how to stop only the server you started and confirm the memory was released
 </template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p>These ticks show you know what you are working with and that the server can run GPU programs. Every later module starts from this folder and environment.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p>These ticks show a model served, called and stopped cleanly. Module 3 puts load on the same server and measures it.</p>
 </div>
-<div class="box evidence" data-evidence="module-1"><div class="box-h">Check what you have done</div>
-<p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run on this PC and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev"><li data-ev="0" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you identified the machine</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="1" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you listed the GPUs and their memory</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="2" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you checked CPU, memory and disk</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="3" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you made a clean Python environment</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="4" data-manual="0"><span class="ic">&middot;</span> <span class="evl">Python can use the GPU</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li></ul><button type="button" class="btn evcheck" hidden>Check now</button></div>
+<div class="box evidence" data-evidence="module-2"><div class="box-h">Check what you have done</div>
+<p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run on this PC and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev"><li data-ev="0" data-manual="0"><span class="ic">&middot;</span> <span class="evl">vLLM is installed</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="1" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the model is downloaded</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="2" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the server became ready</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="3" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you read its memory plan from the log</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="4" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you called it with the chat API</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="5" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you streamed an answer</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="6" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you stopped it and the memory was released</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li></ul><button type="button" class="btn evcheck" hidden>Check now</button></div>
 </section>
 <section class="sec recap" id="recap"><header class="sec-h"><span class="kicker">Wrap-up</span></header>
-<div class="box checks"><div class="box-h">Recap: five questions</div><div class="q" data-q="recap.q1" data-answer="0"><p class="qt">What do you look at first on a new server?</p>
-<label class="choice"><input type="radio" name="recap.q1" value="0"> <span>Its GPUs, driver, CUDA support and free disk and memory</span></label>
-<label class="choice"><input type="radio" name="recap.q1" value="1"> <span>Its price</span></label>
-<label class="choice"><input type="radio" name="recap.q1" value="2"> <span>Its colour</span></label>
-<label class="choice"><input type="radio" name="recap.q1" value="3"> <span>Nothing</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Look before you install.</div></div>
-<div class="q" data-q="recap.q2" data-answer="0"><p class="qt">Which command lists the GPUs by index?</p>
-<label class="choice"><input type="radio" name="recap.q2" value="0"> <span>nvidia-smi -L</span></label>
-<label class="choice"><input type="radio" name="recap.q2" value="1"> <span>free -h</span></label>
-<label class="choice"><input type="radio" name="recap.q2" value="2"> <span>df -h</span></label>
-<label class="choice"><input type="radio" name="recap.q2" value="3"> <span>uname -r</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>-L lists them.</div></div>
-<div class="q" data-q="recap.q3" data-answer="1"><p class="qt">Why put everything in one folder with its own environment?</p>
-<label class="choice"><input type="radio" name="recap.q3" value="0"> <span>It is required by Linux</span></label>
-<label class="choice"><input type="radio" name="recap.q3" value="1"> <span>Nothing else changes and cleanup is one deletion</span></label>
-<label class="choice"><input type="radio" name="recap.q3" value="2"> <span>It makes models faster</span></label>
-<label class="choice"><input type="radio" name="recap.q3" value="3"> <span>It saves GPU memory</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Isolation and easy cleanup.</div></div>
-<div class="q" data-q="recap.q4" data-answer="1"><p class="qt">What does torch.cuda.is_available() prove that nvidia-smi does not?</p>
-<label class="choice"><input type="radio" name="recap.q4" value="0"> <span>The disk is large</span></label>
-<label class="choice"><input type="radio" name="recap.q4" value="1"> <span>A CUDA program can use the GPU</span></label>
-<label class="choice"><input type="radio" name="recap.q4" value="2"> <span>The model is downloaded</span></label>
-<label class="choice"><input type="radio" name="recap.q4" value="3"> <span>SSH works</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>It tests the layer above the driver.</div></div>
-<div class="q" data-q="recap.q5" data-answer="1"><p class="qt">A new terminal does not find your packages. Why?</p>
-<label class="choice"><input type="radio" name="recap.q5" value="0"> <span>They were deleted</span></label>
-<label class="choice"><input type="radio" name="recap.q5" value="1"> <span>The environment is not activated in that terminal</span></label>
-<label class="choice"><input type="radio" name="recap.q5" value="2"> <span>The GPU is off</span></label>
-<label class="choice"><input type="radio" name="recap.q5" value="3"> <span>The server restarted</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Activate with . ~/nvl/venv/bin/activate.</div></div></div>
-<div class="box predict"><div class="box-h">Reflect</div><p>In your own words: which three facts about a server decide what you can run on it?</p><textarea rows="3" data-reflect="recap" placeholder="Kept on this computer"></textarea></div></section>
+<div class="box checks"><div class="box-h">Recap: five questions</div><div class="q" data-q="recap.q1" data-answer="0"><p class="qt">What makes a serving engine better than running a model once per request?</p>
+<label class="choice"><input type="radio" name="recap.q1" value="0"> <span>It batches many requests through the GPU together</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="1"> <span>It makes the model smaller</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="2"> <span>It needs no GPU</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="3"> <span>It trains the model</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Batching keeps the GPU busy.</div></div>
+<div class="q" data-q="recap.q2" data-answer="1"><p class="qt">What must fit in GPU memory?</p>
+<label class="choice"><input type="radio" name="recap.q2" value="0"> <span>Weights only</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="1"> <span>Weights plus the cache for the requests in flight</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="2"> <span>Only the prompt</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="3"> <span>Nothing</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Both, which is why long conversations and many users need more memory.</div></div>
+<div class="q" data-q="recap.q3" data-answer="1"><p class="qt">How do you know a server is ready?</p>
+<label class="choice"><input type="radio" name="recap.q3" value="0"> <span>Wait 30 seconds</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="1"> <span>Its health address answers</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="2"> <span>The GPU is hot</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="3"> <span>The log is empty</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>A health check is exact.</div></div>
+<div class="q" data-q="recap.q4" data-answer="0"><p class="qt">Where do you find the model name to put in a request?</p>
+<label class="choice"><input type="radio" name="recap.q4" value="0"> <span>/v1/models</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="1"> <span>The GPU</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="2"> <span>The log only</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="3"> <span>Nowhere</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>The models list is the source of truth.</div></div>
+<div class="q" data-q="recap.q5" data-answer="1"><p class="qt">How do you stop only your own server?</p>
+<label class="choice"><input type="radio" name="recap.q5" value="0"> <span>Restart the machine</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="1"> <span>Kill the process number you saved</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="2"> <span>pkill python</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="3"> <span>Unplug the GPU</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Saved process number, nothing else.</div></div></div>
+<div class="box predict"><div class="box-h">Reflect</div><p>In your own words: what are the two memory costs of serving a model, and which one grows with more users?</p><textarea rows="3" data-reflect="recap" placeholder="Kept on this computer"></textarea></div></section>
 <section class="sec podend" id="podend" hidden><header class="sec-h"><span class="kicker">When you finish</span></header><div class="box"><div class="box-h">Remove the rented pod</div><p>Remove it now unless you go straight on to another lesson.</p><p>A pod costs money for as long as it exists, and what you installed on it is lost when it is removed.</p><div class="row"><button type="button" class="btn" id="podend-remove">Remove the pod now</button> <button type="button" class="btn alt" id="podend-keep">Keep it for now</button></div><p class="meta" id="podend-msg"></p></div></section>
 <footer class="foot">The lesson text is original, written for this project from the public documentation of vLLM, LiteLLM and the GPU vendors&#39; tools. Predictions, explanations, warnings and questions are part of the lessons.</footer>
 </main></div>
@@ -691,11 +745,10 @@ python -c &quot;import torch; print(&#39;torch&#39;, torch.__version__); print(&
     if (!box || !helper) return;
     const role = document.body.dataset.role, count = role === 'multi' ? 2 : 1;
     const q = (s) => box.querySelector(s);
-    const state = q('.podstate'), gpu = q('.podgpu'), start = q('.podstart'), prices = q('.podprices');
-    let offers = [], timer = 0, armed = 0;
+    const state = q('.podstate'), line = q('.podplan'), start = q('.podstart'), prices = q('.podprices');
+    let plan = null, timer = 0, armed = 0;
     const say2 = (cls, text) => { state.className = 'macstate podstate ' + cls; state.textContent = text; };
     const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const option = (o) => { const el = document.createElement('option'); el.value = o.id; el.textContent = o.count + 'x ' + o.name + ', ' + o.memory + ' GB: $' + o.perHr.toFixed(2); return el; };
     const show = (rp) => {
       const p = rp.pod;
       q('.podnew').hidden = !!p; q('.podlive').hidden = !p;
@@ -706,38 +759,34 @@ python -c &quot;import torch; print(&#39;torch&#39;, torch.__version__); print(&
       if (!p.ready) timer = setTimeout(refresh, 10000);
     };
     const refresh = async () => { const r = await (await call('/api/runpod')).json(); show(r); if (r.error) say2('bad', r.error); return r; };
-    const fill = (list, pick) => { offers = list; gpu.textContent = ''; for (const o of list) gpu.append(option(o)); if (pick) gpu.value = pick; gpu.disabled = !list.length; start.disabled = !list.length; start.textContent = 'Start a pod'; armed = 0; };
-    // the pod chosen on Get set up, at today's price
-    async function chosen() {
-      say2('', 'Asking RunPod for the price...');
-      const r = await (await call('/api/runpod/quote', 'POST', { role })).json();
-      if (r.error) { fill([]); return say2('bad', r.error); }
-      fill([r.offer]); say2('', 'Price now. Nothing is rented yet.');
+    // what the pod chosen on Get set up costs now
+    async function look() {
+      armed = 0; plan = null; start.disabled = true; start.textContent = 'Start a pod';
+      line.textContent = 'Looking up what would be rented...'; say2('', '');
+      const r = await (await call('/api/runpod/plan', 'POST', { role })).json();
+      if (r.error) { line.textContent = ''; return say2('bad', r.error); }
+      plan = r.plan;
+      line.textContent = plan.name + ': ' + (plan.gpuName ? (plan.count > 1 ? plan.count + ' x ' : '') + plan.gpuName + (plan.memory ? ', ' + plan.memory + ' GB' : '') + (plan.perHr ? ', $' + plan.perHr.toFixed(2) + ' an hour' : '') + ', ' : '') + 'removed after ' + plan.minutes + ' minutes.';
+      start.disabled = !!plan.problem;
+      say2(plan.problem ? 'bad' : '', plan.problem || 'Price now. Nothing is rented yet.');
     }
-    prices.addEventListener('click', async () => {
-      say2('', 'Asking RunPod...');
-      const keep = gpu.value, r = await (await call('/api/runpod/offers', 'POST', { role })).json();
-      if (r.error) return say2('bad', r.error);
-      fill(r.offers, r.offers.some((o) => o.id === keep) ? keep : '');
-      say2('', r.offers.length ? 'Prices now. Nothing is rented yet.' : 'No suitable GPU is free right now. Try again later.');
-    });
+    prices.addEventListener('click', look);
+    // renting costs money: the first press says what it will cost, the second rents
     start.addEventListener('click', async () => {
-      const o = offers.find((x) => x.id === gpu.value), minutes = Number(q('.podmin').value);
-      if (!o) return;
-      if (Date.now() >= armed) { armed = Date.now() + 8000; start.textContent = 'Press again to rent: up to $' + (o.perHr * minutes / 60).toFixed(2); setTimeout(() => { if (Date.now() >= armed) start.textContent = 'Start a pod'; }, 8100); return; }
+      if (!plan || plan.problem) return;
+      if (Date.now() >= armed) { armed = Date.now() + 8000; start.textContent = 'Press again to rent: up to $' + (plan.perHr * plan.minutes / 60).toFixed(2); setTimeout(() => { if (Date.now() >= armed) start.textContent = 'Start a pod'; }, 8100); return; }
       armed = 0; start.textContent = 'Start a pod'; start.disabled = true; say2('', 'Renting...');
-      const r = await (await call('/api/runpod/start', 'POST', { role, gpu: o.id, minutes, maxPerHr: o.perHr })).json();
+      const r = await (await call('/api/runpod/start', 'POST', { role, maxPerHr: plan.perHr })).json();
       start.disabled = false;
-      // the offer can be gone by the time it is asked for: show today's offer again, with what RunPod said
-      if (r.error) { await chosen(); return say2('bad', r.error); }
+      // the offer can be gone by the time it is asked for: look again, and keep what RunPod said
+      if (r.error) { await look(); return say2('bad', r.error); }
       say2('', ''); show(r);
     });
-    for (const s of [gpu, q('.podmin')]) s.addEventListener('change', () => { armed = 0; start.textContent = 'Start a pod'; });
     const remove = async () => {
       say2('', 'Removing...');
       const r = await (await call('/api/runpod/remove', 'POST', {})).json();
       if (r.error) return say2('bad', r.error);
-      say2('good', 'The pod is removed. Nothing is costing money now.'); show(r);
+      show(r); await look(); say2('good', 'The pod is removed. Nothing is costing money now.');
     };
     q('.podremove').addEventListener('click', remove);
     const end = document.getElementById('podend');
@@ -749,7 +798,7 @@ python -c &quot;import torch; print(&#39;torch&#39;, torch.__version__); print(&
     refresh().then((r) => {
       if (!r.source) return say2('bad', 'No RunPod API key: add one on Get set up.');
       prices.disabled = false;
-      if (!r.pod) chosen(); else say2('', '');
+      if (!r.pod) look(); else say2('', '');
     });
   }
 

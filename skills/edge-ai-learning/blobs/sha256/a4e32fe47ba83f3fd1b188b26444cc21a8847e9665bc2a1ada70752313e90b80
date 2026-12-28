@@ -17,9 +17,11 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SshBook, BashShell } from './ssh.mjs';
-import { RunPod, ROLES } from './runpod.mjs';
+import { RunPod } from './runpod.mjs';
+import { ROLES, loadPods, choosePod, setMinutes, addPod, removePod } from './pods.mjs';
 import { allModels, addModel, removeModel, chosenModel, smallModel, chooseModel, withModel } from './models.mjs';
 import { prepareScript } from './prepare.mjs';
+import { note, summary } from './usage.mjs';
 import { resultFile } from './results.mjs';
 
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : dflt; };
@@ -115,7 +117,6 @@ function lessonTabs() {
 }
 
 const modelView = () => ({ chosen: chosenModel(LOCAL).id, small: smallModel(LOCAL).id, models: allModels(LOCAL) });
-const minGb = () => chosenModel(LOCAL).podGb;
 
 async function api(req, res, port) {
   if (!sameOrigin(req, port)) return send(res, 403, { error: 'This page is not allowed to call the helper.' });
@@ -124,6 +125,7 @@ async function api(req, res, port) {
   const post = req.method === 'POST';
 
   if (url === '/api/state') return send(res, 200, { helper: true, workspace: WORKSPACE, lab: LOCAL });
+  if (url === '/api/usage') return send(res, 200, summary(LOCAL));
   if (url === '/api/tabs') return send(res, 200, { lessons: lessonTabs() });
   if (url === '/api/record') {
     if (post) {
@@ -152,18 +154,26 @@ async function api(req, res, port) {
     if (post) {
       try {
         const body = await readBody(req);
-        if (body.add) await runpod.addPod(String(body.add));
-        else if (body.remove) runpod.removePod(String(body.remove));
-        else if (body.maxPerHr !== undefined) runpod.setMaxPerHr(body.maxPerHr);
-        else runpod.choosePod(String(body.role), String(body.id));
+        if (body.add) addPod(LOCAL, body.add);
+        else if (body.remove) removePod(LOCAL, String(body.remove));
+        else if (body.minutes) setMinutes(LOCAL, Number(body.minutes));
+        else choosePod(LOCAL, String(body.role), String(body.id));
       } catch (e) { return send(res, 400, { error: e.message }); }
     }
-    return send(res, 200, runpod.pods());
+    return send(res, 200, loadPods(LOCAL));
   }
   if (url === '/api/ssh' && !post) return send(res, 200, book.view());
   if (post && (url === '/api/ssh/connect' || url === '/api/ssh/remove')) {
-    try { const body = await readBody(req); return send(res, 200, url === '/api/ssh/remove' ? book.remove(String(body.id)) : await book.connect(body)); }
-    catch (e) { return send(res, 400, { error: e.message }); }
+    let computer = '';
+    const began = Date.now(), logged = (ok) => { if (computer) note(LOCAL, { kind: 'ssh', computer, seconds: (Date.now() - began) / 1000, ok }); };
+    try {
+      const body = await readBody(req);
+      if (url === '/api/ssh/remove') return send(res, 200, book.remove(String(body.id)));
+      computer = [body.user, body.host].filter(Boolean).join('@').slice(0, 80); // never the password
+      const r = await book.connect(body);
+      if (!r.trust) logged(true); // a question about the host's identity is not a connection yet
+      return send(res, 200, r);
+    } catch (e) { logged(false); return send(res, 400, { error: e.message }); }
   }
   if (url === '/api/runpod' && !post) {
     try { return send(res, 200, await runpod.refresh()); } catch (e) { return send(res, 200, { ...runpod.view(), error: e.message }); }
@@ -173,9 +183,9 @@ async function api(req, res, port) {
       const body = await readBody(req), role = ROLES[body.role] ? body.role : 'single';
       if (url === '/api/runpod/key') return send(res, 200, await runpod.setKey(body.key));
       if (url === '/api/runpod/forget') return send(res, 200, runpod.forgetKey());
-      if (url === '/api/runpod/offers') return send(res, 200, { offers: await runpod.offers(body.all ? 8 : minGb(), ROLES[role].count) });
-      if (url === '/api/runpod/quote') return send(res, 200, { offer: await runpod.quote(role, minGb()) });
-      if (url === '/api/runpod/start') return send(res, 200, await runpod.start({ gpu: String(body.gpu), count: ROLES[role].count, minutes: Number(body.minutes), maxPerHr: Number(body.maxPerHr), minGb: minGb(), modelGb: chosenModel(LOCAL).bytes / 2 ** 30 }));
+      if (url === '/api/runpod/offers') return send(res, 200, { offers: await runpod.offers() });
+      if (url === '/api/runpod/plan') return send(res, 200, { plan: await runpod.plan(role, chosenModel(LOCAL)) });
+      if (url === '/api/runpod/start') return send(res, 200, await runpod.start({ role, model: chosenModel(LOCAL), maxPerHr: Number(body.maxPerHr) }));
       if (url === '/api/runpod/remove') { drop(); return send(res, 200, await runpod.remove()); }
     } catch (e) { return send(res, 400, { error: e.message }); }
   }
@@ -194,7 +204,7 @@ async function api(req, res, port) {
     const emit = (o) => res.write(JSON.stringify(o) + '\n');
     emit({ t: 'start', block, session: entry.session, cwd: 'the RunPod pod' });
     if (entry.edited) emit({ t: 'out', s: 'Running your saved (edited) version of this step.', e: false });
-    const sh = shell(String(entry.session ?? 1)), seen = [];
+    const sh = shell(String(entry.session ?? 1)), seen = [], began = Date.now();
     const out = (raw, stream, replace) => { const line = raw.replace(/\u001b\[[0-9;]*[A-Za-z]/g, ''); // no terminal colour codes
     if (!replace) { seen.push(line); if (seen.length > 400) seen.shift(); } emit({ t: 'out', s: line, e: stream === 'err', r: !!replace }); };
     let result;
@@ -208,6 +218,7 @@ async function api(req, res, port) {
     }
     result = result || await sh.run(entry.script, out, { timeoutMs: (entry.timeoutSec || 600) * 1000 });
     const ev = loadEvidence(); ev[block] = { ...(entry.edited ? { edited: true } : {}), code: result.code, at: new Date().toISOString(), text: seen.join('\n').slice(-24000) }; saveEvidence(ev);
+    note(LOCAL, { kind: 'step', podId: pod.id, lesson: entry.lesson, block, seconds: (Date.now() - began) / 1000, ok: result.code === 0 });
     emit({ t: 'end', code: result.code, ms: result.ms });
     return res.end();
   }

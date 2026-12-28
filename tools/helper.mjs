@@ -21,6 +21,7 @@ import { RunPod } from './runpod.mjs';
 import { ROLES, loadPods, choosePod, setMinutes, addPod, removePod } from './pods.mjs';
 import { allModels, addModel, removeModel, chosenModel, smallModel, chooseModel, withModel } from './models.mjs';
 import { prepareScript } from './prepare.mjs';
+import { note, summary } from './usage.mjs';
 import { resultFile } from './results.mjs';
 
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : dflt; };
@@ -124,6 +125,7 @@ async function api(req, res, port) {
   const post = req.method === 'POST';
 
   if (url === '/api/state') return send(res, 200, { helper: true, workspace: WORKSPACE, lab: LOCAL });
+  if (url === '/api/usage') return send(res, 200, summary(LOCAL));
   if (url === '/api/tabs') return send(res, 200, { lessons: lessonTabs() });
   if (url === '/api/record') {
     if (post) {
@@ -162,8 +164,16 @@ async function api(req, res, port) {
   }
   if (url === '/api/ssh' && !post) return send(res, 200, book.view());
   if (post && (url === '/api/ssh/connect' || url === '/api/ssh/remove')) {
-    try { const body = await readBody(req); return send(res, 200, url === '/api/ssh/remove' ? book.remove(String(body.id)) : await book.connect(body)); }
-    catch (e) { return send(res, 400, { error: e.message }); }
+    let computer = '';
+    const began = Date.now(), logged = (ok) => { if (computer) note(LOCAL, { kind: 'ssh', computer, seconds: (Date.now() - began) / 1000, ok }); };
+    try {
+      const body = await readBody(req);
+      if (url === '/api/ssh/remove') return send(res, 200, book.remove(String(body.id)));
+      computer = [body.user, body.host].filter(Boolean).join('@').slice(0, 80); // never the password
+      const r = await book.connect(body);
+      if (!r.trust) logged(true); // a question about the host's identity is not a connection yet
+      return send(res, 200, r);
+    } catch (e) { logged(false); return send(res, 400, { error: e.message }); }
   }
   if (url === '/api/runpod' && !post) {
     try { return send(res, 200, await runpod.refresh()); } catch (e) { return send(res, 200, { ...runpod.view(), error: e.message }); }
@@ -194,7 +204,7 @@ async function api(req, res, port) {
     const emit = (o) => res.write(JSON.stringify(o) + '\n');
     emit({ t: 'start', block, session: entry.session, cwd: 'the RunPod pod' });
     if (entry.edited) emit({ t: 'out', s: 'Running your saved (edited) version of this step.', e: false });
-    const sh = shell(String(entry.session ?? 1)), seen = [];
+    const sh = shell(String(entry.session ?? 1)), seen = [], began = Date.now();
     const out = (raw, stream, replace) => { const line = raw.replace(/\u001b\[[0-9;]*[A-Za-z]/g, ''); // no terminal colour codes
     if (!replace) { seen.push(line); if (seen.length > 400) seen.shift(); } emit({ t: 'out', s: line, e: stream === 'err', r: !!replace }); };
     let result;
@@ -208,6 +218,7 @@ async function api(req, res, port) {
     }
     result = result || await sh.run(entry.script, out, { timeoutMs: (entry.timeoutSec || 600) * 1000 });
     const ev = loadEvidence(); ev[block] = { ...(entry.edited ? { edited: true } : {}), code: result.code, at: new Date().toISOString(), text: seen.join('\n').slice(-24000) }; saveEvidence(ev);
+    note(LOCAL, { kind: 'step', podId: pod.id, lesson: entry.lesson, block, seconds: (Date.now() - began) / 1000, ok: result.code === 0 });
     emit({ t: 'end', code: result.code, ms: result.ms });
     return res.end();
   }

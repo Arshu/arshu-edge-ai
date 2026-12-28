@@ -318,7 +318,7 @@ ${lesson.podAfter ? `<section class="sec podend" id="podend" hidden><header clas
 // ---------- the intro (home) and setup pages: they read about.json, nothing is guessed ----------
 const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
 
-const NAV_LINKS = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['walk.html', 'Walkthrough'], ['lessons.html', 'Lessons']];
+const NAV_LINKS = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['walk.html', 'Walkthrough'], ['lessons.html', 'Lessons'], ['analysis.html', 'Analysis']];
 const navHtml = (active) => NAV_LINKS.map(([h, t]) => `<a href="${h}"${h === active ? ' class="on"' : ''}>${t}</a>`).join('');
 function chrome(title, index, css, body, active, extraScript = '') {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} | ${esc(index.title)}</title><link rel="icon" href="data:,"><style>${css}</style></head>
@@ -457,6 +457,25 @@ dotnet run runArshuLauncher.cs -- --newterminal --harness claude --skill ${esc(a
 <p>${about.published ? `The skill comes from <a href="${esc(about.skillRepo)}" target="_blank" rel="noopener noreferrer">the project's GitHub repository</a>.` : '<strong>The skill is not published yet</strong>: you receive its folder from the person who gave you this link.'}</p>
 <div class="row"><a class="btn" href="lessons.html">Browse the lessons</a></div>`;
   return chrome('Get set up', index, css, body, 'setup.html', readText(path.join(HERE, 'sshconn.js')));
+}
+
+/** Analysis: the time and money the lessons used. Filled by build/usage.js from the helper; the website has nothing to show. */
+function analysisPage(about, index, css) {
+  const body = `
+<p class="eyebrow">${esc(about.workshop.title)}</p>
+<h1>Analysis</h1>
+<p class="lead">What the lessons used on this PC: rented RunPod pods, the steps run on them over SSH, and connections to your own computers.</p>
+<div class="hero warn usageoffline"><p>This needs the workshop skill running on your PC. See <a href="setup.html">Get set up</a>.</p></div>
+<div id="usage" hidden>
+<section class="ui"><h2 class="ui-title">RunPod pods</h2><p class="ui-sub usagetotal"></p>
+<div class="restable" data-table="pods"><table><thead><tr><th>Started</th><th>GPU</th><th>An hour</th><th>Rented for</th><th>Cost, about</th><th>Steps run</th></tr></thead><tbody></tbody></table></div>
+<p class="ui-sub">Cost is the price shown when the pod was rented times how long it existed. RunPod's own bill is the authority: it can add storage and differ slightly. Pods rented before this tab existed, or outside this workshop, are not listed.</p></section>
+<section class="ui"><h2 class="ui-title">By lesson</h2><p class="ui-sub">Time the steps themselves ran, and what that time cost. The rest of a pod's time is waiting and reading, and it is billed too.</p>
+<div class="restable" data-table="lessons"><table><thead><tr><th>Lesson</th><th>Steps run</th><th>Failed</th><th>Time running</th><th>Cost while running</th></tr></thead><tbody></tbody></table></div></section>
+<section class="ui"><h2 class="ui-title">Your computers over SSH</h2><p class="ui-sub">No lesson runs steps on these yet, so only connections are listed. They have no hourly price.</p>
+<div class="restable" data-table="ssh"><table><thead><tr><th>Computer</th><th>Connections</th><th>Failed</th><th>Time connecting</th><th>Last</th></tr></thead><tbody></tbody></table></div></section>
+</div>`;
+  return chrome('Analysis', index, css, body, 'analysis.html', readText(path.join(HERE, 'usage.js')));
 }
 
 /** The walkthrough's own page: two buttons that play the pages and check them. Nothing is rented or run on a pod. */
@@ -637,6 +656,7 @@ function main() {
   fs.writeFileSync(path.join(SITE, 'index.html'), introPage(about, index, css));
   fs.writeFileSync(path.join(SITE, 'setup.html'), setupPage(about, index, css));
   fs.writeFileSync(path.join(SITE, 'walk.html'), walkPage(about, index, css));
+  fs.writeFileSync(path.join(SITE, 'analysis.html'), analysisPage(about, index, css));
   if (!about.event.conductors?.length) console.log('  [info] event.json: no conductors given, none shown');
   if (!about.event.contact) console.log('  [info] event.json: no contact given, none shown');
   if (about.event.mode !== 'online' && !(about.event.date && about.event.venue)) console.log('  [info] event.json: an in-person session without a date and venue');

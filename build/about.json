@@ -2,8 +2,8 @@
   "note": "What the introduction page says. Only facts given by the project owner are filled in; an empty value is not shown. Nothing is guessed.",
   "status": "published",
   "published": true,
-  "skillRepo": "https://github.com/Arshu/EdgeAI",
-  "skillsRemote": "https://raw.githubusercontent.com/Arshu/EdgeAI/main/skills",
+  "skillRepo": "https://github.com/Arshu/arshu-edge-ai",
+  "skillsRemote": "https://raw.githubusercontent.com/Arshu/arshu-edge-ai/main/skills",
   "statusText": "",
   "skillName": "edge-ai-learning",
   "workshop": {

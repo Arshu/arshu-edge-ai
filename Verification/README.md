@@ -6,15 +6,15 @@ The launcher's own verification reports are at <https://launcher.arshucs.com/Ver
 
 ## Scenarios
 
-Total: the run 14 min 18 s, the clips 8 min 5 s, recordings GIF 69.8 MB and MP4 34.6 MB.
+Total: the run 14 min 19 s, the clips 8 min 4 s, recordings GIF 70.2 MB and MP4 34.3 MB.
 
 | # | Task | Document | Media | Result | Run | Clip | GIF | MP4 | Date |
 |---|------|----------|-------|--------|-----|------|-----|-----|------|
-| 00 | The introduction, then Get set up lists the models and the pods that can be chosen. | [00 win64](win64/00-introduction-and-get-set-up.md) | [media](#media-00) | win64: pass | 12 s | 12 s | 1.5 MB | 589 KB | win64: 2026-12-28 |
-| 01 | Lesson 1 is read: a prediction, a command looked at before it runs, a check question. | [01 win64](win64/01-module-1-meet-your-gpu-server.md) | [media](#media-01) | win64: pass | 16 s | 24 s | 2.3 MB | 1.3 MB | win64: 2026-12-28 |
-| 02 | Lesson 2 is read: a prediction, a command looked at before it runs, a check question. | [02 win64](win64/02-module-2-serve-with-vllm.md) | [media](#media-02) | win64: pass | 17 s | 25 s | 2.2 MB | 1.2 MB | win64: 2026-12-28 |
-| 03 | Lesson 3 is read: a prediction, a command looked at before it runs, a check question. | [03 win64](win64/03-module-3-measure-the-server.md) | [media](#media-03) | win64: pass | 17 s | 24 s | 2.1 MB | 1.0 MB | win64: 2026-12-28 |
-| 04 | Lesson 4 is read: a prediction, a command looked at before it runs, a check question. | [04 win64](win64/04-module-4-two-gpus.md) | [media](#media-04) | win64: pass | 17 s | 25 s | 2.3 MB | 1.3 MB | win64: 2026-12-28 |
+| 00 | The introduction, then Get set up lists the models and the pods that can be chosen. | [00 win64](win64/00-introduction-and-get-set-up.md) | [media](#media-00) | win64: pass | 12 s | 12 s | 1.8 MB | 722 KB | win64: 2026-12-28 |
+| 01 | Lesson 1 is read: a prediction, a command looked at before it runs, a check question. | [01 win64](win64/01-module-1-meet-your-gpu-server.md) | [media](#media-01) | win64: pass | 17 s | 24 s | 2.3 MB | 1.1 MB | win64: 2026-12-28 |
+| 02 | Lesson 2 is read: a prediction, a command looked at before it runs, a check question. | [02 win64](win64/02-module-2-serve-with-vllm.md) | [media](#media-02) | win64: pass | 17 s | 25 s | 2.3 MB | 1.1 MB | win64: 2026-12-28 |
+| 03 | Lesson 3 is read: a prediction, a command looked at before it runs, a check question. | [03 win64](win64/03-module-3-measure-the-server.md) | [media](#media-03) | win64: pass | 17 s | 24 s | 2.1 MB | 1.1 MB | win64: 2026-12-28 |
+| 04 | Lesson 4 is read: a prediction, a command looked at before it runs, a check question. | [04 win64](win64/04-module-4-two-gpus.md) | [media](#media-04) | win64: pass | 17 s | 24 s | 2.3 MB | 1.2 MB | win64: 2026-12-28 |
 | 05 | Lesson 5 is read: a prediction, a command looked at before it runs, a check question. | [05 win64](win64/05-module-5-route-and-agent.md) | [media](#media-05) | win64: pass | 17 s | 25 s | 2.5 MB | 1.4 MB | win64: 2026-12-28 |
 | 10 | The pages come from a helper that listens on this PC's own address. | [10 win64](win64/10-the-helper-answers-on-this-pc-only.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-28 |
 | 11 | A call without the page's token is refused. | [11 win64](win64/11-every-helper-call-needs-the-page-s-token.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-28 |

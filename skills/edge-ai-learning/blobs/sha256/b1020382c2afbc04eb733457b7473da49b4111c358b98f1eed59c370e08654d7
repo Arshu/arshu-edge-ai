@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Module 3: Measure the server | Edge AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
+<title>Module 4: One GPU or two? | Edge AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202a;--ink:#e7edf4;--muted:#9aa7b6;--line:#2a3441;--accent:#5aa9ec;--accent-ink:#06121e;--code:#0a0f15;--code-ink:#e6edf5;--ok:#58c58a;--bad:#ff8a80;--warn-bg:#2b2412;--warn-line:#8a7120;--pred-bg:#14263a;--pred-line:#2f5d8f;--expl-bg:#12281d;--expl-line:#2f6b49;--src-line:#3a4554}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -182,388 +182,426 @@ body.menu .ui h2.ui-title{margin:0}
 .restable .num{text-align:right;font-variant-numeric:tabular-nums}.restable .best{color:var(--ok);font-weight:700}
 .rows .dot.off{background:var(--line)}.grptab:disabled,.side .grp-h:disabled{opacity:.4;cursor:not-allowed}
 </style></head>
-<body class="lesson" data-lesson="module-3" data-role="single">
-<header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="lessons.html" class="on">Lessons</a></nav></header>
+<body class="lesson" data-lesson="module-4" data-role="multi">
+<header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="lessons.html" class="on">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
 <div class="shell">
-<nav class="side" aria-label="Sections"><a class="home" href="lessons.html">All lessons</a><div class="side-t">Measure</div>
+<nav class="side" aria-label="Sections"><a class="home" href="lessons.html">All lessons</a><div class="side-t">One GPU or two</div>
 <div class="bar"><div class="bar-i" id="bar"></div></div><div class="bar-t" id="bar-t"></div>
-<ol><li><a href="#module-3-measure-the-server" data-nav="module-3-measure-the-server"><input type="checkbox" tabindex="-1" disabled data-mirror="module-3-measure-the-server"> Module 3: Measure the server</a></li>
-<li><a href="#1-install-the-benchmark-tool" data-nav="1-install-the-benchmark-tool"><input type="checkbox" tabindex="-1" disabled data-mirror="1-install-the-benchmark-tool"> 1. Install the benchmark tool</a></li>
-<li><a href="#2-give-it-text-to-read" data-nav="2-give-it-text-to-read"><input type="checkbox" tabindex="-1" disabled data-mirror="2-give-it-text-to-read"> 2. Give it text to read</a></li>
-<li><a href="#3-start-the-model-server" data-nav="3-start-the-model-server"><input type="checkbox" tabindex="-1" disabled data-mirror="3-start-the-model-server"> 3. Start the model server</a></li>
-<li><a href="#4-start-watching-the-gpu" data-nav="4-start-watching-the-gpu"><input type="checkbox" tabindex="-1" disabled data-mirror="4-start-watching-the-gpu"> 4. Start watching the GPU</a></li>
-<li><a href="#5-run-the-benchmark" data-nav="5-run-the-benchmark"><input type="checkbox" tabindex="-1" disabled data-mirror="5-run-the-benchmark"> 5. Run the benchmark</a></li>
-<li><a href="#6-stop-watching-and-read-the-gpus-side" data-nav="6-stop-watching-and-read-the-gpus-side"><input type="checkbox" tabindex="-1" disabled data-mirror="6-stop-watching-and-read-the-gpus-side"> 6. Stop watching and read the GPU&#39;s side</a></li>
-<li><a href="#7-stop-everything-you-started" data-nav="7-stop-everything-you-started"><input type="checkbox" tabindex="-1" disabled data-mirror="7-stop-everything-you-started"> 7. Stop everything you started</a></li>
+<ol><li><a href="#module-4-one-gpu-or-two" data-nav="module-4-one-gpu-or-two"><input type="checkbox" tabindex="-1" disabled data-mirror="module-4-one-gpu-or-two"> Module 4: One GPU or two?</a></li>
+<li><a href="#1-check-the-machine" data-nav="1-check-the-machine"><input type="checkbox" tabindex="-1" disabled data-mirror="1-check-the-machine"> 1. Check the machine</a></li>
+<li><a href="#2-make-the-test-repeatable" data-nav="2-make-the-test-repeatable"><input type="checkbox" tabindex="-1" disabled data-mirror="2-make-the-test-repeatable"> 2. Make the test repeatable</a></li>
+<li><a href="#3-the-baseline-one-gpu" data-nav="3-the-baseline-one-gpu"><input type="checkbox" tabindex="-1" disabled data-mirror="3-the-baseline-one-gpu"> 3. The baseline: one GPU</a></li>
+<li><a href="#4-the-same-test-on-two-gpus" data-nav="4-the-same-test-on-two-gpus"><input type="checkbox" tabindex="-1" disabled data-mirror="4-the-same-test-on-two-gpus"> 4. The same test on two GPUs</a></li>
+<li><a href="#5-look-at-what-changed-in-the-server" data-nav="5-look-at-what-changed-in-the-server"><input type="checkbox" tabindex="-1" disabled data-mirror="5-look-at-what-changed-in-the-server"> 5. Look at what changed in the server</a></li>
+<li><a href="#6-compare-the-two-results" data-nav="6-compare-the-two-results"><input type="checkbox" tabindex="-1" disabled data-mirror="6-compare-the-two-results"> 6. Compare the two results</a></li>
+<li><a href="#7-stop-what-you-started" data-nav="7-stop-what-you-started"><input type="checkbox" tabindex="-1" disabled data-mirror="7-stop-what-you-started"> 7. Stop what you started</a></li>
 <li><a href="#what-you-learned" data-nav="what-you-learned"><input type="checkbox" tabindex="-1" disabled data-mirror="what-you-learned"> What you learned</a></li><li><a href="#recap" data-nav="recap">Recap</a></li></ol><button type="button" class="btn ghost" id="reset">Reset my progress</button></nav>
 <main>
-<header class="top"><p class="eyebrow">Edge AI Learning</p><h1>Module 3: Measure the server</h1>
-<p class="meta"><span>Runs on: a rented RunPod pod</span><span>About 25 minutes</span><span>Outcome: You can load a model server, read prompt speed, generation speed and time to first response, and see what the GPU did.</span></p>
+<header class="top"><p class="eyebrow">Edge AI Learning</p><h1>Module 4: One GPU or two?</h1>
+<p class="meta"><span>Runs on: a rented RunPod pod with two GPUs</span><span>About 30 minutes</span><span>Outcome: You can run the same test on one GPU and on two with tensor parallelism, and say what the second GPU bought.</span></p>
 <div class="banner" id="helper-banner">Lesson text. Run buttons appear when the workshop helper is running on your PC.</div></header>
 <div class="ui mactarget podtarget">
 <h2 class="ui-title">The pod for this lesson</h2>
-<p class="ui-sub">The steps run on a rented RunPod pod with one GPU. Which GPU is offered, and the model, are set on <a href="setup.html#pods">Get set up</a>.</p>
-<div class="podnew"><div class="fields">
-<label class="field w6">GPU and price an hour<select class="podgpu" disabled><option>Look at the price first</option></select></label>
-<label class="field w3">Remove it after<select class="podmin"><option value="30">30 minutes</option><option value="60" selected>60 minutes</option><option value="120">2 hours</option></select></label>
-</div><div class="actions"><button type="button" class="btn alt podprices" disabled>Look at prices</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
+<p class="ui-sub">The steps run on a rented RunPod pod with two GPUs. Which pod is rented, and the model, are set on <a href="setup.html#pods">Get set up</a>.</p>
+<div class="podnew"><p class="podplan"></p>
+<p class="ui-sub">Choose another pod on <a href="setup.html#pods">Get set up</a>.</p>
+<div class="actions"><button type="button" class="btn alt podprices" disabled>Look again</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
 <div class="podlive" hidden><p class="podsays"></p><div class="actions"><button type="button" class="btn danger podremove">Remove the pod</button></div></div>
 <p class="macstate podstate" role="status">Renting and running work only with the workshop skill running.</p></div>
 
-<section class="sec" id="module-3-measure-the-server" data-sec="module-3-measure-the-server">
-<header class="sec-h"><span class="kicker">Introduction</span><label class="done"><input type="checkbox" data-done="module-3-measure-the-server"> I have done this</label></header>
-<div class="box predict" data-predict="module-3-measure-the-server"><div class="box-h">Predict first</div><p>If four people ask the server a question at the same moment, what do you expect: each gets the same speed as one person alone, or less?</p>
+<section class="sec" id="module-4-one-gpu-or-two" data-sec="module-4-one-gpu-or-two">
+<header class="sec-h"><span class="kicker">Introduction</span><label class="done"><input type="checkbox" data-done="module-4-one-gpu-or-two"> I have done this</label></header>
+<div class="box predict" data-predict="module-4-one-gpu-or-two"><div class="box-h">Predict first</div><p>You add a second GPU for the same small model. Do you expect twice the speed?</p>
 <textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Each gets <strong>less</strong>, but the server as a whole delivers <strong>more</strong> in total. How much more depends on how busy the GPU already was with a single request. You will measure both numbers.</p>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Probably <strong>not</strong>. For a model that already fits on one GPU, splitting it adds communication between the GPUs after every layer, and that can cost as much as the extra arithmetic saves. A second GPU is mostly about memory (bigger models) and capacity.</p>
 </div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h1>Module 3: Measure the server</h1>
-<p>A server that answers one request is a demo. A server that answers many requests at once, with a known speed, is a service. In this module you put load on the vLLM server from Module 2, watch the GPU while it works, and read three numbers that describe any model server: how fast it <strong>reads</strong> a prompt, how fast it <strong>writes</strong> an answer, and how long a caller <strong>waits for the first word</strong>.</p>
-<figure class="code" data-code-id="module-3-measure-the-server.c1">
-<figcaption><span class="lang">output / diagram</span><button type="button" class="copy" data-copy="module-3-measure-the-server.c1">Copy</button></figcaption>
-<pre><code>load generator  ---- 1, 2, 4, 8 requests at once ----&gt;  vLLM  ----&gt;  GPU
-      |                                                                 |
- results table                                          nvidia-smi samples once a second</code></pre>
-</figure><p>All steps run on the server (the rented pod), in the environment from Module 1.</p>
+<div class="md"><h1>Module 4: One GPU or two?</h1>
+<p>A second GPU sounds like double the speed. It is not that simple, and the reason is worth understanding before you pay for it. In this module you run the same test on the same machine twice, once on one GPU and once on two with <strong>tensor parallelism</strong>, and compare.</p>
+<figure class="code" data-code-id="module-4-one-gpu-or-two.c1">
+<figcaption><span class="lang">output / diagram</span><button type="button" class="copy" data-copy="module-4-one-gpu-or-two.c1">Copy</button></figcaption>
+<pre><code>one GPU                      two GPUs, tensor parallel
+ every layer in one place     each layer split in two halves
+ [ GPU 0 ]                    [ GPU 0 ] &lt;== exchange partial results ==&gt; [ GPU 1 ]</code></pre>
+</figure><p><strong>Tensor parallelism</strong> cuts every layer&#39;s weights across the GPUs. Each GPU does half of the arithmetic for every layer, and after each layer the GPUs swap their partial results over the link between them. You gain memory (a bigger model, or a bigger cache, fits) and sometimes speed. You pay for the swapping.</p>
+<p>This module needs a server with <strong>two or more NVIDIA GPUs</strong>, and the environment, text file and tool from Modules 1 to 3.</p>
 <p><strong>The pod:</strong> a new pod starts empty, so the helper first prepares it with what this module builds on (the environment from Module 1 and the packages from the earlier modules). Only what is missing is installed, and the steps are shown as they run.</p>
-</div><template class="srcraw" data-section="module-3-measure-the-server"># Module 3: Measure the server
+</div><template class="srcraw" data-section="module-4-one-gpu-or-two"># Module 4: One GPU or two?
 
-A server that answers one request is a demo. A server that answers many requests at once, with a known speed, is a service. In this module you put load on the vLLM server from Module 2, watch the GPU while it works, and read three numbers that describe any model server: how fast it **reads** a prompt, how fast it **writes** an answer, and how long a caller **waits for the first word**.
+A second GPU sounds like double the speed. It is not that simple, and the reason is worth understanding before you pay for it. In this module you run the same test on the same machine twice, once on one GPU and once on two with **tensor parallelism**, and compare.
 
 ```text
-load generator  ---- 1, 2, 4, 8 requests at once ----&gt;  vLLM  ----&gt;  GPU
-      |                                                                 |
- results table                                          nvidia-smi samples once a second
+one GPU                      two GPUs, tensor parallel
+ every layer in one place     each layer split in two halves
+ [ GPU 0 ]                    [ GPU 0 ] &lt;== exchange partial results ==&gt; [ GPU 1 ]
 ```
 
-All steps run on the server (the rented pod), in the environment from Module 1.
+**Tensor parallelism** cuts every layer&#39;s weights across the GPUs. Each GPU does half of the arithmetic for every layer, and after each layer the GPUs swap their partial results over the link between them. You gain memory (a bigger model, or a bigger cache, fits) and sometimes speed. You pay for the swapping.
+
+This module needs a server with **two or more NVIDIA GPUs**, and the environment, text file and tool from Modules 1 to 3.
 
 **The pod:** a new pod starts empty, so the helper first prepares it with what this module builds on (the environment from Module 1 and the packages from the earlier modules). Only what is missing is installed, and the steps are shown as they run.
 
 </template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>A benchmark on a tiny model and one small GPU shows the <em>shape</em> of the behaviour, not a record. Compare runs on the same setup, not against numbers from another machine.</p>
+<div class="box watch"><div class="box-h">Watch out</div><p>This module needs a machine with <strong>two</strong> GPUs. A rented server with two GPUs costs more per hour: do this module in one sitting and remove the server afterwards.</p>
 </div>
-<div class="box explain"><div class="box-h">In plain words</div><p>Three numbers describe a model server. <strong>Prompt speed</strong> is how fast it reads what you send. <strong>Generation speed</strong> is how fast it writes the answer. <strong>Time to first response</strong> is how long a caller waits before the first word appears; it is what a person feels. Throughput (total) and per-request speed move in opposite directions as more callers arrive, and a service is a choice about where to sit between them.</p>
+<div class="box watch"><div class="box-h">Watch out</div><p>On a laptop with one GPU the module cannot run. Read it, and look at the comparison in your own notes from Module 3.</p>
+</div>
+<div class="box explain"><div class="box-h">In plain words</div><p>There are two reasons to add a GPU. <strong>Memory</strong>: a model or a cache that does not fit on one GPU fits on two. <strong>Throughput</strong>: more GPUs can serve more requests, and, if the link between them is fast, a single request can finish sooner. This module measures the second reason honestly on a model that fits on one GPU, which is the case where the cost of splitting shows most clearly.</p>
 </div>
 </section>
-<section class="sec" id="1-install-the-benchmark-tool" data-sec="1-install-the-benchmark-tool">
-<header class="sec-h"><span class="kicker">Step 1 of 7</span><label class="done"><input type="checkbox" data-done="1-install-the-benchmark-tool"> I have done this</label></header>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>1. Install the benchmark tool</h2>
-<p><code>llama-benchy</code> sends requests to any server that speaks the OpenAI-style API and reports speeds in the same terms as <code>llama-bench</code>, so the two can be compared.</p>
-<figure class="code cmd" data-code-id="1-install-the-benchmark-tool.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="1-install-the-benchmark-tool.c1">Copy</button></figcaption>
-<pre><code>cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-uv pip install --quiet llama-benchy
-llama-benchy --version</code></pre>
-</figure><div class="runbar" data-run="1-install-the-benchmark-tool.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-uv pip install --quiet llama-benchy
-llama-benchy --version</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="1-install-the-benchmark-tool">## 1. Install the benchmark tool
-
-`llama-benchy` sends requests to any server that speaks the OpenAI-style API and reports speeds in the same terms as `llama-bench`, so the two can be compared.
-
-```bash
-cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-uv pip install --quiet llama-benchy
-llama-benchy --version
-```
-
-</template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p>The tool is a small Python program that talks to the server over HTTP, exactly like any client. It does not need to know how the server works inside, so the same command can later measure a different server (another engine, two GPUs, a hosted service).</p>
-</div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="1-install-the-benchmark-tool.q1" data-answer="1"><p class="qt">Why can one benchmark tool measure different serving engines?</p>
-<label class="choice"><input type="radio" name="1-install-the-benchmark-tool.q1" value="0"> <span>It reads their source code</span></label>
-<label class="choice"><input type="radio" name="1-install-the-benchmark-tool.q1" value="1"> <span>It talks only through the standard chat API</span></label>
-<label class="choice"><input type="radio" name="1-install-the-benchmark-tool.q1" value="2"> <span>It runs inside the GPU</span></label>
-<label class="choice"><input type="radio" name="1-install-the-benchmark-tool.q1" value="3"> <span>It cannot</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>It only sees what any client sees: requests and responses.</div></div></div>
-</section>
-<section class="sec" id="2-give-it-text-to-read" data-sec="2-give-it-text-to-read">
-<header class="sec-h"><span class="kicker">Step 2 of 7</span><label class="done"><input type="checkbox" data-done="2-give-it-text-to-read"> I have done this</label></header>
-<div class="box predict" data-predict="2-give-it-text-to-read"><div class="box-h">Predict first</div><p>Why does the lesson make its own text file instead of letting the tool download a book?</p>
+<section class="sec" id="1-check-the-machine" data-sec="1-check-the-machine">
+<header class="sec-h"><span class="kicker">Step 1 of 7</span><label class="done"><input type="checkbox" data-done="1-check-the-machine"> I have done this</label></header>
+<div class="box predict" data-predict="1-check-the-machine"><div class="box-h">Predict first</div><p>What decides how costly it is for two GPUs to exchange results after every layer?</p>
 <textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>A measurement should not depend on a website being up. A local file is the same every time, so a difference between two runs comes from the server, not from the input.</p>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>The <strong>link</strong> between them: NVLink is many times faster than the PCIe bus. The matrix from <code>topo -m</code> tells you which one you have.</p>
 </div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>2. Give it text to read</h2>
-<p>The tool builds its prompts from a long text. By default it downloads a book from the internet, which makes a measurement depend on a website. Here it reads a file you make yourself from the licence texts that ship with Linux, served from this machine on a second port:</p>
-<figure class="code cmd" data-code-id="2-give-it-text-to-read.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="2-give-it-text-to-read.c1">Copy</button></figcaption>
-<pre><code>cd &quot;$HOME/nvl&quot;
-mkdir -p bench
-cat /usr/share/common-licenses/* &gt; bench/text.txt
-wc -c bench/text.txt
-nohup python -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
-echo $! &gt; textserver.pid</code></pre>
-</figure><div class="runbar" data-run="2-give-it-text-to-read.c1" data-session="1">
+<div class="md"><h2>1. Check the machine</h2>
+<p>How many GPUs does it have, and how are they connected?</p>
+<figure class="code cmd" data-code-id="1-check-the-machine.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="1-check-the-machine.c1">Copy</button></figcaption>
+<pre><code>nvidia-smi -L
+nvidia-smi topo -m</code></pre>
+</figure><div class="runbar" data-run="1-check-the-machine.c1" data-session="1">
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-mkdir -p bench
-cat /usr/share/common-licenses/* &gt; bench/text.txt
-wc -c bench/text.txt
-nohup python -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
-echo $! &gt; textserver.pid</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="2-give-it-text-to-read">## 2. Give it text to read
+<details class="preview"><summary>What will run</summary><pre><code class="script">nvidia-smi -L
+nvidia-smi topo -m</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p><code>topo -m</code> prints a matrix of how each pair of GPUs is linked: <code>NV1</code>, <code>NV2</code> and so on mean a fast NVLink; <code>PIX</code>, <code>PXB</code>, <code>PHB</code> and <code>NODE</code> mean the slower PCIe bus. The link speed decides how costly the swapping is. If you see only one GPU, stop here: this module cannot run on this machine.</p>
+</div><template class="srcraw" data-section="1-check-the-machine">## 1. Check the machine
 
-The tool builds its prompts from a long text. By default it downloads a book from the internet, which makes a measurement depend on a website. Here it reads a file you make yourself from the licence texts that ship with Linux, served from this machine on a second port:
+How many GPUs does it have, and how are they connected?
 
 ```bash
-cd &quot;$HOME/nvl&quot;
-mkdir -p bench
-cat /usr/share/common-licenses/* &gt; bench/text.txt
-wc -c bench/text.txt
-nohup python -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
-echo $! &gt; textserver.pid
+nvidia-smi -L
+nvidia-smi topo -m
 ```
+
+`topo -m` prints a matrix of how each pair of GPUs is linked: `NV1`, `NV2` and so on mean a fast NVLink; `PIX`, `PXB`, `PHB` and `NODE` mean the slower PCIe bus. The link speed decides how costly the swapping is. If you see only one GPU, stop here: this module cannot run on this machine.
 
 </template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>Two servers are now running on this machine: the text file on port 8010 and, in the next step, the model on port 8000. You stop both at the end.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p><code>nvidia-smi -L</code> counts the GPUs. <code>nvidia-smi topo -m</code> draws a table of every pair: <code>NV#</code> is NVLink, <code>PIX</code> and <code>PXB</code> are PCIe through a switch, <code>PHB</code> goes through the CPU&#39;s host bridge, and <code>SYS</code> crosses between CPU sockets, the slowest.</p>
 </div>
-<div class="box explain"><div class="box-h">In plain words</div><p>To test reading speed the tool needs prompts of an exact length. It cuts them from one long text. <code>cat /usr/share/common-licenses/*</code> joins the licence texts already on the machine, and <code>python -m http.server</code> hands the file to the tool on a local port.</p>
-</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="1-check-the-machine.q1" data-answer="2"><p class="qt">Which link between two GPUs is the fastest?</p>
+<label class="choice"><input type="radio" name="1-check-the-machine.q1" value="0"> <span>PHB</span></label>
+<label class="choice"><input type="radio" name="1-check-the-machine.q1" value="1"> <span>SYS</span></label>
+<label class="choice"><input type="radio" name="1-check-the-machine.q1" value="2"> <span>NV2 (NVLink)</span></label>
+<label class="choice"><input type="radio" name="1-check-the-machine.q1" value="3"> <span>They are all equal</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>NVLink is a dedicated GPU-to-GPU link.</div></div></div>
 </section>
-<section class="sec" id="3-start-the-model-server" data-sec="3-start-the-model-server">
-<header class="sec-h"><span class="kicker">Step 3 of 7</span><label class="done"><input type="checkbox" data-done="3-start-the-model-server"> I have done this</label></header>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>3. Start the model server</h2>
-<p>The same command as in Module 2, in the background, with its process number saved:</p>
-<figure class="code cmd" data-code-id="3-start-the-model-server.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="3-start-the-model-server.c1">Copy</button></figcaption>
-<pre><code>cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
-echo $! &gt; vllm.pid</code></pre>
-</figure><div class="runbar" data-run="3-start-the-model-server.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
-echo $! &gt; vllm.pid</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Wait until it is ready (it gives up early if the server process dies):</p>
-<figure class="code cmd" data-code-id="3-start-the-model-server.c2">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="3-start-the-model-server.c2">Copy</button></figcaption>
-<pre><code>timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre>
-</figure><div class="runbar" data-run="3-start-the-model-server.c2" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="3-start-the-model-server">## 3. Start the model server
-
-The same command as in Module 2, in the background, with its process number saved:
-
-```bash
-cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
-echo $! &gt; vllm.pid
-```
-
-Wait until it is ready (it gives up early if the server process dies):
-
-```bash
-timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;
-```
-
-</template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>Port 8000 or the GPU memory already in use means an earlier server is still running. Stop it by its saved process number before starting a new one.</p>
-</div>
-<div class="box explain"><div class="box-h">In plain words</div><p>This is Module 2&#39;s start again. If you left that server running, stop it first (or skip this step): two servers cannot share one GPU&#39;s memory limit and the same port.</p>
-</div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="3-start-the-model-server.q1" data-answer="1"><p class="qt">The new server cannot start and the log mentions the port or memory. What is the likely reason?</p>
-<label class="choice"><input type="radio" name="3-start-the-model-server.q1" value="0"> <span>The model is broken</span></label>
-<label class="choice"><input type="radio" name="3-start-the-model-server.q1" value="1"> <span>An earlier server is still running</span></label>
-<label class="choice"><input type="radio" name="3-start-the-model-server.q1" value="2"> <span>The benchmark tool is missing</span></label>
-<label class="choice"><input type="radio" name="3-start-the-model-server.q1" value="3"> <span>The text file is too long</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Only one server can hold the port and the GPU memory.</div></div></div>
-</section>
-<section class="sec" id="4-start-watching-the-gpu" data-sec="4-start-watching-the-gpu">
-<header class="sec-h"><span class="kicker">Step 4 of 7</span><label class="done"><input type="checkbox" data-done="4-start-watching-the-gpu"> I have done this</label></header>
-<div class="box predict" data-predict="4-start-watching-the-gpu"><div class="box-h">Predict first</div><p>Why sample the GPU while the benchmark runs instead of looking at it afterwards?</p>
+<section class="sec" id="2-make-the-test-repeatable" data-sec="2-make-the-test-repeatable">
+<header class="sec-h"><span class="kicker">Step 2 of 7</span><label class="done"><input type="checkbox" data-done="2-make-the-test-repeatable"> I have done this</label></header>
+<div class="box predict" data-predict="2-make-the-test-repeatable"><div class="box-h">Predict first</div><p>Why put the whole test in one script, taking the GPUs and the parallel size as arguments?</p>
 <textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>A GPU is only busy while it works. Looking after the run shows an idle GPU. Sampling once a second records what happened <em>during</em> it.</p>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>So the two runs differ in exactly one thing. If you typed the commands twice by hand, a typo or a different flag could be mistaken for an effect of the second GPU.</p>
 </div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>4. Start watching the GPU</h2>
-<p><code>nvidia-smi</code> can sample the GPU every second. This starts a sampler in the background that writes load, memory and power to a file, so you can look at the whole run afterwards:</p>
-<figure class="code cmd" data-code-id="4-start-watching-the-gpu.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="4-start-watching-the-gpu.c1">Copy</button></figcaption>
+<div class="md"><h2>2. Make the test repeatable</h2>
+<p>One small script runs a complete test case: start a server on the GPUs you choose, wait for it, run the benchmark, save the result, stop the server. Writing it once makes the two runs identical except for the thing you change.</p>
+<figure class="code cmd" data-code-id="2-make-the-test-repeatable.c1">
+<figcaption><span class="lang">bash</span><span class="fill" title="Replace these before you run it">fill in: &lt;name&gt;, &lt;tensor parallel size&gt;</span><button type="button" class="copy" data-copy="2-make-the-test-repeatable.c1">Copy</button></figcaption>
+<pre><code>cat &gt; &quot;$HOME/nvl/case.sh&quot; &lt;&lt; &#39;SCRIPT&#39;
+#!/usr/bin/env bash
+# usage: case.sh &lt;name&gt; &lt;gpus, e.g. 0 or 0,1&gt; &lt;tensor parallel size&gt;
+set -u
+cd &quot;$HOME/nvl&quot;; . venv/bin/activate
+name=$1; gpus=$2; tp=$3
+export VLLM_USE_FLASHINFER_SAMPLER=0
+CUDA_VISIBLE_DEVICES=$gpus nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --tensor-parallel-size &quot;$tp&quot; --host 127.0.0.1 --port 8000 &gt; &quot;serve-$name.log&quot; 2&gt;&amp;1 &amp;
+pid=$!
+if ! timeout 900 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &#39;&quot;$pid&quot;&#39; 2&gt; /dev/null || exit 1; sleep 3; done&#39;; then echo &quot;$name: the server did not start; see serve-$name.log&quot;; exit 1; fi
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result &quot;result-$name.json&quot; &gt; &quot;bench-$name.log&quot; 2&gt;&amp;1
+kill &quot;$pid&quot;; sleep 8
+if [ ! -s &quot;result-$name.json&quot; ]; then echo &quot;$name: the benchmark left no result; see bench-$name.log&quot;; exit 1; fi
+echo &quot;$name: done, result-$name.json&quot;
+SCRIPT
+chmod +x &quot;$HOME/nvl/case.sh&quot;</code></pre>
+</figure><div class="runbar" data-run="2-make-the-test-repeatable.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">cat &gt; &quot;$HOME/nvl/case.sh&quot; &lt;&lt; &#39;SCRIPT&#39;
+#!/usr/bin/env bash
+# usage: case.sh &lt;name&gt; &lt;gpus, e.g. 0 or 0,1&gt; &lt;tensor parallel size&gt;
+set -u
+cd &quot;$HOME/nvl&quot;; . venv/bin/activate
+name=$1; gpus=$2; tp=$3
+export VLLM_USE_FLASHINFER_SAMPLER=0
+CUDA_VISIBLE_DEVICES=$gpus nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --tensor-parallel-size &quot;$tp&quot; --host 127.0.0.1 --port 8000 &gt; &quot;serve-$name.log&quot; 2&gt;&amp;1 &amp;
+pid=$!
+if ! timeout 900 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &#39;&quot;$pid&quot;&#39; 2&gt; /dev/null || exit 1; sleep 3; done&#39;; then echo &quot;$name: the server did not start; see serve-$name.log&quot;; exit 1; fi
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result &quot;result-$name.json&quot; &gt; &quot;bench-$name.log&quot; 2&gt;&amp;1
+kill &quot;$pid&quot;; sleep 8
+if [ ! -s &quot;result-$name.json&quot; ]; then echo &quot;$name: the benchmark left no result; see bench-$name.log&quot;; exit 1; fi
+echo &quot;$name: done, result-$name.json&quot;
+SCRIPT
+chmod +x &quot;$HOME/nvl/case.sh&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>The benchmark reads its text from the small file server of Module 3. Start it if it is not running:</p>
+<figure class="code cmd" data-code-id="2-make-the-test-repeatable.c2">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="2-make-the-test-repeatable.c2">Copy</button></figcaption>
 <pre><code>cd &quot;$HOME/nvl&quot;
-nohup nvidia-smi --query-gpu=utilization.gpu,memory.used,power.draw --format=csv,noheader,nounits -l 1 &gt; gpu.csv 2&gt; /dev/null &amp;
-echo $! &gt; monitor.pid
-echo &quot;sampling, process $(cat monitor.pid)&quot;</code></pre>
-</figure><div class="runbar" data-run="4-start-watching-the-gpu.c1" data-session="1">
+curl -sf http://127.0.0.1:8010/text.txt &gt; /dev/null || { nohup python3 -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp; echo $! &gt; textserver.pid; sleep 2; }
+curl -s -o /dev/null -w &quot;text file server: HTTP %{http_code}\n&quot; http://127.0.0.1:8010/text.txt</code></pre>
+</figure><div class="runbar" data-run="2-make-the-test-repeatable.c2" data-session="1">
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
 <details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-nohup nvidia-smi --query-gpu=utilization.gpu,memory.used,power.draw --format=csv,noheader,nounits -l 1 &gt; gpu.csv 2&gt; /dev/null &amp;
-echo $! &gt; monitor.pid
-echo &quot;sampling, process $(cat monitor.pid)&quot;</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="4-start-watching-the-gpu">## 4. Start watching the GPU
+curl -sf http://127.0.0.1:8010/text.txt &gt; /dev/null || { nohup python3 -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp; echo $! &gt; textserver.pid; sleep 2; }
+curl -s -o /dev/null -w &quot;text file server: HTTP %{http_code}\n&quot; http://127.0.0.1:8010/text.txt</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="2-make-the-test-repeatable">## 2. Make the test repeatable
 
-`nvidia-smi` can sample the GPU every second. This starts a sampler in the background that writes load, memory and power to a file, so you can look at the whole run afterwards:
+One small script runs a complete test case: start a server on the GPUs you choose, wait for it, run the benchmark, save the result, stop the server. Writing it once makes the two runs identical except for the thing you change.
+
+```bash
+cat &gt; &quot;$HOME/nvl/case.sh&quot; &lt;&lt; &#39;SCRIPT&#39;
+#!/usr/bin/env bash
+# usage: case.sh &lt;name&gt; &lt;gpus, e.g. 0 or 0,1&gt; &lt;tensor parallel size&gt;
+set -u
+cd &quot;$HOME/nvl&quot;; . venv/bin/activate
+name=$1; gpus=$2; tp=$3
+export VLLM_USE_FLASHINFER_SAMPLER=0
+CUDA_VISIBLE_DEVICES=$gpus nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --tensor-parallel-size &quot;$tp&quot; --host 127.0.0.1 --port 8000 &gt; &quot;serve-$name.log&quot; 2&gt;&amp;1 &amp;
+pid=$!
+if ! timeout 900 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &#39;&quot;$pid&quot;&#39; 2&gt; /dev/null || exit 1; sleep 3; done&#39;; then echo &quot;$name: the server did not start; see serve-$name.log&quot;; exit 1; fi
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result &quot;result-$name.json&quot; &gt; &quot;bench-$name.log&quot; 2&gt;&amp;1
+kill &quot;$pid&quot;; sleep 8
+if [ ! -s &quot;result-$name.json&quot; ]; then echo &quot;$name: the benchmark left no result; see bench-$name.log&quot;; exit 1; fi
+echo &quot;$name: done, result-$name.json&quot;
+SCRIPT
+chmod +x &quot;$HOME/nvl/case.sh&quot;
+```
+
+The benchmark reads its text from the small file server of Module 3. Start it if it is not running:
 
 ```bash
 cd &quot;$HOME/nvl&quot;
-nohup nvidia-smi --query-gpu=utilization.gpu,memory.used,power.draw --format=csv,noheader,nounits -l 1 &gt; gpu.csv 2&gt; /dev/null &amp;
-echo $! &gt; monitor.pid
-echo &quot;sampling, process $(cat monitor.pid)&quot;
+curl -sf http://127.0.0.1:8010/text.txt &gt; /dev/null || { nohup python3 -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp; echo $! &gt; textserver.pid; sleep 2; }
+curl -s -o /dev/null -w &quot;text file server: HTTP %{http_code}\n&quot; http://127.0.0.1:8010/text.txt
 ```
 
 </template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p><code>nvidia-smi --query-gpu=...  -l 1</code> prints the chosen fields every second. Sent to a file in the background, it is a recording of the run. Three fields tell most of the story: load (how busy), memory used (how full) and power (how hard it is working).</p>
+<div class="box explain"><div class="box-h">In plain words</div><p><code>CUDA_VISIBLE_DEVICES</code> decides which GPUs a program may see, and <code>--tensor-parallel-size</code> says how many of them to split the model across. The script starts a server, waits (and stops if the server dies), runs the same benchmark, saves a result file named after the case, and stops the server.</p>
 </div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="4-start-watching-the-gpu.q1" data-answer="1"><p class="qt">What does `-l 1` do?</p>
-<label class="choice"><input type="radio" name="4-start-watching-the-gpu.q1" value="0"> <span>Limits to 1 GPU</span></label>
-<label class="choice"><input type="radio" name="4-start-watching-the-gpu.q1" value="1"> <span>Repeats the query every second</span></label>
-<label class="choice"><input type="radio" name="4-start-watching-the-gpu.q1" value="2"> <span>Logs to disk</span></label>
-<label class="choice"><input type="radio" name="4-start-watching-the-gpu.q1" value="3"> <span>Lists GPUs</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>It loops with a one second delay.</div></div></div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="2-make-the-test-repeatable.q1" data-answer="1"><p class="qt">What does CUDA_VISIBLE_DEVICES=0 do?</p>
+<label class="choice"><input type="radio" name="2-make-the-test-repeatable.q1" value="0"> <span>Disables CUDA</span></label>
+<label class="choice"><input type="radio" name="2-make-the-test-repeatable.q1" value="1"> <span>Lets the program see only GPU 0</span></label>
+<label class="choice"><input type="radio" name="2-make-the-test-repeatable.q1" value="2"> <span>Sets the memory</span></label>
+<label class="choice"><input type="radio" name="2-make-the-test-repeatable.q1" value="3"> <span>Selects the driver</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>It limits which GPUs are visible to the program.</div></div></div>
 </section>
-<section class="sec" id="5-run-the-benchmark" data-sec="5-run-the-benchmark">
-<header class="sec-h"><span class="kicker">Step 5 of 7</span><label class="done"><input type="checkbox" data-done="5-run-the-benchmark"> I have done this</label></header>
-<div class="box predict" data-predict="5-run-the-benchmark"><div class="box-h">Predict first</div><p>As the number of simultaneous requests goes from 1 to 8, what happens to (a) the total tokens per second and (b) the time to the first word?</p>
+<section class="sec" id="3-the-baseline-one-gpu" data-sec="3-the-baseline-one-gpu">
+<header class="sec-h"><span class="kicker">Step 3 of 7</span><label class="done"><input type="checkbox" data-done="3-the-baseline-one-gpu"> I have done this</label></header>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>3. The baseline: one GPU</h2>
+<figure class="code cmd" data-code-id="3-the-baseline-one-gpu.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="3-the-baseline-one-gpu.c1">Copy</button></figcaption>
+<pre><code>&quot;$HOME/nvl/case.sh&quot; one-gpu 0 1</code></pre>
+</figure><div class="runbar" data-run="3-the-baseline-one-gpu.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="runnote">Starts a server, runs the benchmark, stops it. A few minutes.</span>
+<details class="preview"><summary>What will run</summary><pre><code class="script">&quot;$HOME/nvl/case.sh&quot; one-gpu 0 1</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p><code>0</code> is the GPU to use, <code>1</code> is the tensor-parallel size: no splitting.</p>
+</div><template class="srcraw" data-section="3-the-baseline-one-gpu">## 3. The baseline: one GPU
+
+```bash
+&quot;$HOME/nvl/case.sh&quot; one-gpu 0 1
+```
+
+`0` is the GPU to use, `1` is the tensor-parallel size: no splitting.
+
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p>A comparison needs a baseline: the same test, same machine, one GPU. Everything else in this module is measured against it.</p>
+</div>
+</section>
+<section class="sec" id="4-the-same-test-on-two-gpus" data-sec="4-the-same-test-on-two-gpus">
+<header class="sec-h"><span class="kicker">Step 4 of 7</span><label class="done"><input type="checkbox" data-done="4-the-same-test-on-two-gpus"> I have done this</label></header>
+<div class="box predict" data-predict="4-the-same-test-on-two-gpus"><div class="box-h">Predict first</div><p>Before the result: will the two-GPU run be faster for one request alone, for eight at once, both, or neither?</p>
 <textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>(a) The total usually <strong>rises</strong> at first, then flattens when the GPU is full. (b) The time to the first word <strong>grows</strong>, because more requests wait for the same GPU.</p>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Write your guess down. The honest answer for a small model on a typical server is usually <em>less improvement than you hoped</em> and sometimes a slowdown for one request.</p>
 </div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>5. Run the benchmark</h2>
-<p>Each test sends prompts of 512 tokens and asks for 64 tokens back, twice per level (<code>--runs 2</code>), with 1, 2, 4 and then 8 requests at the same time (<code>--concurrency</code>):</p>
-<figure class="code cmd" data-code-id="5-run-the-benchmark.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="5-run-the-benchmark.c1">Copy</button></figcaption>
-<pre><code>cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence &gt; bench.log 2&gt;&amp;1
-tail -16 bench.log
-grep -q &quot;(c8)&quot; bench.log</code></pre>
-</figure><div class="runbar" data-run="5-run-the-benchmark.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="runnote">Takes a few minutes: 4 load levels, twice each.</span>
-<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence &gt; bench.log 2&gt;&amp;1
-tail -16 bench.log
-grep -q &quot;(c8)&quot; bench.log</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>The rows named <code>pp512</code> describe reading, the rows named <code>tg64</code> describe writing, and <code>(c4)</code> means four requests at once. In the table:</p>
-<ul>
-<li><code>t/s (total)</code> is what the server delivers to everyone together,</li>
-<li><code>t/s (req)</code> is what each single request experiences,</li>
-<li><code>ttfr (ms)</code> is the time to the first response, the wait before the first word.</li>
-</ul>
-</div><template class="srcraw" data-section="5-run-the-benchmark">## 5. Run the benchmark
-
-Each test sends prompts of 512 tokens and asks for 64 tokens back, twice per level (`--runs 2`), with 1, 2, 4 and then 8 requests at the same time (`--concurrency`):
+<div class="md"><h2>4. The same test on two GPUs</h2>
+<figure class="code cmd" data-code-id="4-the-same-test-on-two-gpus.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="4-the-same-test-on-two-gpus.c1">Copy</button></figcaption>
+<pre><code>&quot;$HOME/nvl/case.sh&quot; two-gpus 0,1 2</code></pre>
+</figure><div class="runbar" data-run="4-the-same-test-on-two-gpus.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="runnote">Same again, on two GPUs. A few minutes.</span>
+<details class="preview"><summary>What will run</summary><pre><code class="script">&quot;$HOME/nvl/case.sh&quot; two-gpus 0,1 2</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p><code>0,1</code> offers both GPUs and <code>2</code> splits every layer across them. While it loads, vLLM sets up the communication between the GPUs.</p>
+<p>If the server does not start, the log (<code>serve-two-gpus.log</code>) usually stops right after the lines about NCCL, the library that connects the GPUs. That means the two GPUs cannot exchange data on this machine: some rented containers block direct GPU-to-GPU access, or the link is too slow to set up in time. It is a property of the machine, not of your commands, and it is itself an answer to the question this module asks: a second GPU is worth only what the connection between them allows.</p>
+</div><template class="srcraw" data-section="4-the-same-test-on-two-gpus">## 4. The same test on two GPUs
 
 ```bash
-cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence &gt; bench.log 2&gt;&amp;1
-tail -16 bench.log
-grep -q &quot;(c8)&quot; bench.log
+&quot;$HOME/nvl/case.sh&quot; two-gpus 0,1 2
 ```
 
-The rows named `pp512` describe reading, the rows named `tg64` describe writing, and `(c4)` means four requests at once. In the table:
+`0,1` offers both GPUs and `2` splits every layer across them. While it loads, vLLM sets up the communication between the GPUs.
 
-- `t/s (total)` is what the server delivers to everyone together,
-- `t/s (req)` is what each single request experiences,
-- `ttfr (ms)` is the time to the first response, the wait before the first word.
+If the server does not start, the log (`serve-two-gpus.log`) usually stops right after the lines about NCCL, the library that connects the GPUs. That means the two GPUs cannot exchange data on this machine: some rented containers block direct GPU-to-GPU access, or the link is too slow to set up in time. It is a property of the machine, not of your commands, and it is itself an answer to the question this module asks: a second GPU is worth only what the connection between them allows.
 
 </template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p><code>±</code> values show the spread of the runs. If the spread is large, run again or use more runs before drawing a conclusion.</p>
+<div class="box watch"><div class="box-h">Watch out</div><p>If it does not start within a few minutes, read the end of <code>serve-two-gpus.log</code>: a stop after the NCCL lines means the GPUs cannot talk to each other on this machine (see the note above). The step then reports that the server did not start, instead of waiting forever.</p>
 </div>
-<div class="box watch"><div class="box-h">Watch out</div><p>The tool needs the text server from step 2 and the model server from step 3 to be running.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p><code>--tensor-parallel-size 2</code> starts two worker processes, one per GPU, and a communication library (NCCL) connects them. Loading takes longer because both GPUs initialise and agree.</p>
 </div>
-<div class="box explain"><div class="box-h">In plain words</div><p>Read the table in this order: first the <code>pp512</code> rows (reading) and look at <code>ttfr</code>; then the <code>tg64</code> rows (writing) and compare <code>t/s (total)</code> with <code>t/s (req)</code> at each concurrency. Where the total stops rising, the GPU is saturated; adding callers only makes each of them slower.</p>
-</div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="5-run-the-benchmark.q1" data-answer="1"><p class="qt">Total throughput is flat from 4 to 8 requests, but each request is much slower. What does this tell you?</p>
-<label class="choice"><input type="radio" name="5-run-the-benchmark.q1" value="0"> <span>The tool is broken</span></label>
-<label class="choice"><input type="radio" name="5-run-the-benchmark.q1" value="1"> <span>The GPU is saturated; extra callers only share it</span></label>
-<label class="choice"><input type="radio" name="5-run-the-benchmark.q1" value="2"> <span>The model is too small to run</span></label>
-<label class="choice"><input type="radio" name="5-run-the-benchmark.q1" value="3"> <span>The network is slow</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>When the total stops rising, more concurrency only divides the same work.</div></div>
-<div class="q" data-q="5-run-the-benchmark.q2" data-answer="1"><p class="qt">Which number is the wait before the first word appears?</p>
-<label class="choice"><input type="radio" name="5-run-the-benchmark.q2" value="0"> <span>t/s (total)</span></label>
-<label class="choice"><input type="radio" name="5-run-the-benchmark.q2" value="1"> <span>ttfr</span></label>
-<label class="choice"><input type="radio" name="5-run-the-benchmark.q2" value="2"> <span>peak t/s</span></label>
-<label class="choice"><input type="radio" name="5-run-the-benchmark.q2" value="3"> <span>±</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>ttfr is the time to the first response.</div></div></div>
 </section>
-<section class="sec" id="6-stop-watching-and-read-the-gpus-side" data-sec="6-stop-watching-and-read-the-gpus-side">
-<header class="sec-h"><span class="kicker">Step 6 of 7</span><label class="done"><input type="checkbox" data-done="6-stop-watching-and-read-the-gpus-side"> I have done this</label></header>
-<div class="box predict" data-predict="6-stop-watching-and-read-the-gpus-side"><div class="box-h">Predict first</div><p>What do you expect the peak GPU load to be during a benchmark designed to keep the server busy?</p>
+<section class="sec" id="5-look-at-what-changed-in-the-server" data-sec="5-look-at-what-changed-in-the-server">
+<header class="sec-h"><span class="kicker">Step 5 of 7</span><label class="done"><input type="checkbox" data-done="5-look-at-what-changed-in-the-server"> I have done this</label></header>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>5. Look at what changed in the server</h2>
+<p>The log of the two-GPU run shows the splitting and the communication library it used:</p>
+<figure class="code cmd" data-code-id="5-look-at-what-changed-in-the-server.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="5-look-at-what-changed-in-the-server.c1">Copy</button></figcaption>
+<pre><code>grep -iE &quot;tensor.parallel|tp=|nccl|world size&quot; &quot;$HOME/nvl/serve-two-gpus.log&quot; | head -6 | cut -c1-200</code></pre>
+</figure><div class="runbar" data-run="5-look-at-what-changed-in-the-server.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">grep -iE &quot;tensor.parallel|tp=|nccl|world size&quot; &quot;$HOME/nvl/serve-two-gpus.log&quot; | head -6 | cut -c1-200</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="5-look-at-what-changed-in-the-server">## 5. Look at what changed in the server
+
+The log of the two-GPU run shows the splitting and the communication library it used:
+
+```bash
+grep -iE &quot;tensor.parallel|tp=|nccl|world size&quot; &quot;$HOME/nvl/serve-two-gpus.log&quot; | head -6 | cut -c1-200
+```
+
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p>The log is where the server tells you what it decided: how many workers, which communication path (NVLink or PCIe, peer-to-peer or through the CPU). If the path is slow, that is a reason the second GPU did not help.</p>
+</div>
+</section>
+<section class="sec" id="6-compare-the-two-results" data-sec="6-compare-the-two-results">
+<header class="sec-h"><span class="kicker">Step 6 of 7</span><label class="done"><input type="checkbox" data-done="6-compare-the-two-results"> I have done this</label></header>
+<div class="box predict" data-predict="6-compare-the-two-results"><div class="box-h">Predict first</div><p>Which rows would you look at to decide whether the second GPU was worth it for this model?</p>
 <textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>High, often close to 100 %, and clearly above the value of an idle GPU.</p>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>The <strong>total</strong> throughput at the concurrency your users will really have, and the time to the first response. If neither improves much, the second GPU is not buying anything for this model.</p>
 </div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>6. Stop watching and read the GPU&#39;s side</h2>
-<figure class="code cmd" data-code-id="6-stop-watching-and-read-the-gpus-side.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="6-stop-watching-and-read-the-gpus-side.c1">Copy</button></figcaption>
-<pre><code>cd &quot;$HOME/nvl&quot;
-kill &quot;$(cat monitor.pid)&quot;
-echo &quot;samples: $(wc -l &lt; gpu.csv)&quot;
-awk -F&#39;, &#39; &#39;BEGIN { u = m = p = 0 } { if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv</code></pre>
-</figure><div class="runbar" data-run="6-stop-watching-and-read-the-gpus-side.c1" data-session="1">
+<div class="md"><h2>6. Compare the two results</h2>
+<p>This reads both result files and prints them side by side, with the change in percent. For the first three rows a positive change is better; for the wait for the first response, a negative change is better:</p>
+<figure class="code cmd" data-code-id="6-compare-the-two-results.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="6-compare-the-two-results.c1">Copy</button></figcaption>
+<pre><code>cat &gt; &quot;$HOME/nvl/compare.py&quot; &lt;&lt; &#39;PY&#39;
+import json, os
+home = os.path.expanduser(&#39;~/nvl&#39;)
+
+def mean(v):
+    return v[&#39;mean&#39;] if isinstance(v, dict) else v
+
+def load(name):
+    with open(f&#39;{home}/result-{name}.json&#39;) as f:
+        return {b[&#39;concurrency&#39;]: b for b in json.load(f)[&#39;benchmarks&#39;]}
+
+one, two = load(&#39;one-gpu&#39;), load(&#39;two-gpus&#39;)
+rows = [(&#39;reading, tokens/s (total)&#39;, &#39;pp_throughput&#39;, True),
+        (&#39;writing, tokens/s (total)&#39;, &#39;tg_throughput&#39;, True),
+        (&#39;writing, tokens/s per request&#39;, &#39;tg_req_throughput&#39;, True),
+        (&#39;wait for first response, ms&#39;, &#39;ttfr&#39;, False)]
+for c in sorted(one):
+    if c not in two:
+        continue
+    print(f&#39;--- {c} request(s) at once&#39;)
+    print(f&quot;{&#39;&#39;:&lt;34}{&#39;one GPU&#39;:&gt;12}{&#39;two GPUs&#39;:&gt;12}{&#39;change&#39;:&gt;9}&quot;)
+    for label, key, higher_is_better in rows:
+        a, b = mean(one[c][key]), mean(two[c][key])
+        print(f&#39;{label:&lt;34}{a:&gt;12.1f}{b:&gt;12.1f}{(b / a - 1) * 100:&gt;8.0f}%&#39;)
+PY
+. &quot;$HOME/nvl/venv/bin/activate&quot;
+python &quot;$HOME/nvl/compare.py&quot;</code></pre>
+</figure><div class="runbar" data-run="6-compare-the-two-results.c1" data-session="1">
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-kill &quot;$(cat monitor.pid)&quot;
-echo &quot;samples: $(wc -l &lt; gpu.csv)&quot;
-awk -F&#39;, &#39; &#39;BEGIN { u = m = p = 0 } { if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Compare with the results table: when the load generator was running, the GPU was busy; the peak power is how hard it was working.</p>
-</div><template class="srcraw" data-section="6-stop-watching-and-read-the-gpus-side">## 6. Stop watching and read the GPU&#39;s side
+<details class="preview"><summary>What will run</summary><pre><code class="script">cat &gt; &quot;$HOME/nvl/compare.py&quot; &lt;&lt; &#39;PY&#39;
+import json, os
+home = os.path.expanduser(&#39;~/nvl&#39;)
+
+def mean(v):
+    return v[&#39;mean&#39;] if isinstance(v, dict) else v
+
+def load(name):
+    with open(f&#39;{home}/result-{name}.json&#39;) as f:
+        return {b[&#39;concurrency&#39;]: b for b in json.load(f)[&#39;benchmarks&#39;]}
+
+one, two = load(&#39;one-gpu&#39;), load(&#39;two-gpus&#39;)
+rows = [(&#39;reading, tokens/s (total)&#39;, &#39;pp_throughput&#39;, True),
+        (&#39;writing, tokens/s (total)&#39;, &#39;tg_throughput&#39;, True),
+        (&#39;writing, tokens/s per request&#39;, &#39;tg_req_throughput&#39;, True),
+        (&#39;wait for first response, ms&#39;, &#39;ttfr&#39;, False)]
+for c in sorted(one):
+    if c not in two:
+        continue
+    print(f&#39;--- {c} request(s) at once&#39;)
+    print(f&quot;{&#39;&#39;:&lt;34}{&#39;one GPU&#39;:&gt;12}{&#39;two GPUs&#39;:&gt;12}{&#39;change&#39;:&gt;9}&quot;)
+    for label, key, higher_is_better in rows:
+        a, b = mean(one[c][key]), mean(two[c][key])
+        print(f&#39;{label:&lt;34}{a:&gt;12.1f}{b:&gt;12.1f}{(b / a - 1) * 100:&gt;8.0f}%&#39;)
+PY
+. &quot;$HOME/nvl/venv/bin/activate&quot;
+python &quot;$HOME/nvl/compare.py&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="6-compare-the-two-results">## 6. Compare the two results
+
+This reads both result files and prints them side by side, with the change in percent. For the first three rows a positive change is better; for the wait for the first response, a negative change is better:
 
 ```bash
-cd &quot;$HOME/nvl&quot;
-kill &quot;$(cat monitor.pid)&quot;
-echo &quot;samples: $(wc -l &lt; gpu.csv)&quot;
-awk -F&#39;, &#39; &#39;BEGIN { u = m = p = 0 } { if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv
+cat &gt; &quot;$HOME/nvl/compare.py&quot; &lt;&lt; &#39;PY&#39;
+import json, os
+home = os.path.expanduser(&#39;~/nvl&#39;)
+
+def mean(v):
+    return v[&#39;mean&#39;] if isinstance(v, dict) else v
+
+def load(name):
+    with open(f&#39;{home}/result-{name}.json&#39;) as f:
+        return {b[&#39;concurrency&#39;]: b for b in json.load(f)[&#39;benchmarks&#39;]}
+
+one, two = load(&#39;one-gpu&#39;), load(&#39;two-gpus&#39;)
+rows = [(&#39;reading, tokens/s (total)&#39;, &#39;pp_throughput&#39;, True),
+        (&#39;writing, tokens/s (total)&#39;, &#39;tg_throughput&#39;, True),
+        (&#39;writing, tokens/s per request&#39;, &#39;tg_req_throughput&#39;, True),
+        (&#39;wait for first response, ms&#39;, &#39;ttfr&#39;, False)]
+for c in sorted(one):
+    if c not in two:
+        continue
+    print(f&#39;--- {c} request(s) at once&#39;)
+    print(f&quot;{&#39;&#39;:&lt;34}{&#39;one GPU&#39;:&gt;12}{&#39;two GPUs&#39;:&gt;12}{&#39;change&#39;:&gt;9}&quot;)
+    for label, key, higher_is_better in rows:
+        a, b = mean(one[c][key]), mean(two[c][key])
+        print(f&#39;{label:&lt;34}{a:&gt;12.1f}{b:&gt;12.1f}{(b / a - 1) * 100:&gt;8.0f}%&#39;)
+PY
+. &quot;$HOME/nvl/venv/bin/activate&quot;
+python &quot;$HOME/nvl/compare.py&quot;
 ```
 
-Compare with the results table: when the load generator was running, the GPU was busy; the peak power is how hard it was working.
-
 </template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p>The results table tells you what callers experienced; this line tells you what the GPU did. If the speeds are low <em>and</em> the GPU is mostly idle, something other than the GPU is the limit (the CPU, the network, the tool). If the GPU is near 100 %, it is the limit.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p>The table puts the same test side by side. A positive change means the two-GPU run was better. Read it as a decision aid: it answers <em>for this model and this link</em>, not for all models.</p>
 </div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="6-stop-watching-and-read-the-gpus-side.q1" data-answer="1"><p class="qt">Speeds are low and peak GPU load is 20 %. Where do you look?</p>
-<label class="choice"><input type="radio" name="6-stop-watching-and-read-the-gpus-side.q1" value="0"> <span>At the GPU, it is overloaded</span></label>
-<label class="choice"><input type="radio" name="6-stop-watching-and-read-the-gpus-side.q1" value="1"> <span>Somewhere else: the GPU is not the limit</span></label>
-<label class="choice"><input type="radio" name="6-stop-watching-and-read-the-gpus-side.q1" value="2"> <span>At the model file&#39;s name</span></label>
-<label class="choice"><input type="radio" name="6-stop-watching-and-read-the-gpus-side.q1" value="3"> <span>Nowhere</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>An idle GPU cannot be the bottleneck.</div></div></div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="6-compare-the-two-results.q1" data-answer="1"><p class="qt">A model fits on one GPU. Two GPUs give only +10 % throughput. What is a sensible conclusion?</p>
+<label class="choice"><input type="radio" name="6-compare-the-two-results.q1" value="0"> <span>Always use two GPUs</span></label>
+<label class="choice"><input type="radio" name="6-compare-the-two-results.q1" value="1"> <span>The second GPU is not worth the cost for this model; use it for a bigger model or run two independent servers</span></label>
+<label class="choice"><input type="radio" name="6-compare-the-two-results.q1" value="2"> <span>The benchmark is wrong</span></label>
+<label class="choice"><input type="radio" name="6-compare-the-two-results.q1" value="3"> <span>Buy four GPUs</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Splitting a small model mostly adds communication.</div></div></div>
 </section>
-<section class="sec" id="7-stop-everything-you-started" data-sec="7-stop-everything-you-started">
-<header class="sec-h"><span class="kicker">Step 7 of 7</span><label class="done"><input type="checkbox" data-done="7-stop-everything-you-started"> I have done this</label></header>
+<section class="sec" id="7-stop-what-you-started" data-sec="7-stop-what-you-started">
+<header class="sec-h"><span class="kicker">Step 7 of 7</span><label class="done"><input type="checkbox" data-done="7-stop-what-you-started"> I have done this</label></header>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>7. Stop everything you started</h2>
-<p>Stop the model server and the text server by their saved process numbers, then check that the memory is free:</p>
-<figure class="code cmd" data-code-id="7-stop-everything-you-started.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="7-stop-everything-you-started.c1">Copy</button></figcaption>
+<div class="md"><h2>7. Stop what you started</h2>
+<figure class="code cmd" data-code-id="7-stop-what-you-started.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="7-stop-what-you-started.c1">Copy</button></figcaption>
 <pre><code>cd &quot;$HOME/nvl&quot;
-kill &quot;$(cat vllm.pid)&quot; &quot;$(cat textserver.pid)&quot;
-sleep 8
-nvidia-smi --query-gpu=memory.used --format=csv,noheader</code></pre>
-</figure><div class="runbar" data-run="7-stop-everything-you-started.c1" data-session="1">
+kill &quot;$(cat textserver.pid)&quot; 2&gt; /dev/null
+sleep 2
+nvidia-smi --query-gpu=index,memory.used --format=csv,noheader</code></pre>
+</figure><div class="runbar" data-run="7-stop-what-you-started.c1" data-session="1">
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
 <details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-kill &quot;$(cat vllm.pid)&quot; &quot;$(cat textserver.pid)&quot;
-sleep 8
-nvidia-smi --query-gpu=memory.used --format=csv,noheader</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="7-stop-everything-you-started">## 7. Stop everything you started
-
-Stop the model server and the text server by their saved process numbers, then check that the memory is free:
+kill &quot;$(cat textserver.pid)&quot; 2&gt; /dev/null
+sleep 2
+nvidia-smi --query-gpu=index,memory.used --format=csv,noheader</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="7-stop-what-you-started">## 7. Stop what you started
 
 ```bash
 cd &quot;$HOME/nvl&quot;
-kill &quot;$(cat vllm.pid)&quot; &quot;$(cat textserver.pid)&quot;
-sleep 8
-nvidia-smi --query-gpu=memory.used --format=csv,noheader
+kill &quot;$(cat textserver.pid)&quot; 2&gt; /dev/null
+sleep 2
+nvidia-smi --query-gpu=index,memory.used --format=csv,noheader
 ```
 
 </template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>If <code>nvidia-smi</code> still shows memory in use after a few seconds, the server is still shutting down. Wait and check again.</p>
-</div>
-<div class="box explain"><div class="box-h">In plain words</div><p>Two processes, two saved numbers. Always check that memory is released at the end: the next module starts its own server and needs the memory.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p>Both servers were stopped by the script. This step stops the text file server and shows the memory of both GPUs. Then remove the rented server if you used one.</p>
 </div>
 </section>
 <section class="sec" id="what-you-learned" data-sec="what-you-learned">
@@ -571,55 +609,55 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
 <div class="md"><h2>What you learned</h2>
 <ul>
-<li>how to put a controlled load on a model server and read prompt speed, generation speed and time to first response</li>
-<li>how to sample the GPU during the run and read its peak load, memory and power</li>
-<li>why total throughput and per-request speed are different numbers, and how they move as concurrency rises</li>
-<li>how to stop only the processes you started</li>
+<li>what tensor parallelism does, what it costs and what it buys</li>
+<li>how to run two test cases that differ in exactly one setting, and compare them fairly</li>
+<li>how to read the machine&#39;s GPU links, and why they matter</li>
+<li>that a second GPU is a decision about memory and speed, not a doubling</li>
 </ul>
 </div><template class="srcraw" data-section="what-you-learned">## What you learned
 
-- how to put a controlled load on a model server and read prompt speed, generation speed and time to first response
-- how to sample the GPU during the run and read its peak load, memory and power
-- why total throughput and per-request speed are different numbers, and how they move as concurrency rises
-- how to stop only the processes you started
+- what tensor parallelism does, what it costs and what it buys
+- how to run two test cases that differ in exactly one setting, and compare them fairly
+- how to read the machine&#39;s GPU links, and why they matter
+- that a second GPU is a decision about memory and speed, not a doubling
 </template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p>You now have numbers for one GPU. Module 4 adds a second GPU and runs the same test so the two can be compared.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p>You have measured the one thing that matters about a second GPU: what it bought for this model on this machine.</p>
 </div>
-<div class="box evidence" data-evidence="module-3"><div class="box-h">Check what you have done</div>
-<p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run on this PC and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev"><li data-ev="0" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the benchmark tool is installed</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="1" data-manual="0"><span class="ic">&middot;</span> <span class="evl">your own text file is ready</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="2" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the model server became ready</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="3" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you ran the load test at four concurrency levels</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="4" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you read the GPU&#39;s side of the run</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="5" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you stopped what you started and freed the memory</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li></ul><button type="button" class="btn evcheck" hidden>Check now</button></div>
+<div class="box evidence" data-evidence="module-4"><div class="box-h">Check what you have done</div>
+<p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run on this PC and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev"><li data-ev="0" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the machine has two GPUs</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="1" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you wrote a repeatable test</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="2" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you measured one GPU</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="3" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you measured two GPUs</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="4" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you compared them</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li></ul><button type="button" class="btn evcheck" hidden>Check now</button></div>
 </section>
 <section class="sec recap" id="recap"><header class="sec-h"><span class="kicker">Wrap-up</span></header>
-<div class="box checks"><div class="box-h">Recap: five questions</div><div class="q" data-q="recap.q1" data-answer="0"><p class="qt">Which three numbers describe a model server?</p>
-<label class="choice"><input type="radio" name="recap.q1" value="0"> <span>Prompt speed, generation speed, time to first response</span></label>
-<label class="choice"><input type="radio" name="recap.q1" value="1"> <span>Price, size, colour</span></label>
-<label class="choice"><input type="radio" name="recap.q1" value="2"> <span>RAM, disk, CPU</span></label>
-<label class="choice"><input type="radio" name="recap.q1" value="3"> <span>Temperature, power, fan</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Reading, writing and waiting.</div></div>
-<div class="q" data-q="recap.q2" data-answer="1"><p class="qt">What happens to each request&#39;s speed when concurrency rises?</p>
-<label class="choice"><input type="radio" name="recap.q2" value="0"> <span>It always rises</span></label>
-<label class="choice"><input type="radio" name="recap.q2" value="1"> <span>It usually falls while the total rises, then flattens</span></label>
-<label class="choice"><input type="radio" name="recap.q2" value="2"> <span>It is unchanged</span></label>
-<label class="choice"><input type="radio" name="recap.q2" value="3"> <span>It becomes zero</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>The GPU is shared among more callers.</div></div>
-<div class="q" data-q="recap.q3" data-answer="1"><p class="qt">Why make the benchmark&#39;s text yourself?</p>
-<label class="choice"><input type="radio" name="recap.q3" value="0"> <span>Because licences are interesting</span></label>
-<label class="choice"><input type="radio" name="recap.q3" value="1"> <span>So the input does not depend on a website and every run is the same</span></label>
-<label class="choice"><input type="radio" name="recap.q3" value="2"> <span>To make the model faster</span></label>
-<label class="choice"><input type="radio" name="recap.q3" value="3"> <span>It is required by Linux</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Reproducibility.</div></div>
-<div class="q" data-q="recap.q4" data-answer="0"><p class="qt">When is the GPU the bottleneck?</p>
-<label class="choice"><input type="radio" name="recap.q4" value="0"> <span>When its peak load is near 100 % during the test</span></label>
-<label class="choice"><input type="radio" name="recap.q4" value="1"> <span>When the table has decimals</span></label>
-<label class="choice"><input type="radio" name="recap.q4" value="2"> <span>When the server starts</span></label>
-<label class="choice"><input type="radio" name="recap.q4" value="3"> <span>Never</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>A saturated GPU limits the speed.</div></div>
-<div class="q" data-q="recap.q5" data-answer="1"><p class="qt">What do you do at the end of a measurement session?</p>
-<label class="choice"><input type="radio" name="recap.q5" value="0"> <span>Leave processes running</span></label>
-<label class="choice"><input type="radio" name="recap.q5" value="1"> <span>Stop what you started and confirm the memory is free</span></label>
-<label class="choice"><input type="radio" name="recap.q5" value="2"> <span>Reboot</span></label>
-<label class="choice"><input type="radio" name="recap.q5" value="3"> <span>Delete the model</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>The next step needs the memory.</div></div></div>
-<div class="box predict"><div class="box-h">Reflect</div><p>In your own words: you must pick how many simultaneous users one GPU should serve. What do you look at to decide?</p><textarea rows="3" data-reflect="recap" placeholder="Kept on this computer"></textarea></div></section>
+<div class="box checks"><div class="box-h">Recap: five questions</div><div class="q" data-q="recap.q1" data-answer="0"><p class="qt">What does tensor parallelism do?</p>
+<label class="choice"><input type="radio" name="recap.q1" value="0"> <span>Splits each layer&#39;s weights across GPUs, which then exchange partial results</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="1"> <span>Runs a model twice</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="2"> <span>Compresses the model</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="3"> <span>Trains it</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Each GPU holds a part of every layer.</div></div>
+<div class="q" data-q="recap.q2" data-answer="1"><p class="qt">Why can two GPUs be slower than one for a small model?</p>
+<label class="choice"><input type="radio" name="recap.q2" value="0"> <span>They are older</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="1"> <span>The communication between them costs more than the arithmetic saved</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="2"> <span>They use less memory</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="3"> <span>The driver</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Communication after every layer.</div></div>
+<div class="q" data-q="recap.q3" data-answer="1"><p class="qt">What are the two reasons to add a GPU?</p>
+<label class="choice"><input type="radio" name="recap.q3" value="0"> <span>Colour and noise</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="1"> <span>Memory (bigger models) and throughput (more requests)</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="2"> <span>Price and size</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="3"> <span>None</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Memory and capacity.</div></div>
+<div class="q" data-q="recap.q4" data-answer="1"><p class="qt">Why make the test a script with arguments?</p>
+<label class="choice"><input type="radio" name="recap.q4" value="0"> <span>It looks nicer</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="1"> <span>So the two runs differ in exactly one thing</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="2"> <span>It is faster</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="3"> <span>Linux requires it</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>A fair comparison.</div></div>
+<div class="q" data-q="recap.q5" data-answer="1"><p class="qt">What does NVLink change compared with PCIe?</p>
+<label class="choice"><input type="radio" name="recap.q5" value="0"> <span>Nothing</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="1"> <span>A much faster link, so splitting costs less</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="2"> <span>The model size</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="3"> <span>The batch size</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Faster exchange between GPUs.</div></div></div>
+<div class="box predict"><div class="box-h">Reflect</div><p>In your own words: when would you choose two GPUs for one model, and when two separate servers on one GPU each?</p><textarea rows="3" data-reflect="recap" placeholder="Kept on this computer"></textarea></div></section>
 <section class="sec podend" id="podend" hidden><header class="sec-h"><span class="kicker">When you finish</span></header><div class="box"><div class="box-h">Remove the rented pod</div><p>Remove it now unless you go straight on to another lesson.</p><p>A pod costs money for as long as it exists, and what you installed on it is lost when it is removed.</p><div class="row"><button type="button" class="btn" id="podend-remove">Remove the pod now</button> <button type="button" class="btn alt" id="podend-keep">Keep it for now</button></div><p class="meta" id="podend-msg"></p></div></section>
 <footer class="foot">The lesson text is original, written for this project from the public documentation of vLLM, LiteLLM and the GPU vendors&#39; tools. Predictions, explanations, warnings and questions are part of the lessons.</footer>
 </main></div>
@@ -740,11 +778,10 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader
     if (!box || !helper) return;
     const role = document.body.dataset.role, count = role === 'multi' ? 2 : 1;
     const q = (s) => box.querySelector(s);
-    const state = q('.podstate'), gpu = q('.podgpu'), start = q('.podstart'), prices = q('.podprices');
-    let offers = [], timer = 0, armed = 0;
+    const state = q('.podstate'), line = q('.podplan'), start = q('.podstart'), prices = q('.podprices');
+    let plan = null, timer = 0, armed = 0;
     const say2 = (cls, text) => { state.className = 'macstate podstate ' + cls; state.textContent = text; };
     const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const option = (o) => { const el = document.createElement('option'); el.value = o.id; el.textContent = o.count + 'x ' + o.name + ', ' + o.memory + ' GB: $' + o.perHr.toFixed(2); return el; };
     const show = (rp) => {
       const p = rp.pod;
       q('.podnew').hidden = !!p; q('.podlive').hidden = !p;
@@ -755,38 +792,34 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader
       if (!p.ready) timer = setTimeout(refresh, 10000);
     };
     const refresh = async () => { const r = await (await call('/api/runpod')).json(); show(r); if (r.error) say2('bad', r.error); return r; };
-    const fill = (list, pick) => { offers = list; gpu.textContent = ''; for (const o of list) gpu.append(option(o)); if (pick) gpu.value = pick; gpu.disabled = !list.length; start.disabled = !list.length; start.textContent = 'Start a pod'; armed = 0; };
-    // the pod chosen on Get set up, at today's price
-    async function chosen() {
-      say2('', 'Asking RunPod for the price...');
-      const r = await (await call('/api/runpod/quote', 'POST', { role })).json();
-      if (r.error) { fill([]); return say2('bad', r.error); }
-      fill([r.offer]); say2('', 'Price now. Nothing is rented yet.');
+    // what the pod chosen on Get set up costs now
+    async function look() {
+      armed = 0; plan = null; start.disabled = true; start.textContent = 'Start a pod';
+      line.textContent = 'Looking up what would be rented...'; say2('', '');
+      const r = await (await call('/api/runpod/plan', 'POST', { role })).json();
+      if (r.error) { line.textContent = ''; return say2('bad', r.error); }
+      plan = r.plan;
+      line.textContent = plan.name + ': ' + (plan.gpuName ? (plan.count > 1 ? plan.count + ' x ' : '') + plan.gpuName + (plan.memory ? ', ' + plan.memory + ' GB' : '') + (plan.perHr ? ', $' + plan.perHr.toFixed(2) + ' an hour' : '') + ', ' : '') + 'removed after ' + plan.minutes + ' minutes.';
+      start.disabled = !!plan.problem;
+      say2(plan.problem ? 'bad' : '', plan.problem || 'Price now. Nothing is rented yet.');
     }
-    prices.addEventListener('click', async () => {
-      say2('', 'Asking RunPod...');
-      const keep = gpu.value, r = await (await call('/api/runpod/offers', 'POST', { role })).json();
-      if (r.error) return say2('bad', r.error);
-      fill(r.offers, r.offers.some((o) => o.id === keep) ? keep : '');
-      say2('', r.offers.length ? 'Prices now. Nothing is rented yet.' : 'No suitable GPU is free right now. Try again later.');
-    });
+    prices.addEventListener('click', look);
+    // renting costs money: the first press says what it will cost, the second rents
     start.addEventListener('click', async () => {
-      const o = offers.find((x) => x.id === gpu.value), minutes = Number(q('.podmin').value);
-      if (!o) return;
-      if (Date.now() >= armed) { armed = Date.now() + 8000; start.textContent = 'Press again to rent: up to $' + (o.perHr * minutes / 60).toFixed(2); setTimeout(() => { if (Date.now() >= armed) start.textContent = 'Start a pod'; }, 8100); return; }
+      if (!plan || plan.problem) return;
+      if (Date.now() >= armed) { armed = Date.now() + 8000; start.textContent = 'Press again to rent: up to $' + (plan.perHr * plan.minutes / 60).toFixed(2); setTimeout(() => { if (Date.now() >= armed) start.textContent = 'Start a pod'; }, 8100); return; }
       armed = 0; start.textContent = 'Start a pod'; start.disabled = true; say2('', 'Renting...');
-      const r = await (await call('/api/runpod/start', 'POST', { role, gpu: o.id, minutes, maxPerHr: o.perHr })).json();
+      const r = await (await call('/api/runpod/start', 'POST', { role, maxPerHr: plan.perHr })).json();
       start.disabled = false;
-      // the offer can be gone by the time it is asked for: show today's offer again, with what RunPod said
-      if (r.error) { await chosen(); return say2('bad', r.error); }
+      // the offer can be gone by the time it is asked for: look again, and keep what RunPod said
+      if (r.error) { await look(); return say2('bad', r.error); }
       say2('', ''); show(r);
     });
-    for (const s of [gpu, q('.podmin')]) s.addEventListener('change', () => { armed = 0; start.textContent = 'Start a pod'; });
     const remove = async () => {
       say2('', 'Removing...');
       const r = await (await call('/api/runpod/remove', 'POST', {})).json();
       if (r.error) return say2('bad', r.error);
-      say2('good', 'The pod is removed. Nothing is costing money now.'); show(r);
+      show(r); await look(); say2('good', 'The pod is removed. Nothing is costing money now.');
     };
     q('.podremove').addEventListener('click', remove);
     const end = document.getElementById('podend');
@@ -798,7 +831,7 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader
     refresh().then((r) => {
       if (!r.source) return say2('bad', 'No RunPod API key: add one on Get set up.');
       prices.disabled = false;
-      if (!r.pod) chosen(); else say2('', '');
+      if (!r.pod) look(); else say2('', '');
     });
   }
 

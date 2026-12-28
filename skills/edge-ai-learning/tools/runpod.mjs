@@ -4,6 +4,7 @@
 //
 //   node runpod.mjs reap <.local folder> <pod id> <epoch seconds>     (started by the helper: removes that pod at that time)
 import { planPod } from './pods.mjs';
+import { note } from './usage.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -91,6 +92,7 @@ export class RunPod {
     const pod = await this.api('POST', '/pods', { name: `${PREFIX}${until.toString(36)}`, image: IMAGE, cloud: 'SECURE', gpu: { id: plan.gpu, count: plan.count, minCudaVersion: '12.8' }, ports: ['22/tcp'], env: { PUBLIC_KEY: publicKey }, disk: Math.max(60, Math.ceil(model.bytes / 2 ** 30) + 40) });
     // saved at once, so it can be removed whatever happens next
     this.save({ ...this.load(), pod: { id: pod.id, gpu: plan.gpuName, count: plan.count, perHr: plan.perHr, until } });
+    note(this.dir, { kind: 'pod', id: pod.id, gpu: plan.gpuName, count: plan.count, perHr: plan.perHr });
     spawn(process.execPath, [fileURLToPath(import.meta.url), 'reap', this.dir, pod.id, String(Math.floor(until / 1000))], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
     return this.view();
   }
@@ -101,7 +103,7 @@ export class RunPod {
     if (!p) return this.view();
     if (Date.now() > p.until) return this.remove();
     let pod;
-    try { pod = await this.api('GET', `/pods/${encodeURIComponent(p.id)}`); } catch (e) { if (e.status !== 404) throw e; this.clear(); return this.view(); }
+    try { pod = await this.api('GET', `/pods/${encodeURIComponent(p.id)}`); } catch (e) { if (e.status !== 404) throw e; this.clear(Math.min(Date.now(), p.until), true); return this.view(); }
     const ssh = pod.ssh?.direct;
     if (ssh?.host && ssh.port && !p.conn) {
       const conn = { type: 'key', pod: true, host: ssh.host, port: Number(ssh.port), user: ssh.username || 'root', keyFile: this.book.keyFile };
@@ -110,7 +112,11 @@ export class RunPod {
     }
     return this.view();
   }
-  clear() { const d = this.load(); delete d.pod; this.save(d); }
+  clear(end = Date.now(), estimated = false) {
+    const d = this.load();
+    if (d.pod) note(this.dir, { kind: 'pod-end', id: d.pod.id, end, estimated });
+    delete d.pod; this.save(d);
+  }
 
   /** Terminates every pod of this workshop on the account, and only those. */
   async remove() {

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKILL = path.join(ROOT, 'skills', 'edge-ai-learning');
-const TOOLS = ['helper.mjs', 'ssh.mjs', 'runpod.mjs', 'pods.mjs', 'models.mjs', 'prepare.mjs', 'record.mjs', 'results.mjs'];
+const TOOLS = ['helper.mjs', 'ssh.mjs', 'runpod.mjs', 'pods.mjs', 'usage.mjs', 'models.mjs', 'prepare.mjs', 'record.mjs', 'results.mjs'];
 
 if (!fs.existsSync(path.join(ROOT, 'site', 'module-1.html'))) {
   console.error('site/module-1.html is missing: run `npm run build` first.');

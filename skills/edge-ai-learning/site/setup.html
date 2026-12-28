@@ -180,7 +180,7 @@ body.menu .ui h2.ui-title{margin:0}
 .restable .num{text-align:right;font-variant-numeric:tabular-nums}.restable .best{color:var(--ok);font-weight:700}
 .rows .dot.off{background:var(--line)}.grptab:disabled,.side .grp-h:disabled{opacity:.4;cursor:not-allowed}
 </style></head>
-<body class="menu"><header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html" class="on">Get set up</a><a href="walk.html">Walkthrough</a><a href="lessons.html">Lessons</a></nav></header>
+<body class="menu"><header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html" class="on">Get set up</a><a href="walk.html">Walkthrough</a><a href="lessons.html">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
 <div class="modebar" id="modebar">Workshop pages. Setting up and the Run buttons need the workshop helper running on your PC.</div>
 <main class="wrap">
 <p class="eyebrow">Edge AI Learning</p><h1>Get set up</h1>
@@ -251,7 +251,7 @@ body.menu .ui h2.ui-title{margin:0}
 <p>You need the .NET SDK 10 or later, Node.js 20 or newer, a Chromium browser and an AI assistant (Claude Code, Codex or pi). In the workshop folder:</p>
 <figure class="code cmd"><figcaption><span class="lang">powershell</span><button type="button" class="copy">Copy</button></figcaption><pre><code>iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs
 dotnet run runArshuLauncher.cs -- --newterminal --harness claude --skill edge-ai-learning</code></pre></figure>
-<p>The skill comes from <a href="https://github.com/Arshu/EdgeAI" target="_blank" rel="noopener noreferrer">the project's GitHub repository</a>.</p>
+<p>The skill comes from <a href="https://github.com/Arshu/arshu-edge-ai" target="_blank" rel="noopener noreferrer">the project's GitHub repository</a>.</p>
 <div class="row"><a class="btn" href="lessons.html">Browse the lessons</a></div></main>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> Setting up and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on a rented GPU, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>// Edit, Restore and Save beside Copy on every command. Run and Copy use the SAVED version if there is one, otherwise the original;
 // text typed but not saved never runs. Saved versions live in this browser only (localStorage), one per step, per mode (reading / helper).

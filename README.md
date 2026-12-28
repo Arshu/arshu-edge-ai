@@ -4,7 +4,7 @@
 > [!WARNING]
 > **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://launcher.arshucs.com/Verification/behaviour-report.html) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://launcher.arshucs.com/Verification/structure-report.html) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [0BSD License](https://launcher.arshucs.com/license.html)): use it at your own risk.
 >
-> **Verification index:** [Verification/README.md](Verification/README.md) lists 17 scenarios, all passed on 2026-12-28, run and recorded by the skill itself: the run 14 min 18 s, the clips 8 min 5 s (GIF 69.8 MB, MP4 34.6 MB).
+> **Verification index:** [Verification/README.md](Verification/README.md) lists 17 scenarios, all passed on 2026-12-28, run and recorded by the skill itself: the run 14 min 19 s, the clips 8 min 4 s (GIF 70.2 MB, MP4 34.3 MB).
 >
 > **Working today, not perfect.** Verified here means it passed the checks we wrote, on the dates shown. A requirement or a check may be missing or wrong, so the honest claim is that it works as far as we know today; it will improve as issues are found. Read the [verification report](https://launcher.arshucs.com/Verification/verification-report.html).
 >
@@ -26,7 +26,7 @@ The recordings show the pages being read and checked, and every lesson step of M
 
 ![A recording of the workshop: the Introduction page, then Get set up listing the models and the pods](assets/edgeai-start.gif)
 
-The workshop in the shared browser: the Introduction, then Get set up, where the model and the pod to rent are chosen. The skill records this itself. (12 s, 1.6 MB)
+The workshop in the shared browser: the Introduction, then Get set up, where the model and the pod to rent are chosen. The skill records this itself. (12 s, 1.7 MB)
 
 ## What is in this repository
 
@@ -48,7 +48,8 @@ assistant. Run `runArshuLauncherEdgeAI.bat` (Windows), `runArshuLauncherEdgeAI.c
 
 1. **Get set up:** the key, the model, the pod to rent, and (for later) computers over SSH.
 2. **A lesson:** look at the price, press Start a pod twice, run the steps, remove the pod.
-3. **Walkthrough:** records the pages and checks them. It never rents; on a pod you already have running it also runs the lesson steps.
+3. **Analysis:** the time and estimated cost of every pod, per lesson, and connections to your SSH computers.
+4. **Walkthrough:** records the pages and checks them. It never rents; on a pod you already have running it also runs the lesson steps.
 
 For development:
 

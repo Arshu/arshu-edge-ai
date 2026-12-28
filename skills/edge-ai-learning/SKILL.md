@@ -9,6 +9,8 @@ A hands-on, self-paced workshop on **serving language models on a GPU server**. 
 
 The workspace is the folder the launcher was started from. Run every command from there. The helper is in one of two places: in a clone of the workshop's repository it is `tools/helper.mjs` of the workspace; when the launcher downloaded this skill, it is `tools/helper.mjs` beside this SKILL.md, with the lesson pages already built in `site/` beside it. Below, `<helper>` is that path.
 
+**Analysis** (its own tab) totals what was used: each RunPod pod with its time and estimated cost, the steps run per lesson, and connections to saved SSH computers. It is kept in `.local/usage.jsonl`.
+
 ## 0. Ready
 
 1. **Dependencies.** Node.js 20 or newer (`node --version`) and the OpenSSH client (`ssh`, `ssh-keygen`). If one is missing, tell the learner and stop. In a clone only: if `node_modules/marked` is missing, run `npm install --omit=dev`, and if `site/module-1.html` is missing, run `npm run build`.
