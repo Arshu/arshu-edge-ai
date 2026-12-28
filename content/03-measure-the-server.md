@@ -32,7 +32,7 @@ cd "$HOME/nvl"
 mkdir -p bench
 cat /usr/share/common-licenses/* > bench/text.txt
 wc -c bench/text.txt
-nohup python -m http.server 8001 --bind 127.0.0.1 --directory bench > textserver.log 2>&1 &
+nohup python -m http.server 8010 --bind 127.0.0.1 --directory bench > textserver.log 2>&1 &
 echo $! > textserver.pid
 ```
 
@@ -71,7 +71,9 @@ Each test sends prompts of 512 tokens and asks for 64 tokens back, twice per lev
 ```bash
 cd "$HOME/nvl"
 . venv/bin/activate
-llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence 2>&1 | tail -16
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence > bench.log 2>&1
+tail -16 bench.log
+grep -q "(c8)" bench.log
 ```
 
 The rows named `pp512` describe reading, the rows named `tg64` describe writing, and `(c4)` means four requests at once. In the table:
@@ -86,7 +88,7 @@ The rows named `pp512` describe reading, the rows named `tg64` describe writing,
 cd "$HOME/nvl"
 kill "$(cat monitor.pid)"
 echo "samples: $(wc -l < gpu.csv)"
-awk -F', ' '{ if ($1 > u) u = $1; if ($2 > m) m = $2; if ($3 > p) p = $3 } END { print "peak GPU load " u " %, peak memory " m " MiB, peak power " p " W" }' gpu.csv
+awk -F', ' 'BEGIN { u = m = p = 0 } { if ($1 > u) u = $1; if ($2 > m) m = $2; if ($3 > p) p = $3 } END { print "peak GPU load " u " %, peak memory " m " MiB, peak power " p " W" }' gpu.csv
 ```
 
 Compare with the results table: when the load generator was running, the GPU was busy; the peak power is how hard it was working.

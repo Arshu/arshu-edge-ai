@@ -185,11 +185,11 @@ body.menu .ui h2.ui-title{margin:0}
 <main class="wrap">
 <p class="eyebrow">Edge AI Learning</p>
 <h1>Walkthrough</h1>
-<p class="lead">Let the workshop play its own pages, check them and record them. It never starts a pod and never runs a lesson step, so it costs nothing.</p>
+<p class="lead">Let the workshop play its own pages, check them and record them. It never starts a pod. It runs lesson steps only on a pod you already have running.</p>
 <div class="hero warn walkoffline"><p>This needs the workshop skill running on your PC. See <a href="setup.html">Get set up</a>.</p></div>
 <div id="la-rec" class="ui" hidden>
 <h2 class="ui-title">Walk through and verify</h2>
-<p class="ui-sub"><strong>Record Walkthrough</strong> records the introduction and Get set up. <strong>Record Verification</strong> also opens each lesson, predicts, shows a command and answers a question, and checks the helper's safety rules. Keep the browser window in view while it runs.</p>
+<p class="ui-sub"><strong>Record Walkthrough</strong> records the introduction and Get set up. <strong>Record Verification</strong> also opens each lesson, predicts, shows a command and answers a question, and checks the helper's safety rules. <strong>With a pod running</strong>, it also runs every step of the modules that pod can take, which takes several minutes. Keep the browser window in view while it runs.</p>
 <div class="actions"><button type="button" class="btn" id="la-walk" disabled>Record Walkthrough</button><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt" href="/results/README.md" target="_blank">Results</a></div>
 <p class="rec-line" role="status"></p></div></main>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> Setting up and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on a rented GPU, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>// Edit, Restore and Save beside Copy on every command. Run and Copy use the SAVED version if there is one, otherwise the original;

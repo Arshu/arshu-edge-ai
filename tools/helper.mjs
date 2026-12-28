@@ -195,7 +195,8 @@ async function api(req, res, port) {
     emit({ t: 'start', block, session: entry.session, cwd: 'the RunPod pod' });
     if (entry.edited) emit({ t: 'out', s: 'Running your saved (edited) version of this step.', e: false });
     const sh = shell(String(entry.session ?? 1)), seen = [];
-    const out = (line, stream, replace) => { if (!replace) { seen.push(line); if (seen.length > 400) seen.shift(); } emit({ t: 'out', s: line, e: stream === 'err', r: !!replace }); };
+    const out = (raw, stream, replace) => { const line = raw.replace(/\u001b\[[0-9;]*[A-Za-z]/g, ''); // no terminal colour codes
+    if (!replace) { seen.push(line); if (seen.length > 400) seen.shift(); } emit({ t: 'out', s: line, e: stream === 'err', r: !!replace }); };
     let result;
     const prep = prepareScript(entry.lesson), key = `${pod.id}:${entry.lesson}`;
     if (prep && !prepared.has(key)) {

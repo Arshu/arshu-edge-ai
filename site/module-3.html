@@ -299,7 +299,7 @@ llama-benchy --version
 mkdir -p bench
 cat /usr/share/common-licenses/* &gt; bench/text.txt
 wc -c bench/text.txt
-nohup python -m http.server 8001 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
+nohup python -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
 echo $! &gt; textserver.pid</code></pre>
 </figure><div class="runbar" data-run="2-give-it-text-to-read.c1" data-session="1">
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
@@ -307,7 +307,7 @@ echo $! &gt; textserver.pid</code></pre>
 mkdir -p bench
 cat /usr/share/common-licenses/* &gt; bench/text.txt
 wc -c bench/text.txt
-nohup python -m http.server 8001 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
+nohup python -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
 echo $! &gt; textserver.pid</code></pre></details>
 <div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="2-give-it-text-to-read">## 2. Give it text to read
 
@@ -318,12 +318,12 @@ cd &quot;$HOME/nvl&quot;
 mkdir -p bench
 cat /usr/share/common-licenses/* &gt; bench/text.txt
 wc -c bench/text.txt
-nohup python -m http.server 8001 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
+nohup python -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
 echo $! &gt; textserver.pid
 ```
 
 </template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>Two servers are now running on this machine: the text file on port 8001 and, in the next step, the model on port 8000. You stop both at the end.</p>
+<div class="box watch"><div class="box-h">Watch out</div><p>Two servers are now running on this machine: the text file on port 8010 and, in the next step, the model on port 8000. You stop both at the end.</p>
 </div>
 <div class="box explain"><div class="box-h">In plain words</div><p>To test reading speed the tool needs prompts of an exact length. It cuts them from one long text. <code>cat /usr/share/common-licenses/*</code> joins the licence texts already on the machine, and <code>python -m http.server</code> hands the file to the tool on a local port.</p>
 </div>
@@ -436,12 +436,16 @@ echo &quot;sampling, process $(cat monitor.pid)&quot;
 <figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="5-run-the-benchmark.c1">Copy</button></figcaption>
 <pre><code>cd &quot;$HOME/nvl&quot;
 . venv/bin/activate
-llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence 2&gt;&amp;1 | tail -16</code></pre>
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence &gt; bench.log 2&gt;&amp;1
+tail -16 bench.log
+grep -q &quot;(c8)&quot; bench.log</code></pre>
 </figure><div class="runbar" data-run="5-run-the-benchmark.c1" data-session="1">
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="runnote">Takes a few minutes: 4 load levels, twice each.</span>
 <details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
 . venv/bin/activate
-llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence 2&gt;&amp;1 | tail -16</code></pre></details>
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence &gt; bench.log 2&gt;&amp;1
+tail -16 bench.log
+grep -q &quot;(c8)&quot; bench.log</code></pre></details>
 <div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>The rows named <code>pp512</code> describe reading, the rows named <code>tg64</code> describe writing, and <code>(c4)</code> means four requests at once. In the table:</p>
 <ul>
 <li><code>t/s (total)</code> is what the server delivers to everyone together,</li>
@@ -455,7 +459,9 @@ Each test sends prompts of 512 tokens and asks for 64 tokens back, twice per lev
 ```bash
 cd &quot;$HOME/nvl&quot;
 . venv/bin/activate
-llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence 2&gt;&amp;1 | tail -16
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence &gt; bench.log 2&gt;&amp;1
+tail -16 bench.log
+grep -q &quot;(c8)&quot; bench.log
 ```
 
 The rows named `pp512` describe reading, the rows named `tg64` describe writing, and `(c4)` means four requests at once. In the table:
@@ -497,13 +503,13 @@ The rows named `pp512` describe reading, the rows named `tg64` describe writing,
 <pre><code>cd &quot;$HOME/nvl&quot;
 kill &quot;$(cat monitor.pid)&quot;
 echo &quot;samples: $(wc -l &lt; gpu.csv)&quot;
-awk -F&#39;, &#39; &#39;{ if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv</code></pre>
+awk -F&#39;, &#39; &#39;BEGIN { u = m = p = 0 } { if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv</code></pre>
 </figure><div class="runbar" data-run="6-stop-watching-and-read-the-gpus-side.c1" data-session="1">
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
 <details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
 kill &quot;$(cat monitor.pid)&quot;
 echo &quot;samples: $(wc -l &lt; gpu.csv)&quot;
-awk -F&#39;, &#39; &#39;{ if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv</code></pre></details>
+awk -F&#39;, &#39; &#39;BEGIN { u = m = p = 0 } { if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv</code></pre></details>
 <div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Compare with the results table: when the load generator was running, the GPU was busy; the peak power is how hard it was working.</p>
 </div><template class="srcraw" data-section="6-stop-watching-and-read-the-gpus-side">## 6. Stop watching and read the GPU&#39;s side
 
@@ -511,7 +517,7 @@ awk -F&#39;, &#39; &#39;{ if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &
 cd &quot;$HOME/nvl&quot;
 kill &quot;$(cat monitor.pid)&quot;
 echo &quot;samples: $(wc -l &lt; gpu.csv)&quot;
-awk -F&#39;, &#39; &#39;{ if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv
+awk -F&#39;, &#39; &#39;BEGIN { u = m = p = 0 } { if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv
 ```
 
 Compare with the results table: when the load generator was running, the GPU was busy; the peak power is how hard it was working.
@@ -771,7 +777,8 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader
       armed = 0; start.textContent = 'Start a pod'; start.disabled = true; say2('', 'Renting...');
       const r = await (await call('/api/runpod/start', 'POST', { role, gpu: o.id, minutes, maxPerHr: o.perHr })).json();
       start.disabled = false;
-      if (r.error) return say2('bad', r.error);
+      // the offer can be gone by the time it is asked for: show today's offer again, with what RunPod said
+      if (r.error) { await chosen(); return say2('bad', r.error); }
       say2('', ''); show(r);
     });
     for (const s of [gpu, q('.podmin')]) s.addEventListener('change', () => { armed = 0; start.textContent = 'Start a pod'; });

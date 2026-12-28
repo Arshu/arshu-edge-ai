@@ -18,7 +18,7 @@ The workspace is the folder the launcher was started from. Run every command fro
 
 ## Walkthrough and verification
 
-The **Walkthrough** page records the introduction and Get set up, or runs the verification: it reads each lesson, predicts, shows a command, answers a question and checks the helper's safety rules. It starts no pod and runs no lesson step (`tools/record.mjs`; recording needs `ffmpeg`). The **learner** presses the buttons.
+The **Walkthrough** page records the introduction and Get set up, or runs the verification: it reads each lesson, predicts, shows a command, answers a question and checks the helper's safety rules. It never starts a pod; with a pod already running it also runs every step of the modules that pod can take (`tools/record.mjs`; recording needs `ffmpeg`). The **learner** presses the buttons.
 
 ## The workshop in one paragraph
 

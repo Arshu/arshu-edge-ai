@@ -76,7 +76,7 @@
       "label": "you identified the machine",
       "block": "1-who-and-where-am-i.c1",
       "contains": [
-        "Linux"
+        "Ubuntu"
       ],
       "codeZero": true
     },
@@ -282,7 +282,7 @@
   "2-give-it-text-to-read.c1": {
     "lesson": "module-3",
     "session": 1,
-    "script": "cd \"$HOME/nvl\"\nmkdir -p bench\ncat /usr/share/common-licenses/* > bench/text.txt\nwc -c bench/text.txt\nnohup python -m http.server 8001 --bind 127.0.0.1 --directory bench > textserver.log 2>&1 &\necho $! > textserver.pid",
+    "script": "cd \"$HOME/nvl\"\nmkdir -p bench\ncat /usr/share/common-licenses/* > bench/text.txt\nwc -c bench/text.txt\nnohup python -m http.server 8010 --bind 127.0.0.1 --directory bench > textserver.log 2>&1 &\necho $! > textserver.pid",
     "requires": [],
     "timeoutSec": 60,
     "long": false,
@@ -318,7 +318,7 @@
   "5-run-the-benchmark.c1": {
     "lesson": "module-3",
     "session": 1,
-    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nllama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence 2>&1 | tail -16",
+    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nllama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence > bench.log 2>&1\ntail -16 bench.log\ngrep -q \"(c8)\" bench.log",
     "requires": [],
     "timeoutSec": 1200,
     "long": true,
@@ -327,7 +327,7 @@
   "6-stop-watching-and-read-the-gpus-side.c1": {
     "lesson": "module-3",
     "session": 1,
-    "script": "cd \"$HOME/nvl\"\nkill \"$(cat monitor.pid)\"\necho \"samples: $(wc -l < gpu.csv)\"\nawk -F', ' '{ if ($1 > u) u = $1; if ($2 > m) m = $2; if ($3 > p) p = $3 } END { print \"peak GPU load \" u \" %, peak memory \" m \" MiB, peak power \" p \" W\" }' gpu.csv",
+    "script": "cd \"$HOME/nvl\"\nkill \"$(cat monitor.pid)\"\necho \"samples: $(wc -l < gpu.csv)\"\nawk -F', ' 'BEGIN { u = m = p = 0 } { if ($1 > u) u = $1; if ($2 > m) m = $2; if ($3 > p) p = $3 } END { print \"peak GPU load \" u \" %, peak memory \" m \" MiB, peak power \" p \" W\" }' gpu.csv",
     "requires": [],
     "timeoutSec": 30,
     "long": false,
@@ -404,7 +404,7 @@
   "2-make-the-test-repeatable.c1": {
     "lesson": "module-4",
     "session": 1,
-    "script": "cat > \"$HOME/nvl/case.sh\" << 'SCRIPT'\n#!/usr/bin/env bash\n# usage: case.sh <name> <gpus, e.g. 0 or 0,1> <tensor parallel size>\nset -u\ncd \"$HOME/nvl\"; . venv/bin/activate\nname=$1; gpus=$2; tp=$3\nexport VLLM_USE_FLASHINFER_SAMPLER=0\nCUDA_VISIBLE_DEVICES=$gpus nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --tensor-parallel-size \"$tp\" --host 127.0.0.1 --port 8000 > \"serve-$name.log\" 2>&1 &\npid=$!\nif ! timeout 900 bash -c 'until curl -sf http://127.0.0.1:8000/health > /dev/null; do kill -0 '\"$pid\"' 2> /dev/null || exit 1; sleep 3; done'; then echo \"$name: the server did not start; see serve-$name.log\"; exit 1; fi\nllama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result \"result-$name.json\" > \"bench-$name.log\" 2>&1\nkill \"$pid\"; sleep 8\nif [ ! -s \"result-$name.json\" ]; then echo \"$name: the benchmark left no result; see bench-$name.log\"; exit 1; fi\necho \"$name: done, result-$name.json\"\nSCRIPT\nchmod +x \"$HOME/nvl/case.sh\"",
+    "script": "cat > \"$HOME/nvl/case.sh\" << 'SCRIPT'\n#!/usr/bin/env bash\n# usage: case.sh <name> <gpus, e.g. 0 or 0,1> <tensor parallel size>\nset -u\ncd \"$HOME/nvl\"; . venv/bin/activate\nname=$1; gpus=$2; tp=$3\nexport VLLM_USE_FLASHINFER_SAMPLER=0\nCUDA_VISIBLE_DEVICES=$gpus nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --tensor-parallel-size \"$tp\" --host 127.0.0.1 --port 8000 > \"serve-$name.log\" 2>&1 &\npid=$!\nif ! timeout 900 bash -c 'until curl -sf http://127.0.0.1:8000/health > /dev/null; do kill -0 '\"$pid\"' 2> /dev/null || exit 1; sleep 3; done'; then echo \"$name: the server did not start; see serve-$name.log\"; exit 1; fi\nllama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result \"result-$name.json\" > \"bench-$name.log\" 2>&1\nkill \"$pid\"; sleep 8\nif [ ! -s \"result-$name.json\" ]; then echo \"$name: the benchmark left no result; see bench-$name.log\"; exit 1; fi\necho \"$name: done, result-$name.json\"\nSCRIPT\nchmod +x \"$HOME/nvl/case.sh\"",
     "requires": [],
     "timeoutSec": 60,
     "long": false,
@@ -413,7 +413,7 @@
   "2-make-the-test-repeatable.c2": {
     "lesson": "module-4",
     "session": 1,
-    "script": "cd \"$HOME/nvl\"\ncurl -sf http://127.0.0.1:8001/text.txt > /dev/null || { nohup python3 -m http.server 8001 --bind 127.0.0.1 --directory bench > textserver.log 2>&1 & echo $! > textserver.pid; sleep 2; }\ncurl -s -o /dev/null -w \"text file server: HTTP %{http_code}\\n\" http://127.0.0.1:8001/text.txt",
+    "script": "cd \"$HOME/nvl\"\ncurl -sf http://127.0.0.1:8010/text.txt > /dev/null || { nohup python3 -m http.server 8010 --bind 127.0.0.1 --directory bench > textserver.log 2>&1 & echo $! > textserver.pid; sleep 2; }\ncurl -s -o /dev/null -w \"text file server: HTTP %{http_code}\\n\" http://127.0.0.1:8010/text.txt",
     "requires": [],
     "timeoutSec": 60,
     "long": false,
@@ -526,7 +526,7 @@
   "3-start-the-smaller-model.c1": {
     "lesson": "module-5",
     "session": 1,
-    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nVLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8001 > small.log 2>&1 &\necho $! > small.pid\ntimeout 600 bash -c 'until curl -sf http://127.0.0.1:8001/health > /dev/null; do kill -0 \"$(cat \"$HOME/nvl/small.pid\")\" 2> /dev/null || { echo \"The server stopped. Read the end of small.log.\"; exit 1; }; sleep 3; done'; echo \"exit code $?\"",
+    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nVLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8002 > small.log 2>&1 &\necho $! > small.pid\ntimeout 600 bash -c 'until curl -sf http://127.0.0.1:8002/health > /dev/null; do kill -0 \"$(cat \"$HOME/nvl/small.pid\")\" 2> /dev/null || { echo \"The server stopped. Read the end of small.log.\"; exit 1; }; sleep 3; done'; echo \"exit code $?\"",
     "requires": [],
     "timeoutSec": 660,
     "long": true,
@@ -535,7 +535,7 @@
   "4-describe-the-routes.c1": {
     "lesson": "module-5",
     "session": 1,
-    "script": "cat > \"$HOME/nvl/litellm.yaml\" << 'YAML'\nmodel_list:\n  - model_name: smart\n    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: \"http://127.0.0.1:8000/v1\", api_key: none}\n  - model_name: fast\n    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: \"http://127.0.0.1:8001/v1\", api_key: none}\n  - model_name: assistant\n    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: \"http://127.0.0.1:8001/v1\", api_key: none}\n  - model_name: assistant\n    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: \"http://127.0.0.1:8000/v1\", api_key: none}\ngeneral_settings:\n  master_key: sk-local-learning-key\nrouter_settings:\n  num_retries: 2\n  allowed_fails: 1\n  cooldown_time: 30\nYAML\ncat \"$HOME/nvl/litellm.yaml\" | head -4",
+    "script": "cat > \"$HOME/nvl/litellm.yaml\" << 'YAML'\nmodel_list:\n  - model_name: smart\n    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: \"http://127.0.0.1:8000/v1\", api_key: none}\n  - model_name: fast\n    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: \"http://127.0.0.1:8002/v1\", api_key: none}\n  - model_name: assistant\n    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: \"http://127.0.0.1:8002/v1\", api_key: none}\n  - model_name: assistant\n    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: \"http://127.0.0.1:8000/v1\", api_key: none}\ngeneral_settings:\n  master_key: sk-local-learning-key\nrouter_settings:\n  num_retries: 2\n  allowed_fails: 1\n  cooldown_time: 30\nYAML\ncat \"$HOME/nvl/litellm.yaml\" | head -4",
     "requires": [],
     "timeoutSec": 30,
     "long": false,
@@ -591,7 +591,7 @@
       "label": "the router is installed",
       "block": "1-install-the-router.c1",
       "contains": [
-        "litellm"
+        "LiteLLM"
       ],
       "codeZero": true
     },

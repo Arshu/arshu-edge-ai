@@ -1,7 +1,7 @@
 // edge-ai-learning: runs the verification and records it. The buttons of the Walkthrough page start it, or:
 //   node record.mjs [--walkthrough] [part id ...]     (in the workspace folder, with the helper and the session's browser open)
-// No assistant drives or answers it, so it costs no tokens. It never presses Start a pod or Run: nothing is rented and no lesson step is
-// run, so what a step does on a pod is not verified here. Answers already given in the lessons are set aside and put back.
+// No assistant drives or answers it, so it costs no tokens. It never presses Start a pod: nothing is rented. The parts that run a module's
+// steps press Run only on a pod that is already running (and has the GPUs the module needs); without one they are left out. Answers already given in the lessons are set aside and put back.
 // The workspace and user folders are masked and saved computers are hidden in the recorded pages. Output: ArshuCaptures/la-verify/ (git-ignored).
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
@@ -28,11 +28,11 @@ const pageName = (p) => `${p.id}-${p.title.toLowerCase().replace(/[^a-z0-9]+/g, 
 
 function writePage(p, r) {
   const section = (title, text) => (text ? [`## ${title}`, text, ''] : []);
-  const how = p.checks ? p.checks.map((c, i) => `${i + 1}. ${c.name}`) : p.intro ? ['1. Get set up lists the models and the pods']
+  const how = p.checks ? p.checks.map((c, i) => `${i + 1}. ${c.name}`) : p.gpus ? ['1. every step of the module, run on the pod, ends "Finished OK"', '2. every item of the completion list is ticked by the output'] : p.intro ? ['1. Get set up lists the models and the pods']
     : ['1. a prediction is typed and the expectation shown', '2. the command of a step can be read before it is run', '3. a check question answered with its right choice is marked right'];
   fs.mkdirSync(path.join(OUT, OS), { recursive: true });
   fs.writeFileSync(path.join(OUT, OS, r.page), [`# ${p.id} ${p.title}`, '',
-    ...section('What it does', p.task), ...section('Cost', 'No assistant request is made and no pod is rented.'), ...section('How to verify', how.join('\n')),
+    ...section('What it does', p.task), ...section('Cost', p.gpus ? 'No assistant request is made. The steps run on a rented RunPod pod, which costs money while it exists.' : 'No assistant request is made and no pod is rented.'), ...section('How to verify', how.join('\n')),
     ...section('Result', `${r.result}${r.note ? ` (${r.note})` : ''} on ${r.date}`),
     ...section('Evidence', r.media ? `- [page](media/${p.id}.gif) / [mp4](media/${p.id}.mp4)` : 'No recording: the check reads the helper, nothing shows on the page.'),
     '[Back to the index](../README.md)', ''].join('\n'));
@@ -40,7 +40,8 @@ function writePage(p, r) {
 
 function writeIndex(results) {
   const store = path.join(OUT, 'results.json');
-  const kept = only.length ? readJson(store, []) : [];
+  // a part not run this time (a pod part without a pod) keeps its last result
+  const kept = readJson(store, []).filter((r) => parts.some((p) => p.id === r.id));
   const rows = [...kept.filter((r) => !results.some((x) => x.id === r.id)), ...results].sort((a, b) => a.id.localeCompare(b.id));
   fs.writeFileSync(store, JSON.stringify(rows, null, 2));
   const count = (k) => rows.filter((r) => r.result === k).length;
@@ -125,6 +126,41 @@ async function click(loc) {
 
 const zoom = () => page.evaluate(() => { document.documentElement.style.zoom = '0.9'; });
 
+// a wait for a command is not shown: of the frames that arrived during it only the last is kept
+async function cut(wait) {
+  await sleep(800);
+  const from = frames?.length || 0;
+  await wait();
+  if (frames && frames.length > from) frames.splice(from, frames.length - from - 1);
+}
+
+// every step of a module, in order, then the completion list the page ticks from what ran
+async function runModule(p) {
+  await page.goto(base + p.page); await page.waitForLoadState('networkidle'); await zoom(); await sleep(2500);
+  await smooth(page.locator('.podtarget'), 'start'); await sleep(1800);
+  const bars = page.locator('.runbar[data-run]');
+  for (let i = 0, n = await bars.count(); i < n; i++) {
+    const bar = bars.nth(i), id = await bar.getAttribute('data-run');
+    if (!(await bar.locator('button.run').isVisible())) continue;
+    await smooth(bar); await sleep(500);
+    await click(bar.locator('button.run'));
+    const yes = bar.locator('.confirm .go');
+    if (await yes.count()) await click(yes);
+    const head = bar.locator('.out-h');
+    let said = '';
+    await cut(async () => { for (let t = 0; t < 3600; t++) { said = await head.innerText().catch(() => ''); if (said && !/^Running/.test(said)) return; await sleep(500); } });
+    await sleep(300);
+    const out = bar.locator('.out');
+    await smooth(out, (await out.evaluate((e) => e.getBoundingClientRect().height > innerHeight * 0.75)) ? 'end' : 'center');
+    if (!/^Finished OK/.test(said)) throw new Error(`${id}: ${said}`);
+    await sleep(900);
+  }
+  const box = page.locator('[data-evidence]').last();
+  await smooth(box); await sleep(500); await click(box.locator('.evcheck')); await sleep(2000);
+  const missing = await box.locator('li[data-ev]').evaluateAll((items) => items.filter((li) => !li.querySelector('.ic.ok')).map((li) => li.innerText.replace(/\s+/g, ' ')));
+  if (missing.length) throw new Error('not ticked: ' + missing[0]);
+}
+
 async function intro() {
   await page.goto(base + 'index.html'); await zoom(); await sleep(1200);
   await smooth(page.getByRole('heading', { name: 'What you will do' })); await sleep(1400);
@@ -164,7 +200,7 @@ try {
   const session = readJson(path.join(WORKSPACE, '.arshu', 'arshu-launcher', 'session.json'), null);
   const cdp = process.env.ARSHU_CDP || session?.cdp;
   if (!cdp) throw new Error('no session browser: start the launcher first');
-  const run = parts.filter((p) => !only.length || only.includes(p.id));
+  let run = parts.filter((p) => !only.length || only.includes(p.id));
   if (!run.length) throw new Error('no such part: ' + only.join(' '));
   const { chromium } = createRequire(import.meta.url)(path.join(os.homedir(), '.arshu-browser', 'node', 'node_modules', 'playwright-core'));
   browser = await chromium.connectOverCDP(cdp);
@@ -174,6 +210,9 @@ try {
   await page.addInitScript(masking(pairs));
   await page.goto(base + 'index.html');
   await page.bringToFront();
+  const pod = await page.evaluate(async () => (await (await fetch('/api/runpod', { headers: { 'x-helper-token': window.__HELPER.token } })).json()).pod);
+  run = run.filter((p) => !p.gpus || (pod?.ready && pod.count >= p.gpus));
+  if (!run.length) throw new Error('these parts need a running pod: start one from the lesson page');
   stored = await page.evaluate(mine);
   await page.evaluate(restore, []);
   const cdpSession = await page.context().newCDPSession(page);
@@ -192,7 +231,7 @@ try {
         for (const c of p.checks) if (!(await page.evaluate(c.eval))) throw new Error('not so: ' + c.name);
       } else {
         if (ffmpeg) { frames = []; await cdpSession.send('Page.startScreencast', { format: 'png', maxWidth: 1280, maxHeight: 800 }); }
-        if (p.intro) await intro(); else await lesson(p);
+        if (p.intro) await intro(); else await (p.gpus ? runModule(p) : lesson(p));
         await sleep(800);
       }
     } catch (e) { r.result = 'FAIL'; r.note = e.message.split('\n')[0]; console.log(e.message.slice(0, 900)); }

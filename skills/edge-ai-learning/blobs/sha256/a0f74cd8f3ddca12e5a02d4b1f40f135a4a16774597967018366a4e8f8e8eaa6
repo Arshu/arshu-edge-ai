@@ -229,7 +229,7 @@ body.menu .ui h2.ui-title{margin:0}
      /     \
  small     larger
  model     model
- (8001)    (8000)</code></pre>
+ (8002)    (8000)</code></pre>
 </figure><p>All steps run on the server (the rented pod), in the environment from Module 1. The two models share one GPU here, each with its own share of the memory.</p>
 <p><strong>The pod:</strong> a new pod starts empty, so the helper first prepares it with what this module builds on (the environment from Module 1 and the packages from the earlier modules). Only what is missing is installed, and the steps are shown as they run.</p>
 </div><template class="srcraw" data-section="module-5-put-a-router-and-an-agent-in-front"># Module 5: Put a router and an agent in front
@@ -243,7 +243,7 @@ your program / agent
      /     \
  small     larger
  model     model
- (8001)    (8000)
+ (8002)    (8000)
 ```
 
 All steps run on the server (the rented pod), in the environment from Module 1. The two models share one GPU here, each with its own share of the memory.
@@ -341,16 +341,16 @@ timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/n
 <figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="3-start-the-smaller-model.c1">Copy</button></figcaption>
 <pre><code>cd &quot;$HOME/nvl&quot;
 . venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8001 &gt; small.log 2&gt;&amp;1 &amp;
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8002 &gt; small.log 2&gt;&amp;1 &amp;
 echo $! &gt; small.pid
-timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8001/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of small.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre>
+timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8002/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of small.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre>
 </figure><div class="runbar" data-run="3-start-the-smaller-model.c1" data-session="1">
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
 <details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
 . venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8001 &gt; small.log 2&gt;&amp;1 &amp;
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8002 &gt; small.log 2&gt;&amp;1 &amp;
 echo $! &gt; small.pid
-timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8001/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of small.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre></details>
+timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8002/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of small.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre></details>
 <div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>The two memory shares must add up to less than all of the GPU (here 0.6 + 0.35). If a start fails with a message about memory for the cache, lower the other server&#39;s share or raise this one&#39;s.</p>
 </div><template class="srcraw" data-section="3-start-the-smaller-model">## 3. Start the smaller model
 
@@ -359,9 +359,9 @@ A 0.5-billion-parameter model on its own port, with 35 % of the GPU, and smaller
 ```bash
 cd &quot;$HOME/nvl&quot;
 . venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8001 &gt; small.log 2&gt;&amp;1 &amp;
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8002 &gt; small.log 2&gt;&amp;1 &amp;
 echo $! &gt; small.pid
-timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8001/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of small.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;
+timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8002/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of small.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;
 ```
 
 The two memory shares must add up to less than all of the GPU (here 0.6 + 0.35). If a start fails with a message about memory for the cache, lower the other server&#39;s share or raise this one&#39;s.
@@ -386,9 +386,9 @@ model_list:
   - model_name: smart
     litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
   - model_name: fast
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8001/v1&quot;, api_key: none}
+    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
   - model_name: assistant
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8001/v1&quot;, api_key: none}
+    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
   - model_name: assistant
     litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
 general_settings:
@@ -406,9 +406,9 @@ model_list:
   - model_name: smart
     litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
   - model_name: fast
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8001/v1&quot;, api_key: none}
+    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
   - model_name: assistant
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8001/v1&quot;, api_key: none}
+    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
   - model_name: assistant
     litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
 general_settings:
@@ -429,9 +429,9 @@ model_list:
   - model_name: smart
     litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
   - model_name: fast
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8001/v1&quot;, api_key: none}
+    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
   - model_name: assistant
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8001/v1&quot;, api_key: none}
+    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
   - model_name: assistant
     litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
 general_settings:
@@ -965,7 +965,8 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader
       armed = 0; start.textContent = 'Start a pod'; start.disabled = true; say2('', 'Renting...');
       const r = await (await call('/api/runpod/start', 'POST', { role, gpu: o.id, minutes, maxPerHr: o.perHr })).json();
       start.disabled = false;
-      if (r.error) return say2('bad', r.error);
+      // the offer can be gone by the time it is asked for: show today's offer again, with what RunPod said
+      if (r.error) { await chosen(); return say2('bad', r.error); }
       say2('', ''); show(r);
     });
     for (const s of [gpu, q('.podmin')]) s.addEventListener('change', () => { armed = 0; start.textContent = 'Start a pod'; });

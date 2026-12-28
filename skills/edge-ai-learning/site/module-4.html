@@ -268,7 +268,7 @@ nvidia-smi topo -m</code></pre>
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
 <details class="preview"><summary>What will run</summary><pre><code class="script">nvidia-smi -L
 nvidia-smi topo -m</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p><code>topo -m</code> prints a matrix of how each pair of GPUs is linked: <code>NV1</code>, <code>NV2</code> and so on mean a fast NVLink; <code>PIX</code>, <code>PXB</code> and <code>PHB</code> mean the slower PCIe bus. The link speed decides how costly the swapping is. If you see only one GPU, stop here: this module cannot run on this machine.</p>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p><code>topo -m</code> prints a matrix of how each pair of GPUs is linked: <code>NV1</code>, <code>NV2</code> and so on mean a fast NVLink; <code>PIX</code>, <code>PXB</code>, <code>PHB</code> and <code>NODE</code> mean the slower PCIe bus. The link speed decides how costly the swapping is. If you see only one GPU, stop here: this module cannot run on this machine.</p>
 </div><template class="srcraw" data-section="1-check-the-machine">## 1. Check the machine
 
 How many GPUs does it have, and how are they connected?
@@ -278,7 +278,7 @@ nvidia-smi -L
 nvidia-smi topo -m
 ```
 
-`topo -m` prints a matrix of how each pair of GPUs is linked: `NV1`, `NV2` and so on mean a fast NVLink; `PIX`, `PXB` and `PHB` mean the slower PCIe bus. The link speed decides how costly the swapping is. If you see only one GPU, stop here: this module cannot run on this machine.
+`topo -m` prints a matrix of how each pair of GPUs is linked: `NV1`, `NV2` and so on mean a fast NVLink; `PIX`, `PXB`, `PHB` and `NODE` mean the slower PCIe bus. The link speed decides how costly the swapping is. If you see only one GPU, stop here: this module cannot run on this machine.
 
 </template></div><!--/src-->
 <div class="box explain"><div class="box-h">In plain words</div><p><code>nvidia-smi -L</code> counts the GPUs. <code>nvidia-smi topo -m</code> draws a table of every pair: <code>NV#</code> is NVLink, <code>PIX</code> and <code>PXB</code> are PCIe through a switch, <code>PHB</code> goes through the CPU&#39;s host bridge, and <code>SYS</code> crosses between CPU sockets, the slowest.</p>
@@ -311,7 +311,7 @@ export VLLM_USE_FLASHINFER_SAMPLER=0
 CUDA_VISIBLE_DEVICES=$gpus nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --tensor-parallel-size &quot;$tp&quot; --host 127.0.0.1 --port 8000 &gt; &quot;serve-$name.log&quot; 2&gt;&amp;1 &amp;
 pid=$!
 if ! timeout 900 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &#39;&quot;$pid&quot;&#39; 2&gt; /dev/null || exit 1; sleep 3; done&#39;; then echo &quot;$name: the server did not start; see serve-$name.log&quot;; exit 1; fi
-llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result &quot;result-$name.json&quot; &gt; &quot;bench-$name.log&quot; 2&gt;&amp;1
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result &quot;result-$name.json&quot; &gt; &quot;bench-$name.log&quot; 2&gt;&amp;1
 kill &quot;$pid&quot;; sleep 8
 if [ ! -s &quot;result-$name.json&quot; ]; then echo &quot;$name: the benchmark left no result; see bench-$name.log&quot;; exit 1; fi
 echo &quot;$name: done, result-$name.json&quot;
@@ -329,7 +329,7 @@ export VLLM_USE_FLASHINFER_SAMPLER=0
 CUDA_VISIBLE_DEVICES=$gpus nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --tensor-parallel-size &quot;$tp&quot; --host 127.0.0.1 --port 8000 &gt; &quot;serve-$name.log&quot; 2&gt;&amp;1 &amp;
 pid=$!
 if ! timeout 900 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &#39;&quot;$pid&quot;&#39; 2&gt; /dev/null || exit 1; sleep 3; done&#39;; then echo &quot;$name: the server did not start; see serve-$name.log&quot;; exit 1; fi
-llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result &quot;result-$name.json&quot; &gt; &quot;bench-$name.log&quot; 2&gt;&amp;1
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result &quot;result-$name.json&quot; &gt; &quot;bench-$name.log&quot; 2&gt;&amp;1
 kill &quot;$pid&quot;; sleep 8
 if [ ! -s &quot;result-$name.json&quot; ]; then echo &quot;$name: the benchmark left no result; see bench-$name.log&quot;; exit 1; fi
 echo &quot;$name: done, result-$name.json&quot;
@@ -339,13 +339,13 @@ chmod +x &quot;$HOME/nvl/case.sh&quot;</code></pre></details>
 <figure class="code cmd" data-code-id="2-make-the-test-repeatable.c2">
 <figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="2-make-the-test-repeatable.c2">Copy</button></figcaption>
 <pre><code>cd &quot;$HOME/nvl&quot;
-curl -sf http://127.0.0.1:8001/text.txt &gt; /dev/null || { nohup python3 -m http.server 8001 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp; echo $! &gt; textserver.pid; sleep 2; }
-curl -s -o /dev/null -w &quot;text file server: HTTP %{http_code}\n&quot; http://127.0.0.1:8001/text.txt</code></pre>
+curl -sf http://127.0.0.1:8010/text.txt &gt; /dev/null || { nohup python3 -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp; echo $! &gt; textserver.pid; sleep 2; }
+curl -s -o /dev/null -w &quot;text file server: HTTP %{http_code}\n&quot; http://127.0.0.1:8010/text.txt</code></pre>
 </figure><div class="runbar" data-run="2-make-the-test-repeatable.c2" data-session="1">
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
 <details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-curl -sf http://127.0.0.1:8001/text.txt &gt; /dev/null || { nohup python3 -m http.server 8001 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp; echo $! &gt; textserver.pid; sleep 2; }
-curl -s -o /dev/null -w &quot;text file server: HTTP %{http_code}\n&quot; http://127.0.0.1:8001/text.txt</code></pre></details>
+curl -sf http://127.0.0.1:8010/text.txt &gt; /dev/null || { nohup python3 -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp; echo $! &gt; textserver.pid; sleep 2; }
+curl -s -o /dev/null -w &quot;text file server: HTTP %{http_code}\n&quot; http://127.0.0.1:8010/text.txt</code></pre></details>
 <div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="2-make-the-test-repeatable">## 2. Make the test repeatable
 
 One small script runs a complete test case: start a server on the GPUs you choose, wait for it, run the benchmark, save the result, stop the server. Writing it once makes the two runs identical except for the thing you change.
@@ -361,7 +361,7 @@ export VLLM_USE_FLASHINFER_SAMPLER=0
 CUDA_VISIBLE_DEVICES=$gpus nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --tensor-parallel-size &quot;$tp&quot; --host 127.0.0.1 --port 8000 &gt; &quot;serve-$name.log&quot; 2&gt;&amp;1 &amp;
 pid=$!
 if ! timeout 900 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &#39;&quot;$pid&quot;&#39; 2&gt; /dev/null || exit 1; sleep 3; done&#39;; then echo &quot;$name: the server did not start; see serve-$name.log&quot;; exit 1; fi
-llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result &quot;result-$name.json&quot; &gt; &quot;bench-$name.log&quot; 2&gt;&amp;1
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result &quot;result-$name.json&quot; &gt; &quot;bench-$name.log&quot; 2&gt;&amp;1
 kill &quot;$pid&quot;; sleep 8
 if [ ! -s &quot;result-$name.json&quot; ]; then echo &quot;$name: the benchmark left no result; see bench-$name.log&quot;; exit 1; fi
 echo &quot;$name: done, result-$name.json&quot;
@@ -373,8 +373,8 @@ The benchmark reads its text from the small file server of Module 3. Start it if
 
 ```bash
 cd &quot;$HOME/nvl&quot;
-curl -sf http://127.0.0.1:8001/text.txt &gt; /dev/null || { nohup python3 -m http.server 8001 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp; echo $! &gt; textserver.pid; sleep 2; }
-curl -s -o /dev/null -w &quot;text file server: HTTP %{http_code}\n&quot; http://127.0.0.1:8001/text.txt
+curl -sf http://127.0.0.1:8010/text.txt &gt; /dev/null || { nohup python3 -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp; echo $! &gt; textserver.pid; sleep 2; }
+curl -s -o /dev/null -w &quot;text file server: HTTP %{http_code}\n&quot; http://127.0.0.1:8010/text.txt
 ```
 
 </template></div><!--/src-->
@@ -816,7 +816,8 @@ nvidia-smi --query-gpu=index,memory.used --format=csv,noheader
       armed = 0; start.textContent = 'Start a pod'; start.disabled = true; say2('', 'Renting...');
       const r = await (await call('/api/runpod/start', 'POST', { role, gpu: o.id, minutes, maxPerHr: o.perHr })).json();
       start.disabled = false;
-      if (r.error) return say2('bad', r.error);
+      // the offer can be gone by the time it is asked for: show today's offer again, with what RunPod said
+      if (r.error) { await chosen(); return say2('bad', r.error); }
       say2('', ''); show(r);
     });
     for (const s of [gpu, q('.podmin')]) s.addEventListener('change', () => { armed = 0; start.textContent = 'Start a pod'; });

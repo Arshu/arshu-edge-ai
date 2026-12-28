@@ -459,11 +459,11 @@ function walkPage(about, index, css) {
   const body = `
 <p class="eyebrow">${esc(about.workshop.title)}</p>
 <h1>Walkthrough</h1>
-<p class="lead">Let the workshop play its own pages, check them and record them. It never starts a pod and never runs a lesson step, so it costs nothing.</p>
+<p class="lead">Let the workshop play its own pages, check them and record them. It never starts a pod. It runs lesson steps only on a pod you already have running.</p>
 <div class="hero warn walkoffline"><p>This needs the workshop skill running on your PC. See <a href="setup.html">Get set up</a>.</p></div>
 <div id="la-rec" class="ui" hidden>
 <h2 class="ui-title">Walk through and verify</h2>
-<p class="ui-sub"><strong>Record Walkthrough</strong> records the introduction and Get set up. <strong>Record Verification</strong> also opens each lesson, predicts, shows a command and answers a question, and checks the helper's safety rules. Keep the browser window in view while it runs.</p>
+<p class="ui-sub"><strong>Record Walkthrough</strong> records the introduction and Get set up. <strong>Record Verification</strong> also opens each lesson, predicts, shows a command and answers a question, and checks the helper's safety rules. <strong>With a pod running</strong>, it also runs every step of the modules that pod can take, which takes several minutes. Keep the browser window in view while it runs.</p>
 <div class="actions"><button type="button" class="btn" id="la-walk" disabled>Record Walkthrough</button><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt" href="/results/README.md" target="_blank">Results</a></div>
 <p class="rec-line" role="status"></p></div>`;
   return chrome('Walkthrough', index, css, body, 'walk.html', readText(path.join(HERE, 'walk.js')));

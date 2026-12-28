@@ -783,7 +783,8 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader
       armed = 0; start.textContent = 'Start a pod'; start.disabled = true; say2('', 'Renting...');
       const r = await (await call('/api/runpod/start', 'POST', { role, gpu: o.id, minutes, maxPerHr: o.perHr })).json();
       start.disabled = false;
-      if (r.error) return say2('bad', r.error);
+      // the offer can be gone by the time it is asked for: show today's offer again, with what RunPod said
+      if (r.error) { await chosen(); return say2('bad', r.error); }
       say2('', ''); show(r);
     });
     for (const s of [gpu, q('.podmin')]) s.addEventListener('change', () => { armed = 0; start.textContent = 'Start a pod'; });

@@ -1,12 +1,12 @@
 # Verification: Edge AI Learning
 
-Run by the skill itself in the session's browser, starting from a clean state: 12 passed, 0 failed, 0 skipped.
+Run by the skill itself in the session's browser, starting from a clean state: 17 passed, 0 failed, 0 skipped.
 
 The launcher's own verification reports are at <https://launcher.arshucs.com/Verification/verification-report.html>.
 
 ## Scenarios
 
-Total: the run 1 min 36 s, the clips 2 min 15 s, recordings GIF 12.9 MB and MP4 6.8 MB.
+Total: the run 14 min 18 s, the clips 8 min 5 s, recordings GIF 69.8 MB and MP4 34.6 MB.
 
 | # | Task | Document | Media | Result | Run | Clip | GIF | MP4 | Date |
 |---|------|----------|-------|--------|-----|------|-----|-----|------|
@@ -22,6 +22,11 @@ Total: the run 1 min 36 s, the clips 2 min 15 s, recordings GIF 12.9 MB and MP4 
 | 13 | The helper runs only steps that the lesson text defines. | [13 win64](win64/13-a-step-that-is-not-in-the-lessons-cannot-be-run.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-28 |
 | 14 | The helper serves only the workshop's own pages. | [14 win64](win64/14-a-path-outside-the-pages-is-refused.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-28 |
 | 15 | The page learns where the key comes from, never the key. | [15 win64](win64/15-the-runpod-key-is-never-sent-to-the-page.md) |  | win64: pass | 0 s |  |  |  | win64: 2026-12-28 |
+| 21 | Every step of Module 1 is run on a rented RunPod pod with a GPU, and the completion list ticks itself. | [21 win64](win64/21-module-1-run-on-the-pod-meet-your-gpu-server.md) | [media](#media-21) | win64: pass | 74 s | 63 s | 9.3 MB | 4.6 MB | win64: 2026-12-28 |
+| 22 | Every step of Module 2 is run on a rented RunPod pod with a GPU, and the completion list ticks itself. | [22 win64](win64/22-module-2-run-on-the-pod-serve-with-vllm.md) | [media](#media-22) | win64: pass | 201 s | 81 s | 13.9 MB | 6.6 MB | win64: 2026-12-28 |
+| 23 | Every step of Module 3 is run on a rented RunPod pod with a GPU, and the completion list ticks itself. | [23 win64](win64/23-module-3-run-on-the-pod-measure-the-server.md) | [media](#media-23) | win64: pass | 106 s | 66 s | 10.5 MB | 5.1 MB | win64: 2026-12-28 |
+| 24 | Every step of Module 4 is run on a rented RunPod pod with two GPUs, and the completion list ticks itself. | [24 win64](win64/24-module-4-run-on-the-pod-two-gpus.md) | [media](#media-24) | win64: pass | 178 s | 65 s | 11.0 MB | 5.3 MB | win64: 2026-12-28 |
+| 25 | Every step of Module 5 is run on a rented RunPod pod with a GPU, and the completion list ticks itself. | [25 win64](win64/25-module-5-run-on-the-pod-route-and-agent.md) | [media](#media-25) | win64: pass | 203 s | 75 s | 12.2 MB | 6.2 MB | win64: 2026-12-28 |
 
 ## Media
 
@@ -60,3 +65,33 @@ Total: the run 1 min 36 s, the clips 2 min 15 s, recordings GIF 12.9 MB and MP4 
 | OS | Links |
 |----|-------|
 | **win64** | [page](win64/media/05.gif) / [mp4](win64/media/05.mp4) |
+
+### Media 21
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/21.gif) / [mp4](win64/media/21.mp4) |
+
+### Media 22
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/22.gif) / [mp4](win64/media/22.mp4) |
+
+### Media 23
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/23.gif) / [mp4](win64/media/23.mp4) |
+
+### Media 24
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/24.gif) / [mp4](win64/media/24.mp4) |
+
+### Media 25
+
+| OS | Links |
+|----|-------|
+| **win64** | [page](win64/media/25.gif) / [mp4](win64/media/25.mp4) |

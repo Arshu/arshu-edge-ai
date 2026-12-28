@@ -9,7 +9,7 @@ your program / agent
      /     \
  small     larger
  model     model
- (8001)    (8000)
+ (8002)    (8000)
 ```
 
 All steps run on the server (the rented pod), in the environment from Module 1. The two models share one GPU here, each with its own share of the memory.
@@ -44,9 +44,9 @@ A 0.5-billion-parameter model on its own port, with 35 % of the GPU, and smaller
 ```bash
 cd "$HOME/nvl"
 . venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8001 > small.log 2>&1 &
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8002 > small.log 2>&1 &
 echo $! > small.pid
-timeout 600 bash -c 'until curl -sf http://127.0.0.1:8001/health > /dev/null; do kill -0 "$(cat "$HOME/nvl/small.pid")" 2> /dev/null || { echo "The server stopped. Read the end of small.log."; exit 1; }; sleep 3; done'; echo "exit code $?"
+timeout 600 bash -c 'until curl -sf http://127.0.0.1:8002/health > /dev/null; do kill -0 "$(cat "$HOME/nvl/small.pid")" 2> /dev/null || { echo "The server stopped. Read the end of small.log."; exit 1; }; sleep 3; done'; echo "exit code $?"
 ```
 
 The two memory shares must add up to less than all of the GPU (here 0.6 + 0.35). If a start fails with a message about memory for the cache, lower the other server's share or raise this one's.
@@ -61,9 +61,9 @@ model_list:
   - model_name: smart
     litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: "http://127.0.0.1:8000/v1", api_key: none}
   - model_name: fast
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: "http://127.0.0.1:8001/v1", api_key: none}
+    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: "http://127.0.0.1:8002/v1", api_key: none}
   - model_name: assistant
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: "http://127.0.0.1:8001/v1", api_key: none}
+    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: "http://127.0.0.1:8002/v1", api_key: none}
   - model_name: assistant
     litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: "http://127.0.0.1:8000/v1", api_key: none}
 general_settings:

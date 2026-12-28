@@ -174,7 +174,7 @@
           "label": "you identified the machine",
           "block": "1-who-and-where-am-i.c1",
           "contains": [
-            "Linux"
+            "Ubuntu"
           ],
           "codeZero": true
         },

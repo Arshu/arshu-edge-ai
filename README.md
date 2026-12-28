@@ -4,7 +4,7 @@
 > [!WARNING]
 > **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://launcher.arshucs.com/Verification/behaviour-report.html) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://launcher.arshucs.com/Verification/structure-report.html) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [0BSD License](https://launcher.arshucs.com/license.html)): use it at your own risk.
 >
-> **Verification index:** [Verification/README.md](Verification/README.md) lists 12 scenarios, all passed on 2026-12-28, run and recorded by the skill itself: the run 1 min 36 s, the clips 2 min 15 s (GIF 12.9 MB, MP4 6.8 MB).
+> **Verification index:** [Verification/README.md](Verification/README.md) lists 17 scenarios, all passed on 2026-12-28, run and recorded by the skill itself: the run 14 min 18 s, the clips 8 min 5 s (GIF 69.8 MB, MP4 34.6 MB).
 >
 > **Working today, not perfect.** Verified here means it passed the checks we wrote, on the dates shown. A requirement or a check may be missing or wrong, so the honest claim is that it works as far as we know today; it will improve as issues are found. Read the [verification report](https://launcher.arshucs.com/Verification/verification-report.html).
 >
@@ -22,7 +22,7 @@ over SSH is planned.
 
 ## See it run
 
-The recordings show the pages being read and checked. The lesson steps on a rented pod have not been verified yet for this version.
+The recordings show the pages being read and checked, and every lesson step of Modules 1 to 5 being run on rented RunPod pods.
 
 ![A recording of the workshop: the Introduction page, then Get set up listing the models and the pods](assets/edgeai-start.gif)
 
@@ -35,7 +35,7 @@ assistant. Run `runArshuLauncherEdgeAI.bat` (Windows), `runArshuLauncherEdgeAI.c
 
 1. **Get set up:** the key, the model, the pod to offer, and (for later) computers over SSH.
 2. **A lesson:** look at the price, press Start a pod twice, run the steps, remove the pod.
-3. **Walkthrough:** records the pages and checks them, without renting anything.
+3. **Walkthrough:** records the pages and checks them. It never rents; on a pod you already have running it also runs the lesson steps.
 
 ## Development
 

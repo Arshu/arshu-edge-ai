@@ -53,7 +53,7 @@
       "watch": [
         "Two models share one GPU here, which is tight on a small card. The memory shares you give each server are a budget: together they must stay below the whole GPU."
       ],
-      "sourceHash": "7c69d5dcd976"
+      "sourceHash": "5d2550b89771"
     },
     "1-install-the-router": {
       "explain": "LiteLLM is an open-source router and gateway. It speaks the same chat API on the front and can send to many back ends. It runs as a plain Python program, so it installs into the environment you already have.",
@@ -85,7 +85,7 @@
     },
     "3-start-the-smaller-model": {
       "explain": "A second server on its own port, with its own saved process number and log. They are independent programs that happen to use the same GPU.",
-      "sourceHash": "551817130fce"
+      "sourceHash": "31e20008ea1b"
     },
     "4-describe-the-routes": {
       "predict": {
@@ -109,7 +109,7 @@
           "why": "Without a key every request would be accepted."
         }
       ],
-      "sourceHash": "c18dcd4bd805"
+      "sourceHash": "ed4d97398478"
     },
     "5-start-the-router": {
       "explain": "`/health/liveliness` answers when the router process is up. Like the model servers, it runs in the background with a saved process number.",
@@ -181,7 +181,7 @@
           "label": "the router is installed",
           "block": "1-install-the-router.c1",
           "contains": [
-            "litellm"
+            "LiteLLM"
           ],
           "codeZero": true
         },

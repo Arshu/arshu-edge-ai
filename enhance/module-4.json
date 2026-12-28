@@ -71,7 +71,7 @@
           "why": "NVLink is a dedicated GPU-to-GPU link."
         }
       ],
-      "sourceHash": "b888e3dfdba8"
+      "sourceHash": "df987d8ad139"
     },
     "2-make-the-test-repeatable": {
       "predict": {
@@ -92,7 +92,7 @@
           "why": "It limits which GPUs are visible to the program."
         }
       ],
-      "sourceHash": "f8da6890210e"
+      "sourceHash": "b9fe10d48c7d"
     },
     "3-the-baseline-one-gpu": {
       "explain": "A comparison needs a baseline: the same test, same machine, one GPU. Everything else in this module is measured against it.",

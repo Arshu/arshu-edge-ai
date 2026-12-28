@@ -23,7 +23,7 @@ nvidia-smi -L
 nvidia-smi topo -m
 ```
 
-`topo -m` prints a matrix of how each pair of GPUs is linked: `NV1`, `NV2` and so on mean a fast NVLink; `PIX`, `PXB` and `PHB` mean the slower PCIe bus. The link speed decides how costly the swapping is. If you see only one GPU, stop here: this module cannot run on this machine.
+`topo -m` prints a matrix of how each pair of GPUs is linked: `NV1`, `NV2` and so on mean a fast NVLink; `PIX`, `PXB`, `PHB` and `NODE` mean the slower PCIe bus. The link speed decides how costly the swapping is. If you see only one GPU, stop here: this module cannot run on this machine.
 
 ## 2. Make the test repeatable
 
@@ -40,7 +40,7 @@ export VLLM_USE_FLASHINFER_SAMPLER=0
 CUDA_VISIBLE_DEVICES=$gpus nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --tensor-parallel-size "$tp" --host 127.0.0.1 --port 8000 > "serve-$name.log" 2>&1 &
 pid=$!
 if ! timeout 900 bash -c 'until curl -sf http://127.0.0.1:8000/health > /dev/null; do kill -0 '"$pid"' 2> /dev/null || exit 1; sleep 3; done'; then echo "$name: the server did not start; see serve-$name.log"; exit 1; fi
-llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result "result-$name.json" > "bench-$name.log" 2>&1
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result "result-$name.json" > "bench-$name.log" 2>&1
 kill "$pid"; sleep 8
 if [ ! -s "result-$name.json" ]; then echo "$name: the benchmark left no result; see bench-$name.log"; exit 1; fi
 echo "$name: done, result-$name.json"
@@ -52,8 +52,8 @@ The benchmark reads its text from the small file server of Module 3. Start it if
 
 ```bash
 cd "$HOME/nvl"
-curl -sf http://127.0.0.1:8001/text.txt > /dev/null || { nohup python3 -m http.server 8001 --bind 127.0.0.1 --directory bench > textserver.log 2>&1 & echo $! > textserver.pid; sleep 2; }
-curl -s -o /dev/null -w "text file server: HTTP %{http_code}\n" http://127.0.0.1:8001/text.txt
+curl -sf http://127.0.0.1:8010/text.txt > /dev/null || { nohup python3 -m http.server 8010 --bind 127.0.0.1 --directory bench > textserver.log 2>&1 & echo $! > textserver.pid; sleep 2; }
+curl -s -o /dev/null -w "text file server: HTTP %{http_code}\n" http://127.0.0.1:8010/text.txt
 ```
 
 ## 3. The baseline: one GPU

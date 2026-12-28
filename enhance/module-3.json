@@ -74,9 +74,9 @@
       },
       "explain": "To test reading speed the tool needs prompts of an exact length. It cuts them from one long text. `cat /usr/share/common-licenses/*` joins the licence texts already on the machine, and `python -m http.server` hands the file to the tool on a local port.",
       "watch": [
-        "Two servers are now running on this machine: the text file on port 8001 and, in the next step, the model on port 8000. You stop both at the end."
+        "Two servers are now running on this machine: the text file on port 8010 and, in the next step, the model on port 8000. You stop both at the end."
       ],
-      "sourceHash": "43d5675b47a1"
+      "sourceHash": "a6e25024130e"
     },
     "3-start-the-model-server": {
       "explain": "This is Module 2's start again. If you left that server running, stop it first (or skip this step): two servers cannot share one GPU's memory limit and the same port.",
@@ -153,7 +153,7 @@
           "why": "ttfr is the time to the first response."
         }
       ],
-      "sourceHash": "eb7ac41a9dca"
+      "sourceHash": "009af8c9c7ad"
     },
     "6-stop-watching-and-read-the-gpus-side": {
       "predict": {
@@ -174,7 +174,7 @@
           "why": "An idle GPU cannot be the bottleneck."
         }
       ],
-      "sourceHash": "dfba027b6464"
+      "sourceHash": "ecb3f33b6825"
     },
     "7-stop-everything-you-started": {
       "explain": "Two processes, two saved numbers. Always check that memory is released at the end: the next module starts its own server and needs the memory.",
