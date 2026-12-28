@@ -4,7 +4,7 @@
 > [!WARNING]
 > **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://launcher.arshucs.com/Verification/behaviour-report.html) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://launcher.arshucs.com/Verification/structure-report.html) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [0BSD License](https://launcher.arshucs.com/license.html)): use it at your own risk.
 >
-> **Verification index:** [Verification/README.md](Verification/README.md) lists 17 scenarios, all passed on 2026-12-28, run and recorded by the skill itself: the run 14 min 19 s, the clips 8 min 4 s (GIF 70.2 MB, MP4 34.3 MB).
+> **Verification index:** [Verification/README.md](Verification/README.md) lists 17 scenarios, all passed on 2026-12-28, run and recorded by the skill itself: the run 32 min 8 s, the clips 8 min 8 s (GIF 67.7 MB, MP4 31.9 MB).
 >
 > **Working today, not perfect.** Verified here means it passed the checks we wrote, on the dates shown. A requirement or a check may be missing or wrong, so the honest claim is that it works as far as we know today; it will improve as issues are found. Read the [verification report](https://launcher.arshucs.com/Verification/verification-report.html).
 >
