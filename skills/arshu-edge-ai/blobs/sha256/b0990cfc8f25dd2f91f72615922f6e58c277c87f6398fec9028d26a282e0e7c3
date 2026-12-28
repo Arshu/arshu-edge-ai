@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Module 5: Put a router and an agent in front | Edge AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
+<title>Module 2: Serve a model with vLLM | Edge AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202a;--ink:#e7edf4;--muted:#9aa7b6;--line:#2a3441;--accent:#5aa9ec;--accent-ink:#06121e;--code:#0a0f15;--code-ink:#e6edf5;--ok:#58c58a;--bad:#ff8a80;--warn-bg:#2b2412;--warn-line:#8a7120;--pred-bg:#14263a;--pred-line:#2f5d8f;--expl-bg:#12281d;--expl-line:#2f6b49;--src-line:#3a4554}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -185,7 +185,7 @@ body.menu .ui h2.ui-title{margin:0}
 body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::before{content:"Simulated, nothing is rented or billed. ";font-weight:700}
 .simgif{margin:14px 0 0}.simgif figcaption{font-size:13px;color:var(--muted)}
 </style></head>
-<body class="lesson" data-lesson="module-5" data-role="single"><script src="replay.js"></script><script>// Reading online: there is no helper, so this stands in for it and simulates it. The pages then look and behave as in the skill:
+<body class="lesson" data-lesson="module-2" data-role="single"><script src="replay.js"></script><script>// Reading online: there is no helper, so this stands in for it and simulates it. The pages then look and behave as in the skill:
 // Run replays what a recorded run printed, a pod is "started" and "removed" at recorded prices, a server starts and stops, the
 // model and pod choices are kept. All of it lives in this browser tab: nothing runs, is rented or costs anything. The fields that
 // take a key or a password stay locked. With the skill running, the helper has set window.__HELPER and this does nothing.
@@ -314,7 +314,9 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     '/api/evidence': (b) => (site.evidence?.[b.lesson] || []).map((r) => ({ ok: !!(r.block && S.ran[r.block]), why: r.block && !S.ran[r.block] ? 'Run that step here first.' : '' })),
     '/api/record': (b) => {
       if ('walkthrough' in b || b.tabs) S.record = { since: Date.now(), walkthrough: b.walkthrough === true };
+      if (b.walkthrough === true && site.tour) { S.tour = 'intro'; setTimeout(tour, 600); }
       save();
+      if (S.tour) return { running: true, line: 'playing the walkthrough (simulated)' };
       const age = S.record ? Date.now() - S.record.since : Infinity;
       if (age < 9000) return { running: true, line: (age < 3000 ? 'opening the introduction' : age < 6000 ? 'Check my PC' : 'saving the recording') + ' (simulated)' };
       return { running: false, line: S.record ? 'finished (simulated): nothing was recorded on your computer' : '' };
@@ -337,6 +339,67 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     return json(out, out?.error && !('pods' in out) ? 409 : 200);
   };
 
+  // ---- the walkthrough: the same steps record.mjs plays for the skill (the introduction, then the next page), played in this tab ----
+  const here = () => location.pathname.split('/').pop() || 'index.html';
+  const stopped = () => !S.tour;
+  function endTour() { S.tour = null; save(); document.getElementById('sim-tour')?.remove(); document.getElementById('sim-pointer')?.remove(); }
+  function saying(text) {
+    let bar = document.getElementById('sim-tour');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'sim-tour';
+      bar.style.cssText = 'position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:2147483646;background:#14202e;color:#fff;border-radius:10px;padding:10px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 18px #0005';
+      const line = document.createElement('span'), stop = document.createElement('button');
+      stop.type = 'button'; stop.textContent = 'Stop'; stop.addEventListener('click', endTour);
+      bar.append(line, stop); document.body.append(bar);
+    }
+    bar.firstChild.textContent = 'Walkthrough, simulated: ' + text;
+  }
+  async function find(want) {
+    for (let i = 0; i < 50 && !stopped(); i++) {
+      const el = want.sel ? document.querySelector(want.sel)
+        : [...document.querySelectorAll('h1,h2,h3,h4,a,button,summary,td,th,li,span,strong,b,div,p')].find((e) => !e.closest('#sim-tour') && e.offsetParent && e.textContent.includes(want.text) && ![...e.children].some((c) => c.textContent.includes(want.text)));
+      if (el) return el;
+      await wait(200);
+    }
+    return null;
+  }
+  async function glide(el, block = 'center') { el.scrollIntoView({ block, behavior: 'smooth' }); await wait(900); }
+  async function point(el) {
+    const r = el.getBoundingClientRect();
+    let dot = document.getElementById('sim-pointer');
+    if (!dot) { dot = document.createElement('div'); dot.id = 'sim-pointer'; dot.style.cssText = 'position:fixed;z-index:2147483647;width:18px;height:18px;margin:-9px;border-radius:50%;border:3px solid #d00;pointer-events:none;transition:left .4s,top .4s;left:50%;top:50%'; document.body.append(dot); }
+    dot.getBoundingClientRect(); dot.style.left = r.left + r.width / 2 + 'px'; dot.style.top = r.top + r.height / 2 + 'px';
+    await wait(700);
+  }
+  async function tour() {
+    const t = site.tour;
+    if (!t || !S.tour) return;
+    if (S.tour === 'intro') {
+      if (here() !== 'index.html') return void (location.href = 'index.html');
+      saying('the introduction'); await wait(1400);
+      const what = await find({ text: 'What you will do' });
+      if (what && !stopped()) { await glide(what); await wait(900); }
+      window.scrollTo({ top: 0, behavior: 'smooth' }); await wait(900);
+      const link = await find({ sel: `.topnav a[href="${t.page}"]` });
+      if (stopped() || !link) return endTour();
+      saying('opening ' + t.label); await point(link);
+      if (stopped()) return;
+      S.tour = 'next'; save(); link.click();
+      return;
+    }
+    if (here() !== t.page) return endTour();
+    saying(t.label);
+    await find(t.ready); await wait(1400);
+    for (const want of t.look) {
+      const el = stopped() ? null : await find(want);
+      if (el) { await glide(el, want.block); await wait(1400); }
+    }
+    if (stopped()) return;
+    saying('finished'); await wait(1600);
+    if (stopped()) return;
+    endTour(); location.href = 'walk.html';
+  }
+
   // nothing on a public page takes a key, a password or an address to connect to; adding a model asks another site, so it is off too
   const LOCKED = '#runpod input, #runpod button, #ssh input, #ssh button, .modeladd input, .modeladd button';
   const PANELS = 'section.ui, #la-rec, .podtarget, .mactarget';
@@ -353,7 +416,7 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     for (const a of document.querySelectorAll('a.la-results')) if (site.results && a.getAttribute('href') !== site.results) a.href = site.results;
     // the walkthrough the skill recorded, shown when the visitor "records" one
     const rec = document.getElementById('la-rec');
-    if (rec && site.walkGif && S.record?.walkthrough && !rec.querySelector('.simgif')) {
+    if (rec && site.walkGif && S.record?.walkthrough && !S.tour && !rec.querySelector('.simgif')) {
       const fig = document.createElement('figure'); fig.className = 'simgif';
       const img = document.createElement('img'); img.src = site.walkGif; img.alt = 'A walkthrough recorded by the skill'; img.style.maxWidth = '100%';
       const cap = document.createElement('figcaption'); cap.textContent = 'A walkthrough the skill recorded earlier. Yours is recorded on your computer.';
@@ -364,29 +427,27 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
     document.body.classList.add('offline');
     lock();
     new MutationObserver(lock).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'href'] });
-    document.addEventListener('click', (e) => { if (e.target.closest('#la-walk')) setTimeout(lock, 200); });
+    tour();
   });
 })();
 </script>
 <header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="lessons.html" class="on">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div></div>
 <div class="shell">
-<nav class="side" aria-label="Sections"><a class="home" href="lessons.html">All lessons</a><div class="side-t">Router and agent</div>
+<nav class="side" aria-label="Sections"><a class="home" href="lessons.html">All lessons</a><div class="side-t">Serve with vLLM</div>
 <div class="bar"><div class="bar-i" id="bar"></div></div><div class="bar-t" id="bar-t"></div>
-<ol><li><a href="#module-5-put-a-router-and-an-agent-in-front" data-nav="module-5-put-a-router-and-an-agent-in-front"><input type="checkbox" tabindex="-1" disabled data-mirror="module-5-put-a-router-and-an-agent-in-front"> Module 5: Put a router and an agent in front</a></li>
-<li><a href="#1-install-the-router" data-nav="1-install-the-router"><input type="checkbox" tabindex="-1" disabled data-mirror="1-install-the-router"> 1. Install the router</a></li>
-<li><a href="#2-start-the-larger-model" data-nav="2-start-the-larger-model"><input type="checkbox" tabindex="-1" disabled data-mirror="2-start-the-larger-model"> 2. Start the larger model</a></li>
-<li><a href="#3-start-the-smaller-model" data-nav="3-start-the-smaller-model"><input type="checkbox" tabindex="-1" disabled data-mirror="3-start-the-smaller-model"> 3. Start the smaller model</a></li>
-<li><a href="#4-describe-the-routes" data-nav="4-describe-the-routes"><input type="checkbox" tabindex="-1" disabled data-mirror="4-describe-the-routes"> 4. Describe the routes</a></li>
-<li><a href="#5-start-the-router" data-nav="5-start-the-router"><input type="checkbox" tabindex="-1" disabled data-mirror="5-start-the-router"> 5. Start the router</a></li>
-<li><a href="#6-call-the-models-through-the-router" data-nav="6-call-the-models-through-the-router"><input type="checkbox" tabindex="-1" disabled data-mirror="6-call-the-models-through-the-router"> 6. Call the models through the router</a></li>
-<li><a href="#7-switch-a-model-off-on-purpose" data-nav="7-switch-a-model-off-on-purpose"><input type="checkbox" tabindex="-1" disabled data-mirror="7-switch-a-model-off-on-purpose"> 7. Switch a model off on purpose</a></li>
-<li><a href="#8-let-an-agent-use-a-tool" data-nav="8-let-an-agent-use-a-tool"><input type="checkbox" tabindex="-1" disabled data-mirror="8-let-an-agent-use-a-tool"> 8. Let an agent use a tool</a></li>
-<li><a href="#9-stop-everything-you-started" data-nav="9-stop-everything-you-started"><input type="checkbox" tabindex="-1" disabled data-mirror="9-stop-everything-you-started"> 9. Stop everything you started</a></li>
+<ol><li><a href="#module-2-serve-a-model-with-vllm" data-nav="module-2-serve-a-model-with-vllm"><input type="checkbox" tabindex="-1" disabled data-mirror="module-2-serve-a-model-with-vllm"> Module 2: Serve a model with vLLM</a></li>
+<li><a href="#1-install-vllm" data-nav="1-install-vllm"><input type="checkbox" tabindex="-1" disabled data-mirror="1-install-vllm"> 1. Install vLLM</a></li>
+<li><a href="#2-choose-a-model-that-fits" data-nav="2-choose-a-model-that-fits"><input type="checkbox" tabindex="-1" disabled data-mirror="2-choose-a-model-that-fits"> 2. Choose a model that fits</a></li>
+<li><a href="#3-download-the-model" data-nav="3-download-the-model"><input type="checkbox" tabindex="-1" disabled data-mirror="3-download-the-model"> 3. Download the model</a></li>
+<li><a href="#4-start-the-server" data-nav="4-start-the-server"><input type="checkbox" tabindex="-1" disabled data-mirror="4-start-the-server"> 4. Start the server</a></li>
+<li><a href="#5-wait-until-it-is-ready" data-nav="5-wait-until-it-is-ready"><input type="checkbox" tabindex="-1" disabled data-mirror="5-wait-until-it-is-ready"> 5. Wait until it is ready</a></li>
+<li><a href="#6-talk-to-it" data-nav="6-talk-to-it"><input type="checkbox" tabindex="-1" disabled data-mirror="6-talk-to-it"> 6. Talk to it</a></li>
+<li><a href="#7-stop-it-and-check-the-memory" data-nav="7-stop-it-and-check-the-memory"><input type="checkbox" tabindex="-1" disabled data-mirror="7-stop-it-and-check-the-memory"> 7. Stop it and check the memory</a></li>
 <li><a href="#what-you-learned" data-nav="what-you-learned"><input type="checkbox" tabindex="-1" disabled data-mirror="what-you-learned"> What you learned</a></li><li><a href="#recap" data-nav="recap">Recap</a></li></ol><button type="button" class="btn ghost" id="reset">Reset my progress</button></nav>
 <main>
-<header class="top"><p class="eyebrow">Edge AI Learning</p><h1>Module 5: Put a router and an agent in front</h1>
-<p class="meta"><span>Runs on: a rented RunPod pod</span><span>About 30 minutes</span><span>Outcome: You can route requests across two models, survive one going down, and run a small tool-using agent.</span></p>
+<header class="top"><p class="eyebrow">Edge AI Learning</p><h1>Module 2: Serve a model with vLLM</h1>
+<p class="meta"><span>Runs on: a rented RunPod pod</span><span>About 25 minutes</span><span>Outcome: You can start vLLM, call it through the standard chat API and stop it cleanly.</span></p>
 <div class="banner" id="helper-banner">Lesson text. Run buttons appear when the workshop helper is running on your PC.</div></header>
 <div class="ui mactarget podtarget">
 <h2 class="ui-title">The pod for this lesson</h2>
@@ -398,602 +459,422 @@ body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::
 <p class="ui-sub podothers" hidden></p>
 <p class="macstate podstate" role="status">Renting and running work only with the workshop skill running.</p></div>
 
-<section class="sec" id="module-5-put-a-router-and-an-agent-in-front" data-sec="module-5-put-a-router-and-an-agent-in-front">
-<header class="sec-h"><span class="kicker">Introduction</span><label class="done"><input type="checkbox" data-done="module-5-put-a-router-and-an-agent-in-front"> I have done this</label></header>
-<div class="box predict" data-predict="module-5-put-a-router-and-an-agent-in-front"><div class="box-h">Predict first</div><p>Why would a team run two different-sized models instead of just the best one?</p>
+<section class="sec" id="module-2-serve-a-model-with-vllm" data-sec="module-2-serve-a-model-with-vllm">
+<header class="sec-h"><span class="kicker">Introduction</span><label class="done"><input type="checkbox" data-done="module-2-serve-a-model-with-vllm"> I have done this</label></header>
+<div class="box predict" data-predict="module-2-serve-a-model-with-vllm"><div class="box-h">Predict first</div><p>A single-user server such as llama-server already answers requests. What do you expect a server built for many users to do differently?</p>
 <textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Cost and speed. A small model answers simple requests faster and cheaply, a large one is kept for hard requests, and a second server means one failure does not stop the service.</p>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Handle <strong>many requests at the same time</strong> by batching them into the same pass over the GPU, and manage GPU memory for each request&#39;s working data (the cache) so that concurrency does not run the GPU out of memory.</p>
 </div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h1>Module 5: Put a router and an agent in front</h1>
-<p>Real systems rarely send every request to one model. A small model answers easy questions cheaply and fast, a larger one handles the hard ones, and if one server goes down the others keep working. A <strong>router</strong> is the single address your applications call; it decides where each request goes. In this module you run two models, put the router <strong>LiteLLM</strong> in front of them, switch one off on purpose, and then let a small <strong>agent</strong> use the router to call a tool.</p>
-<figure class="code" data-code-id="module-5-put-a-router-and-an-agent-in-front.c1">
-<figcaption><span class="lang">output / diagram</span><button type="button" class="copy" data-copy="module-5-put-a-router-and-an-agent-in-front.c1">Copy</button></figcaption>
-<pre><code>your program / agent
-        |
-     router  (one address, port 4000)
-     /     \
- small     larger
- model     model
- (8002)    (8000)</code></pre>
-</figure><p>All steps run on the server (the rented pod), in the environment from Module 1. The two models share one GPU here, each with its own share of the memory.</p>
+<div class="md"><h1>Module 2: Serve a model with vLLM</h1>
+<p>You may have served a model on your own PC with <code>llama-server</code>. A real server has to answer many people at once, quickly. <strong>vLLM</strong> is a serving engine built for that: it keeps the model in GPU memory, packs many requests into the same pass over the GPU, and speaks the same chat API format as hosted AI services. In this module you start it on the server, wait until it is ready, talk to it, and shut it down cleanly.</p>
+<figure class="code" data-code-id="module-2-serve-a-model-with-vllm.c1">
+<figcaption><span class="lang">output / diagram</span><button type="button" class="copy" data-copy="module-2-serve-a-model-with-vllm.c1">Copy</button></figcaption>
+<pre><code>many callers          vLLM                         the GPU
+  request 1  \                                    weights  (fixed)
+  request 2   &gt;---&gt;  batches them together  ---&gt;  cache    (grows per request)
+  request 3  /        one HTTP API                work space</code></pre>
+</figure><p>All steps run on the server (the rented pod), in the folder and environment from Module 1.</p>
 <p><strong>The pod:</strong> a new pod starts empty, so the helper first prepares it with what this module builds on (the environment from Module 1 and the packages from the earlier modules). Only what is missing is installed, and the steps are shown as they run.</p>
-</div><template class="srcraw" data-section="module-5-put-a-router-and-an-agent-in-front"># Module 5: Put a router and an agent in front
+</div><template class="srcraw" data-section="module-2-serve-a-model-with-vllm"># Module 2: Serve a model with vLLM
 
-Real systems rarely send every request to one model. A small model answers easy questions cheaply and fast, a larger one handles the hard ones, and if one server goes down the others keep working. A **router** is the single address your applications call; it decides where each request goes. In this module you run two models, put the router **LiteLLM** in front of them, switch one off on purpose, and then let a small **agent** use the router to call a tool.
+You may have served a model on your own PC with `llama-server`. A real server has to answer many people at once, quickly. **vLLM** is a serving engine built for that: it keeps the model in GPU memory, packs many requests into the same pass over the GPU, and speaks the same chat API format as hosted AI services. In this module you start it on the server, wait until it is ready, talk to it, and shut it down cleanly.
 
 ```text
-your program / agent
-        |
-     router  (one address, port 4000)
-     /     \
- small     larger
- model     model
- (8002)    (8000)
+many callers          vLLM                         the GPU
+  request 1  \                                    weights  (fixed)
+  request 2   &gt;---&gt;  batches them together  ---&gt;  cache    (grows per request)
+  request 3  /        one HTTP API                work space
 ```
 
-All steps run on the server (the rented pod), in the environment from Module 1. The two models share one GPU here, each with its own share of the memory.
+All steps run on the server (the rented pod), in the folder and environment from Module 1.
 
 **The pod:** a new pod starts empty, so the helper first prepares it with what this module builds on (the environment from Module 1 and the packages from the earlier modules). Only what is missing is installed, and the steps are shown as they run.
 
 </template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>Two models share one GPU here, which is tight on a small card. The memory shares you give each server are a budget: together they must stay below the whole GPU.</p>
+<div class="box watch"><div class="box-h">Watch out</div><p>Everything here runs on the rented pod, not in your PC&#39;s own terminal.</p>
 </div>
-<div class="box explain"><div class="box-h">In plain words</div><p>A router gives applications <strong>one stable address and name</strong>, and keeps the decision about <em>where</em> a request goes out of the application. That is what lets you add a model, retire one, or survive a failure without changing any client.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p>Serving is where the GPU pays off. One request at a time leaves most of the GPU idle; several together use it well. vLLM&#39;s design (continuous batching and a paged cache for each request) is about exactly that, and the numbers in its log in step 5 show the result.</p>
 </div>
 </section>
-<section class="sec" id="1-install-the-router" data-sec="1-install-the-router">
-<header class="sec-h"><span class="kicker">Step 1 of 9</span><label class="done"><input type="checkbox" data-done="1-install-the-router"> I have done this</label></header>
+<section class="sec" id="1-install-vllm" data-sec="1-install-vllm">
+<header class="sec-h"><span class="kicker">Step 1 of 7</span><label class="done"><input type="checkbox" data-done="1-install-vllm"> I have done this</label></header>
+<div class="box predict" data-predict="1-install-vllm"><div class="box-h">Predict first</div><p>Why is the vLLM install so much bigger than a normal Python package?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>It brings its own build of PyTorch and the CUDA libraries, plus GPU kernels. Several gigabytes in total.</p>
+</div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>1. Install the router</h2>
-<figure class="code cmd" data-code-id="1-install-the-router.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="1-install-the-router.c1">Copy</button></figcaption>
+<div class="md"><h2>1. Install vLLM</h2>
+<p>Go to the work folder, switch on the environment and install. This is the largest download of the path (several gigabytes), so it takes a few minutes:</p>
+<figure class="code cmd" data-code-id="1-install-vllm.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="1-install-vllm.c1">Copy</button></figcaption>
 <pre><code>cd &quot;$HOME/nvl&quot;
 . venv/bin/activate
-uv pip install --quiet &quot;litellm[proxy]&quot;
-litellm --version</code></pre>
-</figure><div class="runbar" data-run="1-install-the-router.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+uv pip install --quiet vllm</code></pre>
+</figure><div class="runbar" data-run="1-install-vllm.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="runnote">The largest download of the path (several GB). It can take 10 minutes or more the first time.</span>
 <details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
 . venv/bin/activate
-uv pip install --quiet &quot;litellm[proxy]&quot;
-litellm --version</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="1-install-the-router">## 1. Install the router
+uv pip install --quiet vllm</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Check that it installed and which version you have:</p>
+<figure class="code cmd" data-code-id="1-install-vllm.c2">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="1-install-vllm.c2">Copy</button></figcaption>
+<pre><code>python -c &quot;import vllm; print(&#39;vllm&#39;, vllm.__version__)&quot;</code></pre>
+</figure><div class="runbar" data-run="1-install-vllm.c2" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">python -c &quot;import vllm; print(&#39;vllm&#39;, vllm.__version__)&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="1-install-vllm">## 1. Install vLLM
+
+Go to the work folder, switch on the environment and install. This is the largest download of the path (several gigabytes), so it takes a few minutes:
 
 ```bash
 cd &quot;$HOME/nvl&quot;
 . venv/bin/activate
-uv pip install --quiet &quot;litellm[proxy]&quot;
-litellm --version
+uv pip install --quiet vllm
+```
+
+Check that it installed and which version you have:
+
+```bash
+python -c &quot;import vllm; print(&#39;vllm&#39;, vllm.__version__)&quot;
 ```
 
 </template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p>LiteLLM is an open-source router and gateway. It speaks the same chat API on the front and can send to many back ends. It runs as a plain Python program, so it installs into the environment you already have.</p>
+<div class="box watch"><div class="box-h">Watch out</div><p>Do not stop the install half way. If it is interrupted, run the same step again: it resumes from the packages already downloaded.</p>
 </div>
+<div class="box explain"><div class="box-h">In plain words</div><p><code>uv pip install vllm</code> installs vLLM and everything it depends on into the environment from Module 1. Because that is slow and large, it happens once and everything later reuses it.</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="1-install-vllm.q1" data-answer="1"><p class="qt">Where does vLLM get installed?</p>
+<label class="choice"><input type="radio" name="1-install-vllm.q1" value="0"> <span>Into the system Python</span></label>
+<label class="choice"><input type="radio" name="1-install-vllm.q1" value="1"> <span>Into the venv in the nvl folder</span></label>
+<label class="choice"><input type="radio" name="1-install-vllm.q1" value="2"> <span>Onto the GPU</span></label>
+<label class="choice"><input type="radio" name="1-install-vllm.q1" value="3"> <span>Into your Windows folders</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Into the environment you made and activated in Module 1.</div></div></div>
 </section>
-<section class="sec" id="2-start-the-larger-model" data-sec="2-start-the-larger-model">
-<header class="sec-h"><span class="kicker">Step 2 of 9</span><label class="done"><input type="checkbox" data-done="2-start-the-larger-model"> I have done this</label></header>
-<div class="box predict" data-predict="2-start-the-larger-model"><div class="box-h">Predict first</div><p>Two flags let this server answer with tool calls. Why do you think a model server needs to be told about them?</p>
+<section class="sec" id="2-choose-a-model-that-fits" data-sec="2-choose-a-model-that-fits">
+<header class="sec-h"><span class="kicker">Step 2 of 7</span><label class="done"><input type="checkbox" data-done="2-choose-a-model-that-fits"> I have done this</label></header>
+<div class="box predict" data-predict="2-choose-a-model-that-fits"><div class="box-h">Predict first</div><p>A 7-billion-parameter model stored at 2 bytes per parameter: how much memory do the weights alone need?</p>
 <textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>A tool call is a special structured reply. The server has to know how the model writes it (the parser) and be allowed to return it (auto tool choice); otherwise the reply comes back as plain text.</p>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>About <strong>14 GB</strong>. That is why it does not fit an 8 GB GPU, and why this module uses a 1.5-billion-parameter model (about 3 GB).</p>
 </div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>2. Start the larger model</h2>
-<p>This is the 1.5-billion-parameter model from Module 2, with two extra flags that let it answer with <em>tool calls</em>, which the agent needs. It may use 60 % of the GPU&#39;s memory. <code>--enforce-eager</code> skips an optimisation that needs extra memory, and the shorter <code>--max-model-len</code> makes the cache smaller: both make two models fit on one small GPU.</p>
-<figure class="code cmd" data-code-id="2-start-the-larger-model.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="2-start-the-larger-model.c1">Copy</button></figcaption>
-<pre><code>cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.6 --enforce-eager --enable-auto-tool-choice --tool-call-parser hermes --host 127.0.0.1 --port 8000 &gt; big.log 2&gt;&amp;1 &amp;
-echo $! &gt; big.pid
-timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/big.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of big.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre>
-</figure><div class="runbar" data-run="2-start-the-larger-model.c1" data-session="1">
+<div class="md"><h2>2. Choose a model that fits</h2>
+<p>A model&#39;s weights must fit in GPU memory, and so must a working area for every request being answered. The weights alone need roughly the number of parameters times the bytes per parameter. This module uses a small model with 1.5 billion parameters, stored at 2 bytes each:</p>
+<figure class="code cmd" data-code-id="2-choose-a-model-that-fits.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="2-choose-a-model-that-fits.c1">Copy</button></figcaption>
+<pre><code>python -c &quot;print(&#39;weights about&#39;, 1.5e9 * 2 / 1e9, &#39;GB&#39;)&quot;
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader</code></pre>
+</figure><div class="runbar" data-run="2-choose-a-model-that-fits.c1" data-session="1">
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.6 --enforce-eager --enable-auto-tool-choice --tool-call-parser hermes --host 127.0.0.1 --port 8000 &gt; big.log 2&gt;&amp;1 &amp;
-echo $! &gt; big.pid
-timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/big.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of big.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="2-start-the-larger-model">## 2. Start the larger model
+<details class="preview"><summary>What will run</summary><pre><code class="script">python -c &quot;print(&#39;weights about&#39;, 1.5e9 * 2 / 1e9, &#39;GB&#39;)&quot;
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>If the weights are well below the GPU&#39;s memory, there is room left for the cache, which is what lets the server handle several requests at once.</p>
+</div><template class="srcraw" data-section="2-choose-a-model-that-fits">## 2. Choose a model that fits
 
-This is the 1.5-billion-parameter model from Module 2, with two extra flags that let it answer with *tool calls*, which the agent needs. It may use 60 % of the GPU&#39;s memory. `--enforce-eager` skips an optimisation that needs extra memory, and the shorter `--max-model-len` makes the cache smaller: both make two models fit on one small GPU.
+A model&#39;s weights must fit in GPU memory, and so must a working area for every request being answered. The weights alone need roughly the number of parameters times the bytes per parameter. This module uses a small model with 1.5 billion parameters, stored at 2 bytes each:
 
 ```bash
-cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.6 --enforce-eager --enable-auto-tool-choice --tool-call-parser hermes --host 127.0.0.1 --port 8000 &gt; big.log 2&gt;&amp;1 &amp;
-echo $! &gt; big.pid
-timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/big.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of big.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;
+python -c &quot;print(&#39;weights about&#39;, 1.5e9 * 2 / 1e9, &#39;GB&#39;)&quot;
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 ```
 
-</template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>If the server stops with <em>No available memory for the cache blocks</em>, the share is too small for the weights plus the cache. Raise it, or shorten <code>--max-model-len</code>.</p>
-</div>
-<div class="box explain"><div class="box-h">In plain words</div><p><code>--gpu-memory-utilization 0.6</code> is this server&#39;s share of the GPU. <code>--enforce-eager</code> and the shorter context trade a little speed and length for memory, so a second model can fit beside it.</p>
-</div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="2-start-the-larger-model.q1" data-answer="1"><p class="qt">The first model uses 60 % of the GPU. What is the largest share the second server can have?</p>
-<label class="choice"><input type="radio" name="2-start-the-larger-model.q1" value="0"> <span>60 %</span></label>
-<label class="choice"><input type="radio" name="2-start-the-larger-model.q1" value="1"> <span>Less than 40 %</span></label>
-<label class="choice"><input type="radio" name="2-start-the-larger-model.q1" value="2"> <span>100 %</span></label>
-<label class="choice"><input type="radio" name="2-start-the-larger-model.q1" value="3"> <span>It does not matter</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>The shares come from the same memory, so together they must stay below 100 %.</div></div></div>
-</section>
-<section class="sec" id="3-start-the-smaller-model" data-sec="3-start-the-smaller-model">
-<header class="sec-h"><span class="kicker">Step 3 of 9</span><label class="done"><input type="checkbox" data-done="3-start-the-smaller-model"> I have done this</label></header>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>3. Start the smaller model</h2>
-<p>A 0.5-billion-parameter model on its own port, with 35 % of the GPU, and smaller batches so that its working memory stays small:</p>
-<figure class="code cmd" data-code-id="3-start-the-smaller-model.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="3-start-the-smaller-model.c1">Copy</button></figcaption>
-<pre><code>cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8002 &gt; small.log 2&gt;&amp;1 &amp;
-echo $! &gt; small.pid
-timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8002/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of small.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre>
-</figure><div class="runbar" data-run="3-start-the-smaller-model.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8002 &gt; small.log 2&gt;&amp;1 &amp;
-echo $! &gt; small.pid
-timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8002/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of small.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>The two memory shares must add up to less than all of the GPU (here 0.6 + 0.35). If a start fails with a message about memory for the cache, lower the other server&#39;s share or raise this one&#39;s.</p>
-</div><template class="srcraw" data-section="3-start-the-smaller-model">## 3. Start the smaller model
+If the weights are well below the GPU&#39;s memory, there is room left for the cache, which is what lets the server handle several requests at once.
 
-A 0.5-billion-parameter model on its own port, with 35 % of the GPU, and smaller batches so that its working memory stays small:
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p>Weights are a fixed cost: parameters times bytes each. On top of that every request needs cache memory that grows with its length. So the real question is not only &quot;do the weights fit&quot; but &quot;how much room is left for the cache&quot;.</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="2-choose-a-model-that-fits.q1" data-answer="0"><p class="qt">A GPU has 16 GB. Which model can run on it comfortably in 16-bit weights?</p>
+<label class="choice"><input type="radio" name="2-choose-a-model-that-fits.q1" value="0"> <span>A 3-billion-parameter model (about 6 GB)</span></label>
+<label class="choice"><input type="radio" name="2-choose-a-model-that-fits.q1" value="1"> <span>A 13-billion-parameter model (about 26 GB)</span></label>
+<label class="choice"><input type="radio" name="2-choose-a-model-that-fits.q1" value="2"> <span>A 70-billion-parameter model</span></label>
+<label class="choice"><input type="radio" name="2-choose-a-model-that-fits.q1" value="3"> <span>Any model</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Weights plus cache must fit: 6 GB leaves room, 26 GB does not.</div></div></div>
+</section>
+<section class="sec" id="3-download-the-model" data-sec="3-download-the-model">
+<header class="sec-h"><span class="kicker">Step 3 of 7</span><label class="done"><input type="checkbox" data-done="3-download-the-model"> I have done this</label></header>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>3. Download the model</h2>
+<p>The server would download the model itself on first start, but doing it as a separate step lets you see the size and time it takes, and means the start in the next step is only loading:</p>
+<figure class="code cmd" data-code-id="3-download-the-model.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="3-download-the-model.c1">Copy</button></figcaption>
+<pre><code>. &quot;$HOME/nvl/venv/bin/activate&quot;
+python -c &quot;from huggingface_hub import snapshot_download; print(snapshot_download(&#39;Qwen/Qwen2.5-1.5B-Instruct&#39;))&quot;
+du -sh &quot;$HOME/.cache/huggingface&quot;</code></pre>
+</figure><div class="runbar" data-run="3-download-the-model.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="runnote">About 3 GB.</span>
+<details class="preview"><summary>What will run</summary><pre><code class="script">. &quot;$HOME/nvl/venv/bin/activate&quot;
+python -c &quot;from huggingface_hub import snapshot_download; print(snapshot_download(&#39;Qwen/Qwen2.5-1.5B-Instruct&#39;))&quot;
+du -sh &quot;$HOME/.cache/huggingface&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="3-download-the-model">## 3. Download the model
+
+The server would download the model itself on first start, but doing it as a separate step lets you see the size and time it takes, and means the start in the next step is only loading:
 
 ```bash
-cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8002 &gt; small.log 2&gt;&amp;1 &amp;
-echo $! &gt; small.pid
-timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8002/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of small.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;
-```
-
-The two memory shares must add up to less than all of the GPU (here 0.6 + 0.35). If a start fails with a message about memory for the cache, lower the other server&#39;s share or raise this one&#39;s.
-
-</template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p>A second server on its own port, with its own saved process number and log. They are independent programs that happen to use the same GPU.</p>
-</div>
-</section>
-<section class="sec" id="4-describe-the-routes" data-sec="4-describe-the-routes">
-<header class="sec-h"><span class="kicker">Step 4 of 9</span><label class="done"><input type="checkbox" data-done="4-describe-the-routes"> I have done this</label></header>
-<div class="box predict" data-predict="4-describe-the-routes"><div class="box-h">Predict first</div><p>Two entries have the same name, assistant. What do you think that means to the router?</p>
-<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>A <strong>group</strong>: requests for <code>assistant</code> can go to either member, and if one fails the router tries the other.</p>
-</div></div>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>4. Describe the routes</h2>
-<p>The router reads a small configuration file. Each entry gives a <strong>name</strong> callers use, and where it really goes. The <code>master_key</code> is the password callers must send: the router refuses to start without one, so that nothing reaches your models without a key. It is a value for this exercise on a machine only you use; on a real server you would choose your own and keep it secret. Two entries share the name <code>assistant</code>: that makes it a group, and the router spreads requests across the group and retries on another member when one fails.</p>
-<figure class="code cmd" data-code-id="4-describe-the-routes.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="4-describe-the-routes.c1">Copy</button></figcaption>
-<pre><code>cat &gt; &quot;$HOME/nvl/litellm.yaml&quot; &lt;&lt; &#39;YAML&#39;
-model_list:
-  - model_name: smart
-    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
-  - model_name: fast
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
-  - model_name: assistant
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
-  - model_name: assistant
-    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
-general_settings:
-  master_key: sk-local-learning-key
-router_settings:
-  num_retries: 2
-  allowed_fails: 1
-  cooldown_time: 30
-YAML
-cat &quot;$HOME/nvl/litellm.yaml&quot; | head -4</code></pre>
-</figure><div class="runbar" data-run="4-describe-the-routes.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">cat &gt; &quot;$HOME/nvl/litellm.yaml&quot; &lt;&lt; &#39;YAML&#39;
-model_list:
-  - model_name: smart
-    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
-  - model_name: fast
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
-  - model_name: assistant
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
-  - model_name: assistant
-    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
-general_settings:
-  master_key: sk-local-learning-key
-router_settings:
-  num_retries: 2
-  allowed_fails: 1
-  cooldown_time: 30
-YAML
-cat &quot;$HOME/nvl/litellm.yaml&quot; | head -4</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="4-describe-the-routes">## 4. Describe the routes
-
-The router reads a small configuration file. Each entry gives a **name** callers use, and where it really goes. The `master_key` is the password callers must send: the router refuses to start without one, so that nothing reaches your models without a key. It is a value for this exercise on a machine only you use; on a real server you would choose your own and keep it secret. Two entries share the name `assistant`: that makes it a group, and the router spreads requests across the group and retries on another member when one fails.
-
-```bash
-cat &gt; &quot;$HOME/nvl/litellm.yaml&quot; &lt;&lt; &#39;YAML&#39;
-model_list:
-  - model_name: smart
-    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
-  - model_name: fast
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
-  - model_name: assistant
-    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: &quot;http://127.0.0.1:8002/v1&quot;, api_key: none}
-  - model_name: assistant
-    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: &quot;http://127.0.0.1:8000/v1&quot;, api_key: none}
-general_settings:
-  master_key: sk-local-learning-key
-router_settings:
-  num_retries: 2
-  allowed_fails: 1
-  cooldown_time: 30
-YAML
-cat &quot;$HOME/nvl/litellm.yaml&quot; | head -4
-```
-
-</template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>The master key is the password for the router. Keep the real one secret on a real server; this one is only for the exercise.</p>
-</div>
-<div class="box explain"><div class="box-h">In plain words</div><p><code>model_name</code> is what callers use. <code>litellm_params</code> says where it really goes: the <code>openai/</code> prefix means &quot;speaks the OpenAI-style API&quot;, <code>api_base</code> is the server&#39;s address. The <code>router_settings</code> say how to behave when something fails: retry up to twice, and rest a failing member for 30 seconds.</p>
-</div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="4-describe-the-routes.q1" data-answer="1"><p class="qt">What does the master key protect against?</p>
-<label class="choice"><input type="radio" name="4-describe-the-routes.q1" value="0"> <span>Slow models</span></label>
-<label class="choice"><input type="radio" name="4-describe-the-routes.q1" value="1"> <span>Anyone on the network using your models without a key</span></label>
-<label class="choice"><input type="radio" name="4-describe-the-routes.q1" value="2"> <span>GPU overheating</span></label>
-<label class="choice"><input type="radio" name="4-describe-the-routes.q1" value="3"> <span>Disk full</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Without a key every request would be accepted.</div></div></div>
-</section>
-<section class="sec" id="5-start-the-router" data-sec="5-start-the-router">
-<header class="sec-h"><span class="kicker">Step 5 of 9</span><label class="done"><input type="checkbox" data-done="5-start-the-router"> I have done this</label></header>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>5. Start the router</h2>
-<figure class="code cmd" data-code-id="5-start-the-router.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="5-start-the-router.c1">Copy</button></figcaption>
-<pre><code>cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-nohup litellm --config litellm.yaml --host 127.0.0.1 --port 4000 &gt; litellm.log 2&gt;&amp;1 &amp;
-echo $! &gt; litellm.pid
-timeout 180 bash -c &#39;until curl -sf http://127.0.0.1:4000/health/liveliness &gt; /dev/null; do sleep 2; done&#39;; echo &quot;exit code $?&quot;</code></pre>
-</figure><div class="runbar" data-run="5-start-the-router.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-nohup litellm --config litellm.yaml --host 127.0.0.1 --port 4000 &gt; litellm.log 2&gt;&amp;1 &amp;
-echo $! &gt; litellm.pid
-timeout 180 bash -c &#39;until curl -sf http://127.0.0.1:4000/health/liveliness &gt; /dev/null; do sleep 2; done&#39;; echo &quot;exit code $?&quot;</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="5-start-the-router">## 5. Start the router
-
-```bash
-cd &quot;$HOME/nvl&quot;
-. venv/bin/activate
-nohup litellm --config litellm.yaml --host 127.0.0.1 --port 4000 &gt; litellm.log 2&gt;&amp;1 &amp;
-echo $! &gt; litellm.pid
-timeout 180 bash -c &#39;until curl -sf http://127.0.0.1:4000/health/liveliness &gt; /dev/null; do sleep 2; done&#39;; echo &quot;exit code $?&quot;
-```
-
-</template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p><code>/health/liveliness</code> answers when the router process is up. Like the model servers, it runs in the background with a saved process number.</p>
-</div>
-</section>
-<section class="sec" id="6-call-the-models-through-the-router" data-sec="6-call-the-models-through-the-router">
-<header class="sec-h"><span class="kicker">Step 6 of 9</span><label class="done"><input type="checkbox" data-done="6-call-the-models-through-the-router"> I have done this</label></header>
-<div class="box predict" data-predict="6-call-the-models-through-the-router"><div class="box-h">Predict first</div><p>You ask three names the same question. Which names should end up at which model?</p>
-<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p><code>fast</code> goes to the small model, <code>smart</code> to the larger one, and <code>assistant</code> to either of them, depending on the router&#39;s choice.</p>
-</div></div>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>6. Call the models through the router</h2>
-<p>One address, three names. Ask each the same thing. The router adds a header to its reply that says which model really answered:</p>
-<figure class="code cmd" data-code-id="6-call-the-models-through-the-router.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="6-call-the-models-through-the-router.c1">Copy</button></figcaption>
-<pre><code>python3 - &lt;&lt; &#39;PY&#39;
-import json, urllib.request
-for name in (&quot;fast&quot;, &quot;smart&quot;, &quot;assistant&quot;):
-    body = {&quot;model&quot;: name, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hello in three words.&quot;}], &quot;max_tokens&quot;: 20}
-    req = urllib.request.Request(&quot;http://127.0.0.1:4000/v1/chat/completions&quot;, json.dumps(body).encode(), {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: &quot;Bearer sk-local-learning-key&quot;})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        text = json.load(r)[&quot;choices&quot;][0][&quot;message&quot;][&quot;content&quot;]
-        print(f&quot;{name:&lt;10} answered by {r.headers.get(&#39;x-litellm-model-name&#39;)} | {text}&quot;)
-PY</code></pre>
-</figure><div class="runbar" data-run="6-call-the-models-through-the-router.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">python3 - &lt;&lt; &#39;PY&#39;
-import json, urllib.request
-for name in (&quot;fast&quot;, &quot;smart&quot;, &quot;assistant&quot;):
-    body = {&quot;model&quot;: name, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hello in three words.&quot;}], &quot;max_tokens&quot;: 20}
-    req = urllib.request.Request(&quot;http://127.0.0.1:4000/v1/chat/completions&quot;, json.dumps(body).encode(), {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: &quot;Bearer sk-local-learning-key&quot;})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        text = json.load(r)[&quot;choices&quot;][0][&quot;message&quot;][&quot;content&quot;]
-        print(f&quot;{name:&lt;10} answered by {r.headers.get(&#39;x-litellm-model-name&#39;)} | {text}&quot;)
-PY</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="6-call-the-models-through-the-router">## 6. Call the models through the router
-
-One address, three names. Ask each the same thing. The router adds a header to its reply that says which model really answered:
-
-```bash
-python3 - &lt;&lt; &#39;PY&#39;
-import json, urllib.request
-for name in (&quot;fast&quot;, &quot;smart&quot;, &quot;assistant&quot;):
-    body = {&quot;model&quot;: name, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hello in three words.&quot;}], &quot;max_tokens&quot;: 20}
-    req = urllib.request.Request(&quot;http://127.0.0.1:4000/v1/chat/completions&quot;, json.dumps(body).encode(), {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: &quot;Bearer sk-local-learning-key&quot;})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        text = json.load(r)[&quot;choices&quot;][0][&quot;message&quot;][&quot;content&quot;]
-        print(f&quot;{name:&lt;10} answered by {r.headers.get(&#39;x-litellm-model-name&#39;)} | {text}&quot;)
-PY
-```
-
-</template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p>The reply tells you which model answered: the router puts its name in the <code>x-litellm-model-name</code> header. Callers do not need to know the ports: they know a name. That is the point of a router.</p>
-</div>
-</section>
-<section class="sec" id="7-switch-a-model-off-on-purpose" data-sec="7-switch-a-model-off-on-purpose">
-<header class="sec-h"><span class="kicker">Step 7 of 9</span><label class="done"><input type="checkbox" data-done="7-switch-a-model-off-on-purpose"> I have done this</label></header>
-<div class="box predict" data-predict="7-switch-a-model-off-on-purpose"><div class="box-h">Predict first</div><p>The small model is stopped. What should the four requests to assistant do?</p>
-<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>All four still get an answer, from the larger model. The router notices the failure, retries on the other member and rests the failed one for a while.</p>
-</div></div>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>7. Switch a model off on purpose</h2>
-<p>Stop the small model, then ask the <code>assistant</code> group six times. The router should notice that one member is gone and use the other, and the header shows which one answered:</p>
-<figure class="code cmd" data-code-id="7-switch-a-model-off-on-purpose.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="7-switch-a-model-off-on-purpose.c1">Copy</button></figcaption>
-<pre><code>kill &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot;
-sleep 8
-python3 - &lt;&lt; &#39;PY&#39;
-import json, urllib.request
-for i in range(6):
-    body = {&quot;model&quot;: &quot;assistant&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hi.&quot;}], &quot;max_tokens&quot;: 10}
-    req = urllib.request.Request(&quot;http://127.0.0.1:4000/v1/chat/completions&quot;, json.dumps(body).encode(), {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: &quot;Bearer sk-local-learning-key&quot;})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        print(f&quot;request {i + 1}: answered by {r.headers.get(&#39;x-litellm-model-name&#39;)} | {json.load(r)[&#39;choices&#39;][0][&#39;message&#39;][&#39;content&#39;]}&quot;)
-PY</code></pre>
-</figure><div class="runbar" data-run="7-switch-a-model-off-on-purpose.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">kill &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot;
-sleep 8
-python3 - &lt;&lt; &#39;PY&#39;
-import json, urllib.request
-for i in range(6):
-    body = {&quot;model&quot;: &quot;assistant&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hi.&quot;}], &quot;max_tokens&quot;: 10}
-    req = urllib.request.Request(&quot;http://127.0.0.1:4000/v1/chat/completions&quot;, json.dumps(body).encode(), {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: &quot;Bearer sk-local-learning-key&quot;})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        print(f&quot;request {i + 1}: answered by {r.headers.get(&#39;x-litellm-model-name&#39;)} | {json.load(r)[&#39;choices&#39;][0][&#39;message&#39;][&#39;content&#39;]}&quot;)
-PY</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="7-switch-a-model-off-on-purpose">## 7. Switch a model off on purpose
-
-Stop the small model, then ask the `assistant` group six times. The router should notice that one member is gone and use the other, and the header shows which one answered:
-
-```bash
-kill &quot;$(cat &quot;$HOME/nvl/small.pid&quot;)&quot;
-sleep 8
-python3 - &lt;&lt; &#39;PY&#39;
-import json, urllib.request
-for i in range(6):
-    body = {&quot;model&quot;: &quot;assistant&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hi.&quot;}], &quot;max_tokens&quot;: 10}
-    req = urllib.request.Request(&quot;http://127.0.0.1:4000/v1/chat/completions&quot;, json.dumps(body).encode(), {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: &quot;Bearer sk-local-learning-key&quot;})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        print(f&quot;request {i + 1}: answered by {r.headers.get(&#39;x-litellm-model-name&#39;)} | {json.load(r)[&#39;choices&#39;][0][&#39;message&#39;][&#39;content&#39;]}&quot;)
-PY
-```
-
-</template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>If an answer is an error instead of text, wait for the cooldown and try again, and read <code>litellm.log</code>.</p>
-</div>
-<div class="box explain"><div class="box-h">In plain words</div><p>This is a <strong>failure drill</strong>. You cause the failure deliberately, so you see how the system behaves before it happens by surprise. The first request after the stop may be slower: it is the one that finds out the member is gone.</p>
-</div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="7-switch-a-model-off-on-purpose.q1" data-answer="1"><p class="qt">Why break something on purpose?</p>
-<label class="choice"><input type="radio" name="7-switch-a-model-off-on-purpose.q1" value="0"> <span>To save memory</span></label>
-<label class="choice"><input type="radio" name="7-switch-a-model-off-on-purpose.q1" value="1"> <span>To see how the system behaves before a real failure</span></label>
-<label class="choice"><input type="radio" name="7-switch-a-model-off-on-purpose.q1" value="2"> <span>To make it faster</span></label>
-<label class="choice"><input type="radio" name="7-switch-a-model-off-on-purpose.q1" value="3"> <span>It is required</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>A failure you have seen is easier to handle than one that surprises you.</div></div></div>
-</section>
-<section class="sec" id="8-let-an-agent-use-a-tool" data-sec="8-let-an-agent-use-a-tool">
-<header class="sec-h"><span class="kicker">Step 8 of 9</span><label class="done"><input type="checkbox" data-done="8-let-an-agent-use-a-tool"> I have done this</label></header>
-<div class="box predict" data-predict="8-let-an-agent-use-a-tool"><div class="box-h">Predict first</div><p>The model cannot reliably multiply 17 by 23 in its head. What does the agent do about it?</p>
-<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
-<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>It asks for the calculator tool, the program runs it, and the exact result goes back to the model, which then answers in words.</p>
-</div></div>
-<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>8. Let an agent use a tool</h2>
-<p>An <strong>agent</strong> is a loop: ask the model, and if it answers with a request to use a tool, run the tool, give the result back, and ask again until it answers in words. This one has a single tool, a calculator. It calls the model through the router:</p>
-<figure class="code cmd" data-code-id="8-let-an-agent-use-a-tool.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="8-let-an-agent-use-a-tool.c1">Copy</button></figcaption>
-<pre><code>cat &gt; &quot;$HOME/nvl/agent.py&quot; &lt;&lt; &#39;PY&#39;
-import json, urllib.request
-
-def ask(messages):
-    body = {&quot;model&quot;: &quot;smart&quot;, &quot;messages&quot;: messages, &quot;max_tokens&quot;: 200,
-            &quot;tools&quot;: [{&quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: &quot;calculate&quot;, &quot;description&quot;: &quot;Evaluate an arithmetic expression such as 17 * 23&quot;,
-                       &quot;parameters&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;expression&quot;: {&quot;type&quot;: &quot;string&quot;}}, &quot;required&quot;: [&quot;expression&quot;]}}}]}
-    req = urllib.request.Request(&quot;http://127.0.0.1:4000/v1/chat/completions&quot;, json.dumps(body).encode(), {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: &quot;Bearer sk-local-learning-key&quot;})
-    return json.load(urllib.request.urlopen(req, timeout=120))[&quot;choices&quot;][0][&quot;message&quot;]
-
-def calculate(expression):
-    if not all(c in &quot;0123456789+-*/(). &quot; for c in expression):
-        return &quot;refused: only digits and + - * / ( ) are allowed&quot;
-    return str(eval(expression))
-
-messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is 17 times 23? Use the calculate tool.&quot;}]
-for step in range(4):
-    reply = ask(messages)
-    messages.append(reply)
-    if not reply.get(&quot;tool_calls&quot;):
-        print(&quot;answer:&quot;, reply[&quot;content&quot;])
-        break
-    for call in reply[&quot;tool_calls&quot;]:
-        args = json.loads(call[&quot;function&quot;][&quot;arguments&quot;])
-        result = calculate(args[&quot;expression&quot;])
-        print(&quot;tool call:&quot;, call[&quot;function&quot;][&quot;name&quot;], args, &quot;-&gt;&quot;, result)
-        messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call[&quot;id&quot;], &quot;content&quot;: result})
-PY
 . &quot;$HOME/nvl/venv/bin/activate&quot;
-python &quot;$HOME/nvl/agent.py&quot;</code></pre>
-</figure><div class="runbar" data-run="8-let-an-agent-use-a-tool.c1" data-session="1">
-<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">cat &gt; &quot;$HOME/nvl/agent.py&quot; &lt;&lt; &#39;PY&#39;
-import json, urllib.request
-
-def ask(messages):
-    body = {&quot;model&quot;: &quot;smart&quot;, &quot;messages&quot;: messages, &quot;max_tokens&quot;: 200,
-            &quot;tools&quot;: [{&quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: &quot;calculate&quot;, &quot;description&quot;: &quot;Evaluate an arithmetic expression such as 17 * 23&quot;,
-                       &quot;parameters&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;expression&quot;: {&quot;type&quot;: &quot;string&quot;}}, &quot;required&quot;: [&quot;expression&quot;]}}}]}
-    req = urllib.request.Request(&quot;http://127.0.0.1:4000/v1/chat/completions&quot;, json.dumps(body).encode(), {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: &quot;Bearer sk-local-learning-key&quot;})
-    return json.load(urllib.request.urlopen(req, timeout=120))[&quot;choices&quot;][0][&quot;message&quot;]
-
-def calculate(expression):
-    if not all(c in &quot;0123456789+-*/(). &quot; for c in expression):
-        return &quot;refused: only digits and + - * / ( ) are allowed&quot;
-    return str(eval(expression))
-
-messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is 17 times 23? Use the calculate tool.&quot;}]
-for step in range(4):
-    reply = ask(messages)
-    messages.append(reply)
-    if not reply.get(&quot;tool_calls&quot;):
-        print(&quot;answer:&quot;, reply[&quot;content&quot;])
-        break
-    for call in reply[&quot;tool_calls&quot;]:
-        args = json.loads(call[&quot;function&quot;][&quot;arguments&quot;])
-        result = calculate(args[&quot;expression&quot;])
-        print(&quot;tool call:&quot;, call[&quot;function&quot;][&quot;name&quot;], args, &quot;-&gt;&quot;, result)
-        messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call[&quot;id&quot;], &quot;content&quot;: result})
-PY
-. &quot;$HOME/nvl/venv/bin/activate&quot;
-python &quot;$HOME/nvl/agent.py&quot;</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="8-let-an-agent-use-a-tool">## 8. Let an agent use a tool
-
-An **agent** is a loop: ask the model, and if it answers with a request to use a tool, run the tool, give the result back, and ask again until it answers in words. This one has a single tool, a calculator. It calls the model through the router:
-
-```bash
-cat &gt; &quot;$HOME/nvl/agent.py&quot; &lt;&lt; &#39;PY&#39;
-import json, urllib.request
-
-def ask(messages):
-    body = {&quot;model&quot;: &quot;smart&quot;, &quot;messages&quot;: messages, &quot;max_tokens&quot;: 200,
-            &quot;tools&quot;: [{&quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: &quot;calculate&quot;, &quot;description&quot;: &quot;Evaluate an arithmetic expression such as 17 * 23&quot;,
-                       &quot;parameters&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;expression&quot;: {&quot;type&quot;: &quot;string&quot;}}, &quot;required&quot;: [&quot;expression&quot;]}}}]}
-    req = urllib.request.Request(&quot;http://127.0.0.1:4000/v1/chat/completions&quot;, json.dumps(body).encode(), {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: &quot;Bearer sk-local-learning-key&quot;})
-    return json.load(urllib.request.urlopen(req, timeout=120))[&quot;choices&quot;][0][&quot;message&quot;]
-
-def calculate(expression):
-    if not all(c in &quot;0123456789+-*/(). &quot; for c in expression):
-        return &quot;refused: only digits and + - * / ( ) are allowed&quot;
-    return str(eval(expression))
-
-messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is 17 times 23? Use the calculate tool.&quot;}]
-for step in range(4):
-    reply = ask(messages)
-    messages.append(reply)
-    if not reply.get(&quot;tool_calls&quot;):
-        print(&quot;answer:&quot;, reply[&quot;content&quot;])
-        break
-    for call in reply[&quot;tool_calls&quot;]:
-        args = json.loads(call[&quot;function&quot;][&quot;arguments&quot;])
-        result = calculate(args[&quot;expression&quot;])
-        print(&quot;tool call:&quot;, call[&quot;function&quot;][&quot;name&quot;], args, &quot;-&gt;&quot;, result)
-        messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call[&quot;id&quot;], &quot;content&quot;: result})
-PY
-. &quot;$HOME/nvl/venv/bin/activate&quot;
-python &quot;$HOME/nvl/agent.py&quot;
+python -c &quot;from huggingface_hub import snapshot_download; print(snapshot_download(&#39;Qwen/Qwen2.5-1.5B-Instruct&#39;))&quot;
+du -sh &quot;$HOME/.cache/huggingface&quot;
 ```
 
 </template></div><!--/src-->
-<div class="box watch"><div class="box-h">Watch out</div><p>A small model sometimes answers without using the tool, or uses it with a bad argument. That is a property of small models, not a bug in the loop: it is why agents get a larger model for decisions.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p>The model comes from the Hugging Face hub and is kept in a cache folder, so a second start does not download it again. Doing it in its own step separates the slow part (network) from the part you want to time (loading to the GPU).</p>
 </div>
-<div class="box explain"><div class="box-h">In plain words</div><p>An agent is a loop around a model. Each turn: send the conversation, look at the reply. If the reply asks for a tool, run it and add its result to the conversation, then ask again. When the reply is plain text, that is the answer. The tool here is deliberately limited: it refuses anything but digits and arithmetic signs.</p>
-</div>
-<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="8-let-an-agent-use-a-tool.q1" data-answer="1"><p class="qt">In the loop, what is sent back to the model after a tool runs?</p>
-<label class="choice"><input type="radio" name="8-let-an-agent-use-a-tool.q1" value="0"> <span>Nothing</span></label>
-<label class="choice"><input type="radio" name="8-let-an-agent-use-a-tool.q1" value="1"> <span>The tool&#39;s result, as a tool message</span></label>
-<label class="choice"><input type="radio" name="8-let-an-agent-use-a-tool.q1" value="2"> <span>A new model</span></label>
-<label class="choice"><input type="radio" name="8-let-an-agent-use-a-tool.q1" value="3"> <span>The GPU memory</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>The model needs the result to write the final answer.</div></div></div>
 </section>
-<section class="sec" id="9-stop-everything-you-started" data-sec="9-stop-everything-you-started">
-<header class="sec-h"><span class="kicker">Step 9 of 9</span><label class="done"><input type="checkbox" data-done="9-stop-everything-you-started"> I have done this</label></header>
+<section class="sec" id="4-start-the-server" data-sec="4-start-the-server">
+<header class="sec-h"><span class="kicker">Step 4 of 7</span><label class="done"><input type="checkbox" data-done="4-start-the-server"> I have done this</label></header>
+<div class="box predict" data-predict="4-start-the-server"><div class="box-h">Predict first</div><p>Why start the server in the background and save its process number to a file?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>So this terminal stays free for the next steps, and so you can stop <strong>exactly this</strong> server later without hunting for it or touching anything else.</p>
+</div></div>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
-<div class="md"><h2>9. Stop everything you started</h2>
-<figure class="code cmd" data-code-id="9-stop-everything-you-started.c1">
-<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="9-stop-everything-you-started.c1">Copy</button></figcaption>
+<div class="md"><h2>4. Start the server</h2>
+<p>Start <code>vllm serve</code> in the background, so you can keep using this terminal. Its messages go to a log file, and its process number goes to a file so that you can stop exactly this server later:</p>
+<figure class="code cmd" data-code-id="4-start-the-server.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="4-start-the-server.c1">Copy</button></figcaption>
 <pre><code>cd &quot;$HOME/nvl&quot;
-kill &quot;$(cat litellm.pid)&quot; &quot;$(cat big.pid)&quot; 2&gt; /dev/null
+. venv/bin/activate
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
+echo $! &gt; vllm.pid
+echo &quot;started, process $(cat vllm.pid)&quot;</code></pre>
+</figure><div class="runbar" data-run="4-start-the-server.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
+echo $! &gt; vllm.pid
+echo &quot;started, process $(cat vllm.pid)&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p><code>--max-model-len</code> is the longest conversation it will accept, and <code>--gpu-memory-utilization 0.85</code> lets it use at most 85 % of the GPU&#39;s memory for weights plus cache.</p>
+<p><code>VLLM_USE_FLASHINFER_SAMPLER=0</code> tells vLLM not to build an optional faster sampling kernel when it starts. That build needs a compiler whose CUDA version matches PyTorch&#39;s, and a rented server often has a different one; without the switch the start can fail with a <code>ninja</code> error in the log. The server works the same, only the sampling step is done by the standard kernel.</p>
+</div><template class="srcraw" data-section="4-start-the-server">## 4. Start the server
+
+Start `vllm serve` in the background, so you can keep using this terminal. Its messages go to a log file, and its process number goes to a file so that you can stop exactly this server later:
+
+```bash
+cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
+echo $! &gt; vllm.pid
+echo &quot;started, process $(cat vllm.pid)&quot;
+```
+
+`--max-model-len` is the longest conversation it will accept, and `--gpu-memory-utilization 0.85` lets it use at most 85 % of the GPU&#39;s memory for weights plus cache.
+
+`VLLM_USE_FLASHINFER_SAMPLER=0` tells vLLM not to build an optional faster sampling kernel when it starts. That build needs a compiler whose CUDA version matches PyTorch&#39;s, and a rented server often has a different one; without the switch the start can fail with a `ninja` error in the log. The server works the same, only the sampling step is done by the standard kernel.
+
+</template></div><!--/src-->
+<div class="box watch"><div class="box-h">Watch out</div><p>If a rented server has a different CUDA compiler from PyTorch, a start without the <code>VLLM_USE_FLASHINFER_SAMPLER=0</code> switch can fail with a <code>ninja</code> error. This is why the step carries it.</p>
+</div>
+<div class="box explain"><div class="box-h">In plain words</div><p><code>nohup ... &amp;</code> runs it detached from the terminal, <code>&gt; vllm.log 2&gt;&amp;1</code> sends everything it prints to a file, and <code>echo $! &gt; vllm.pid</code> saves its process number. The two limits matter: <code>--max-model-len</code> caps the conversation length, <code>--gpu-memory-utilization</code> caps the share of GPU memory it may use.</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="4-start-the-server.q1" data-answer="1"><p class="qt">What does --gpu-memory-utilization 0.85 limit?</p>
+<label class="choice"><input type="radio" name="4-start-the-server.q1" value="0"> <span>The GPU&#39;s temperature</span></label>
+<label class="choice"><input type="radio" name="4-start-the-server.q1" value="1"> <span>The share of GPU memory vLLM may use</span></label>
+<label class="choice"><input type="radio" name="4-start-the-server.q1" value="2"> <span>The number of users</span></label>
+<label class="choice"><input type="radio" name="4-start-the-server.q1" value="3"> <span>The download speed</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Weights, cache and work space together must stay within 85 % of the memory.</div></div></div>
+</section>
+<section class="sec" id="5-wait-until-it-is-ready" data-sec="5-wait-until-it-is-ready">
+<header class="sec-h"><span class="kicker">Step 5 of 7</span><label class="done"><input type="checkbox" data-done="5-wait-until-it-is-ready"> I have done this</label></header>
+<div class="box predict" data-predict="5-wait-until-it-is-ready"><div class="box-h">Predict first</div><p>How do you know a server is ready, without guessing a number of seconds?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>You ask it. A health address answers only when the model is loaded; the loop asks every few seconds and stops as soon as it does (or when the process has died).</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>5. Wait until it is ready</h2>
+<p>Loading takes a minute or two. The server is ready when its health address answers. This command waits for that, for up to ten minutes, and gives up early with a message if the server process has died:</p>
+<figure class="code cmd" data-code-id="5-wait-until-it-is-ready.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="5-wait-until-it-is-ready.c1">Copy</button></figcaption>
+<pre><code>timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre>
+</figure><div class="runbar" data-run="5-wait-until-it-is-ready.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Then read what the server decided about memory. These lines come from the log:</p>
+<figure class="code cmd" data-code-id="5-wait-until-it-is-ready.c2">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="5-wait-until-it-is-ready.c2">Copy</button></figcaption>
+<pre><code>grep -iE &quot;model weights|KV cache|concurrency&quot; &quot;$HOME/nvl/vllm.log&quot; | head -6</code></pre>
+</figure><div class="runbar" data-run="5-wait-until-it-is-ready.c2" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">grep -iE &quot;model weights|KV cache|concurrency&quot; &quot;$HOME/nvl/vllm.log&quot; | head -6</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>The <strong>KV cache</strong> is the working memory kept for each request. The line about maximum concurrency tells you how many full-length conversations fit at once.</p>
+</div><template class="srcraw" data-section="5-wait-until-it-is-ready">## 5. Wait until it is ready
+
+Loading takes a minute or two. The server is ready when its health address answers. This command waits for that, for up to ten minutes, and gives up early with a message if the server process has died:
+
+```bash
+timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;
+```
+
+Then read what the server decided about memory. These lines come from the log:
+
+```bash
+grep -iE &quot;model weights|KV cache|concurrency&quot; &quot;$HOME/nvl/vllm.log&quot; | head -6
+```
+
+The **KV cache** is the working memory kept for each request. The line about maximum concurrency tells you how many full-length conversations fit at once.
+
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p>Waiting for a fixed time is fragile: the first start downloads and compiles things, later ones do not. A health check is exact. The log lines then show the engine&#39;s own plan: the memory the weights took, the <strong>KV cache</strong> size in tokens, and how many full-length conversations fit at once (maximum concurrency).</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="5-wait-until-it-is-ready.q1" data-answer="1"><p class="qt">The log says maximum concurrency 21x for 4096 tokens per request. What does that mean?</p>
+<label class="choice"><input type="radio" name="5-wait-until-it-is-ready.q1" value="0"> <span>21 GPUs</span></label>
+<label class="choice"><input type="radio" name="5-wait-until-it-is-ready.q1" value="1"> <span>About 21 full-length conversations fit in the cache at once</span></label>
+<label class="choice"><input type="radio" name="5-wait-until-it-is-ready.q1" value="2"> <span>21 seconds to load</span></label>
+<label class="choice"><input type="radio" name="5-wait-until-it-is-ready.q1" value="3"> <span>21 users maximum, always</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>It is how many requests of that length fit in the cache together.</div></div></div>
+</section>
+<section class="sec" id="6-talk-to-it" data-sec="6-talk-to-it">
+<header class="sec-h"><span class="kicker">Step 6 of 7</span><label class="done"><input type="checkbox" data-done="6-talk-to-it"> I have done this</label></header>
+<div class="box predict" data-predict="6-talk-to-it"><div class="box-h">Predict first</div><p>The chat request names a model. Where did you get that exact name?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>From the previous call: <code>/v1/models</code> lists what the server offers. A client that cannot find its model should ask there first.</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>6. Talk to it</h2>
+<p>List the models the server offers. A tool written for a hosted chat service finds the name here:</p>
+<figure class="code cmd" data-code-id="6-talk-to-it.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="6-talk-to-it.c1">Copy</button></figcaption>
+<pre><code>curl -s http://127.0.0.1:8000/v1/models</code></pre>
+</figure><div class="runbar" data-run="6-talk-to-it.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">curl -s http://127.0.0.1:8000/v1/models</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Send a chat request:</p>
+<figure class="code cmd" data-code-id="6-talk-to-it.c2">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="6-talk-to-it.c2">Copy</button></figcaption>
+<pre><code>curl -s http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;In one sentence, why serve a model instead of running it once?&quot;}], &quot;max_tokens&quot;: 80}&#39;</code></pre>
+</figure><div class="runbar" data-run="6-talk-to-it.c2" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">curl -s http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;In one sentence, why serve a model instead of running it once?&quot;}], &quot;max_tokens&quot;: 80}&#39;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Now ask for the answer as a stream, the way a chat window shows words as they are written (the lines that start with <code>data:</code> arrive one after another):</p>
+<figure class="code cmd" data-code-id="6-talk-to-it.c3">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="6-talk-to-it.c3">Copy</button></figcaption>
+<pre><code>curl -sN http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Count from one to five.&quot;}], &quot;max_tokens&quot;: 40, &quot;stream&quot;: true}&#39; | head -8</code></pre>
+</figure><div class="runbar" data-run="6-talk-to-it.c3" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">curl -sN http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Count from one to five.&quot;}], &quot;max_tokens&quot;: 40, &quot;stream&quot;: true}&#39; | head -8</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="6-talk-to-it">## 6. Talk to it
+
+List the models the server offers. A tool written for a hosted chat service finds the name here:
+
+```bash
+curl -s http://127.0.0.1:8000/v1/models
+```
+
+Send a chat request:
+
+```bash
+curl -s http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;In one sentence, why serve a model instead of running it once?&quot;}], &quot;max_tokens&quot;: 80}&#39;
+```
+
+Now ask for the answer as a stream, the way a chat window shows words as they are written (the lines that start with `data:` arrive one after another):
+
+```bash
+curl -sN http://127.0.0.1:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;model&quot;: &quot;Qwen/Qwen2.5-1.5B-Instruct&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Count from one to five.&quot;}], &quot;max_tokens&quot;: 40, &quot;stream&quot;: true}&#39; | head -8
+```
+
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p>This is the same API format that hosted AI services use, so a tool built for one can use yours by changing the address. Streaming returns the answer in small pieces as they are produced: each <code>data:</code> line is one piece, and the stream ends with <code>data: [DONE]</code>.</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="6-talk-to-it.q1" data-answer="1"><p class="qt">What do you change in a tool made for a hosted chat API to use your server?</p>
+<label class="choice"><input type="radio" name="6-talk-to-it.q1" value="0"> <span>The model weights</span></label>
+<label class="choice"><input type="radio" name="6-talk-to-it.q1" value="1"> <span>The base address (and the model name)</span></label>
+<label class="choice"><input type="radio" name="6-talk-to-it.q1" value="2"> <span>Your GPU</span></label>
+<label class="choice"><input type="radio" name="6-talk-to-it.q1" value="3"> <span>Nothing, it cannot work</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>The format is the same; only the address and name differ.</div></div></div>
+</section>
+<section class="sec" id="7-stop-it-and-check-the-memory" data-sec="7-stop-it-and-check-the-memory">
+<header class="sec-h"><span class="kicker">Step 7 of 7</span><label class="done"><input type="checkbox" data-done="7-stop-it-and-check-the-memory"> I have done this</label></header>
+<div class="box predict" data-predict="7-stop-it-and-check-the-memory"><div class="box-h">Predict first</div><p>After stopping the server, what should the GPU memory in use be?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Close to what it was before you started (near 0 MiB on a quiet machine).</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>7. Stop it and check the memory</h2>
+<p>Stop the server you started, using the process number saved earlier, then confirm that the GPU memory is free again:</p>
+<figure class="code cmd" data-code-id="7-stop-it-and-check-the-memory.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="7-stop-it-and-check-the-memory.c1">Copy</button></figcaption>
+<pre><code>kill &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot;
 sleep 8
 nvidia-smi --query-gpu=memory.used --format=csv,noheader</code></pre>
-</figure><div class="runbar" data-run="9-stop-everything-you-started.c1" data-session="1">
+</figure><div class="runbar" data-run="7-stop-it-and-check-the-memory.c1" data-session="1">
 <button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
-<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
-kill &quot;$(cat litellm.pid)&quot; &quot;$(cat big.pid)&quot; 2&gt; /dev/null
+<details class="preview"><summary>What will run</summary><pre><code class="script">kill &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot;
 sleep 8
 nvidia-smi --query-gpu=memory.used --format=csv,noheader</code></pre></details>
-<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="9-stop-everything-you-started">## 9. Stop everything you started
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="7-stop-it-and-check-the-memory">## 7. Stop it and check the memory
+
+Stop the server you started, using the process number saved earlier, then confirm that the GPU memory is free again:
 
 ```bash
-cd &quot;$HOME/nvl&quot;
-kill &quot;$(cat litellm.pid)&quot; &quot;$(cat big.pid)&quot; 2&gt; /dev/null
+kill &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot;
 sleep 8
 nvidia-smi --query-gpu=memory.used --format=csv,noheader
 ```
 
 </template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p>Three processes, three saved numbers (the small model was already stopped in step 7). Confirm the memory is free: that is the end of the server modules.</p>
+<div class="box watch"><div class="box-h">Watch out</div><p>On a shared server never use <code>pkill</code> by name or kill other people&#39;s processes. Stop only what you started, by its saved process number.</p>
 </div>
+<div class="box explain"><div class="box-h">In plain words</div><p>Stopping the process by its saved number removes only your server. Checking the memory afterwards proves it let go; a server that did not stop would still hold gigabytes and block the next module.</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="7-stop-it-and-check-the-memory.q1" data-answer="1"><p class="qt">Why stop the server with the process number you saved?</p>
+<label class="choice"><input type="radio" name="7-stop-it-and-check-the-memory.q1" value="0"> <span>It is faster</span></label>
+<label class="choice"><input type="radio" name="7-stop-it-and-check-the-memory.q1" value="1"> <span>It stops exactly your server and nothing else</span></label>
+<label class="choice"><input type="radio" name="7-stop-it-and-check-the-memory.q1" value="2"> <span>It is the only way Linux allows</span></label>
+<label class="choice"><input type="radio" name="7-stop-it-and-check-the-memory.q1" value="3"> <span>It saves disk</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>On a shared machine other processes may look similar.</div></div></div>
 </section>
 <section class="sec" id="what-you-learned" data-sec="what-you-learned">
 <header class="sec-h"><span class="kicker">Summary</span><label class="done"><input type="checkbox" data-done="what-you-learned"> I have done this</label></header>
 <!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
 <div class="md"><h2>What you learned</h2>
 <ul>
-<li>why a router sits in front of several models, and how a name can mean a group of servers</li>
-<li>how to give two models their own share of one GPU</li>
-<li>how a router keeps working when one backend is switched off</li>
-<li>what an agent is: a loop of model, tool call, tool result, model</li>
-<li>how to stop the router and both servers and confirm the memory is free</li>
+<li>how to install and start vLLM, in the background, with a log and a process file</li>
+<li>how to wait for it with its health address and read its memory decisions from the log</li>
+<li>how to call it with the standard chat API, including streaming</li>
+<li>how to stop only the server you started and confirm the memory was released</li>
 </ul>
 </div><template class="srcraw" data-section="what-you-learned">## What you learned
 
-- why a router sits in front of several models, and how a name can mean a group of servers
-- how to give two models their own share of one GPU
-- how a router keeps working when one backend is switched off
-- what an agent is: a loop of model, tool call, tool result, model
-- how to stop the router and both servers and confirm the memory is free
+- how to install and start vLLM, in the background, with a log and a process file
+- how to wait for it with its health address and read its memory decisions from the log
+- how to call it with the standard chat API, including streaming
+- how to stop only the server you started and confirm the memory was released
 </template></div><!--/src-->
-<div class="box explain"><div class="box-h">In plain words</div><p>Everything in this path is now behind one address: models of two sizes, a router that survives a failure, and an agent that uses a tool.</p>
+<div class="box explain"><div class="box-h">In plain words</div><p>These ticks show a model served, called and stopped cleanly. Module 3 puts load on the same server and measures it.</p>
 </div>
-<div class="box evidence" data-evidence="module-5"><div class="box-h">Check what you have done</div>
-<p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run on this PC and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev"><li data-ev="0" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the router is installed</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="1" data-manual="0"><span class="ic">&middot;</span> <span class="evl">both models were running</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="2" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the router answered</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="3" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you called three names through one address</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="4" data-manual="0"><span class="ic">&middot;</span> <span class="evl">requests still worked with one model down</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="5" data-manual="0"><span class="ic">&middot;</span> <span class="evl">an agent used a tool</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="6" data-manual="0"><span class="ic">&middot;</span> <span class="evl">everything was stopped and the memory freed</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li></ul><button type="button" class="btn evcheck" hidden>Check now</button></div>
+<div class="box evidence" data-evidence="module-2"><div class="box-h">Check what you have done</div>
+<p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run on this PC and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev"><li data-ev="0" data-manual="0"><span class="ic">&middot;</span> <span class="evl">vLLM is installed</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="1" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the model is downloaded</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="2" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the server became ready</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="3" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you read its memory plan from the log</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="4" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you called it with the chat API</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="5" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you streamed an answer</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="6" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you stopped it and the memory was released</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li></ul><button type="button" class="btn evcheck" hidden>Check now</button></div>
 </section>
 <section class="sec recap" id="recap"><header class="sec-h"><span class="kicker">Wrap-up</span></header>
-<div class="box checks"><div class="box-h">Recap: five questions</div><div class="q" data-q="recap.q1" data-answer="1"><p class="qt">What does a router give the applications that call it?</p>
-<label class="choice"><input type="radio" name="recap.q1" value="0"> <span>A faster GPU</span></label>
-<label class="choice"><input type="radio" name="recap.q1" value="1"> <span>One stable address and name, whatever sits behind it</span></label>
-<label class="choice"><input type="radio" name="recap.q1" value="2"> <span>A bigger model</span></label>
-<label class="choice"><input type="radio" name="recap.q1" value="3"> <span>A free licence</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Decoupling callers from back ends.</div></div>
-<div class="q" data-q="recap.q2" data-answer="1"><p class="qt">What does it mean when two entries share a model name?</p>
-<label class="choice"><input type="radio" name="recap.q2" value="0"> <span>A mistake</span></label>
-<label class="choice"><input type="radio" name="recap.q2" value="1"> <span>A group the router can spread requests across and fail over within</span></label>
-<label class="choice"><input type="radio" name="recap.q2" value="2"> <span>A larger model</span></label>
-<label class="choice"><input type="radio" name="recap.q2" value="3"> <span>A cache</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Same name, several servers.</div></div>
-<div class="q" data-q="recap.q3" data-answer="0"><p class="qt">What did the failure drill show?</p>
-<label class="choice"><input type="radio" name="recap.q3" value="0"> <span>Requests keep working when one back end is down</span></label>
-<label class="choice"><input type="radio" name="recap.q3" value="1"> <span>The GPU melts</span></label>
-<label class="choice"><input type="radio" name="recap.q3" value="2"> <span>The router is slow</span></label>
-<label class="choice"><input type="radio" name="recap.q3" value="3"> <span>Nothing</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Retry and failover.</div></div>
-<div class="q" data-q="recap.q4" data-answer="0"><p class="qt">What is an agent, in one phrase?</p>
-<label class="choice"><input type="radio" name="recap.q4" value="0"> <span>A model plus a loop that runs tools and feeds results back</span></label>
-<label class="choice"><input type="radio" name="recap.q4" value="1"> <span>A faster model</span></label>
-<label class="choice"><input type="radio" name="recap.q4" value="2"> <span>A GPU driver</span></label>
-<label class="choice"><input type="radio" name="recap.q4" value="3"> <span>A database</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>Model, tool call, tool result, model.</div></div>
-<div class="q" data-q="recap.q5" data-answer="1"><p class="qt">Why must the two memory shares add up to under 100 %?</p>
-<label class="choice"><input type="radio" name="recap.q5" value="0"> <span>Linux requires it</span></label>
-<label class="choice"><input type="radio" name="recap.q5" value="1"> <span>They come from the same GPU memory</span></label>
-<label class="choice"><input type="radio" name="recap.q5" value="2"> <span>For speed only</span></label>
-<label class="choice"><input type="radio" name="recap.q5" value="3"> <span>No reason</span></label>
-<button type="button" class="btn check">Check</button><div class="why" hidden>One GPU, one memory.</div></div></div>
-<div class="box predict"><div class="box-h">Reflect</div><p>In your own words: name one real situation where you would want a router in front of your models, and what it would do for you.</p><textarea rows="3" data-reflect="recap" placeholder="Kept on this computer"></textarea></div></section>
+<div class="box checks"><div class="box-h">Recap: five questions</div><div class="q" data-q="recap.q1" data-answer="0"><p class="qt">What makes a serving engine better than running a model once per request?</p>
+<label class="choice"><input type="radio" name="recap.q1" value="0"> <span>It batches many requests through the GPU together</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="1"> <span>It makes the model smaller</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="2"> <span>It needs no GPU</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="3"> <span>It trains the model</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Batching keeps the GPU busy.</div></div>
+<div class="q" data-q="recap.q2" data-answer="1"><p class="qt">What must fit in GPU memory?</p>
+<label class="choice"><input type="radio" name="recap.q2" value="0"> <span>Weights only</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="1"> <span>Weights plus the cache for the requests in flight</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="2"> <span>Only the prompt</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="3"> <span>Nothing</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Both, which is why long conversations and many users need more memory.</div></div>
+<div class="q" data-q="recap.q3" data-answer="1"><p class="qt">How do you know a server is ready?</p>
+<label class="choice"><input type="radio" name="recap.q3" value="0"> <span>Wait 30 seconds</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="1"> <span>Its health address answers</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="2"> <span>The GPU is hot</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="3"> <span>The log is empty</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>A health check is exact.</div></div>
+<div class="q" data-q="recap.q4" data-answer="0"><p class="qt">Where do you find the model name to put in a request?</p>
+<label class="choice"><input type="radio" name="recap.q4" value="0"> <span>/v1/models</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="1"> <span>The GPU</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="2"> <span>The log only</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="3"> <span>Nowhere</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>The models list is the source of truth.</div></div>
+<div class="q" data-q="recap.q5" data-answer="1"><p class="qt">How do you stop only your own server?</p>
+<label class="choice"><input type="radio" name="recap.q5" value="0"> <span>Restart the machine</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="1"> <span>Kill the process number you saved</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="2"> <span>pkill python</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="3"> <span>Unplug the GPU</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Saved process number, nothing else.</div></div></div>
+<div class="box predict"><div class="box-h">Reflect</div><p>In your own words: what are the two memory costs of serving a model, and which one grows with more users?</p><textarea rows="3" data-reflect="recap" placeholder="Kept on this computer"></textarea></div></section>
 <section class="sec podend" id="podend" hidden><header class="sec-h"><span class="kicker">When you finish</span></header><div class="box"><div class="box-h">Remove the rented pod</div><p>Remove it now unless you go straight on to another lesson.</p><p>A pod costs money for as long as it exists, and what you installed on it is lost when it is removed.</p><div class="row"><button type="button" class="btn" id="podend-remove">Remove the pod now</button> <button type="button" class="btn alt" id="podend-keep">Keep it for now</button></div><p class="meta" id="podend-msg"></p></div></section>
 <footer class="foot">The lesson text is original, written for this project from the public documentation of vLLM, LiteLLM and the GPU vendors&#39; tools. Predictions, explanations, warnings and questions are part of the lessons.</footer>
 </main></div>

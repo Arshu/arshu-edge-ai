@@ -625,7 +625,8 @@ function offlineSite(runs) {
   const evidence = Object.fromEntries(Object.entries(runs).filter(([id]) => id.startsWith('__evidence:')).map(([id, rules]) => [id.slice(11), rules.map((r) => ({ block: r.block }))]));
   const lessonTabs = [1, 2, 3, 4, 5].map((n) => ({ id: `module-${n}`, title: `Module ${n}`, ok: true, why: `Runs on a rented RunPod pod with ${n === 4 ? 'two GPUs' : 'one GPU'}.` }));
   lessonTabs.push({ id: 'intel', title: 'Intel over SSH', ok: false, why: 'No lesson uses it yet. A computer saved below is kept for it.' });
-  return { name: 'edge-ai', title: 'Edge AI Learning', prefix: 'edge-ai-learning-', walkGif: '../assets/edgeai-start.gif', results: 'https://github.com/Arshu/arshu-edge-ai/blob/main/Verification/README.md',
+  return { name: 'edge-ai', title: 'Edge AI Learning', prefix: 'edge-ai-learning-', walkGif: '../assets/edgeai-start.gif',
+    tour: { page: 'setup.html', label: 'Get set up', ready: { sel: '#pods .podlist > *' }, look: [{ sel: '#model h2', block: 'start' }, { sel: '#pods h2', block: 'start' }] }, results: 'https://github.com/Arshu/arshu-edge-ai/blob/main/Verification/README.md',
     steps, evidence, model, modelView: { chosen: model.id, small: smallModel(none).id, models: MODELS }, pods: { chosen: { single: 'auto', multi: 'auto' }, minutes: 60, own: [] }, lessonTabs };
 }
 function writeReplay(runs) {
