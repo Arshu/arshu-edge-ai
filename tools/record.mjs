@@ -1,4 +1,4 @@
-// edge-ai-learning: runs the verification and records it. The buttons of the Walkthrough page start it, or:
+// arshu-edge-ai: runs the verification and records it. The buttons of the Walkthrough page start it, or:
 //   node record.mjs [--walkthrough] [part id ...]     (in the workspace folder, with the helper and the session's browser open)
 // No assistant drives or answers it, so it costs no tokens. It never presses Start a pod: nothing is rented. The parts that run a module's
 // steps press Run only on a pod that is already running (and has the GPUs the module needs); without one they are left out. Answers already given in the lessons are set aside and put back.
@@ -95,7 +95,7 @@ document.documentElement?start():addEventListener('DOMContentLoaded',start)})()`
 
 // ------------------------------------------------------------------ main
 // the parts: beside tools/ in the downloaded skill, under skills/ in a copy of the repository
-const LIST = [path.join(HERE, '..', 'verification.json'), path.join(HERE, '..', 'skills', 'edge-ai-learning', 'verification.json')].find((f) => fs.existsSync(f));
+const LIST = [path.join(HERE, '..', 'verification.json'), path.join(HERE, '..', 'skills', 'arshu-edge-ai', 'verification.json')].find((f) => fs.existsSync(f));
 const parts = JSON.parse(fs.readFileSync(LIST, 'utf8'));
 const results = [];
 let page, base, stored = null, browser;

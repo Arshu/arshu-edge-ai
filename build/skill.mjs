@@ -1,4 +1,4 @@
-// Assembles the downloadable skill: skills/edge-ai-learning/ gets the built lesson pages (site/) and the helper with what it imports
+// Assembles the downloadable skill: skills/arshu-edge-ai/ gets the built lesson pages (site/) and the helper with what it imports
 // (tools/), copied (no links), and a skill.json that lists every file of the folder with its SHA-256.
 // The Arshu Launcher downloads the folder by that list (kind node: it asks before it runs JavaScript on the learner's PC) and checks each
 // file's hash before it writes anything. Run after `npm run build`: `npm run skill`. The format is the one ArshuBuildAST --skill-manifest
@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SKILL = path.join(ROOT, 'skills', 'edge-ai-learning');
+const SKILL = path.join(ROOT, 'skills', 'arshu-edge-ai');
 const TOOLS = ['helper.mjs', 'ssh.mjs', 'runpod.mjs', 'pods.mjs', 'usage.mjs', 'models.mjs', 'prepare.mjs', 'record.mjs', 'results.mjs'];
 
 if (!fs.existsSync(path.join(ROOT, 'site', 'module-1.html'))) {
@@ -40,4 +40,4 @@ if (files.length > 50 || bytes > 10 * 1024 * 1024) {
   process.exit(1);
 }
 fs.writeFileSync(path.join(SKILL, 'skill.json'), `{\n  "kind": "node",\n  "files": {\n${lines.join(',\n')}\n  }\n}\n`);
-console.log(`Wrote skills/edge-ai-learning/skill.json: ${files.length} files, ${bytes} bytes.`);
+console.log(`Wrote skills/arshu-edge-ai/skill.json: ${files.length} files, ${bytes} bytes.`);

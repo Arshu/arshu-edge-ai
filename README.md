@@ -36,7 +36,7 @@ The workshop in the shared browser: the Introduction, then Get set up, where the
 | `enhance/` | predictions, explanations, warnings, questions, and which steps can run |
 | `build/` | the builder (`build.mjs`), page scripts and styles, and the data files `lessons.json`, `about.json`, `event.json` |
 | `tools/` | the local helper (`helper.mjs`), RunPod, saved pods, SSH, models and the recorder |
-| `skills/edge-ai-learning/` | the skill the launcher starts |
+| `skills/arshu-edge-ai/` | the skill the launcher starts |
 | `runArshuLauncherEdgeAI.cs` (`.bat`, `.sh`, `.command`) | the start scripts: they download the launcher and the published skill and start it |
 | `site/` | the generated pages |
 | `index.html`, `CNAME`, `.nojekyll` | the website's landing page (GitHub Pages, <https://edgeai.arshucs.com>) |
@@ -56,7 +56,7 @@ For development:
 ```
 npm install
 npm run build      # builds site/ and checks it
-npm run skill      # copies site/ and tools/ into skills/edge-ai-learning/ with skill.json
+npm run skill      # copies site/ and tools/ into skills/arshu-edge-ai/ with skill.json
 node tools/helper.mjs
 ```
 
@@ -64,6 +64,12 @@ node tools/helper.mjs
 
 `tools/ssh.mjs`, `tools/runpod.mjs`, `build/sshconn.js` and `build/style.css` come from Local AI Learning's files, with the same
 `.local/` files (`runpod.json`, `model.json`, `ssh.json`) and API routes.
+
+## The website is the skill, simulated
+
+The published pages in `site/` are the ones the skill serves. With no helper behind them, `build/offline.js` stands in: Run replays the output a recorded
+run printed (`build/replay.json`), a pod or server starts and stops in the browser tab only, and the fields that take a key or a password are locked.
+After a new recorded run, `npm run capture` keeps what it printed (personal details replaced, and it stops if one is left), then `npm run build`.
 
 ## Reference and credit
 

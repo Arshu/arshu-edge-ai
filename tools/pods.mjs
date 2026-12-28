@@ -1,4 +1,4 @@
-// pods.mjs: which RunPod pod a lesson rents (.local/pods.json). Same design as local-ai-learning, with one choice for the one-GPU lessons and
+// pods.mjs: which RunPod pod a lesson rents (.local/pods.json). Same design as arshu-local-ai, with one choice for the one-GPU lessons and
 // one for the two-GPU lesson. "auto" is the cheapest GPU that holds the chosen model; the learner's own pods name a GPU, how many, for how
 // long and the most to pay. Nothing here talks to RunPod or rents anything.
 import fs from 'node:fs';

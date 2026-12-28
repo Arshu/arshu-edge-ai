@@ -1,4 +1,4 @@
-// models.mjs: the models the lessons can use, the learner's own ones, and the choice (.local/model.json). The twin of local-ai-learning's
+// models.mjs: the models the lessons can use, the learner's own ones, and the choice (.local/model.json). The twin of arshu-local-ai's
 // models.mjs: same file, same calls. vLLM takes a Hugging Face repository name, not one .gguf file, and Module 5 also needs a small model.
 // The lesson text is written for the defaults; a step that runs gets the chosen names in place of them.
 import fs from 'node:fs';

@@ -5,7 +5,7 @@
   "skillRepo": "https://github.com/Arshu/arshu-edge-ai",
   "skillsRemote": "https://raw.githubusercontent.com/Arshu/arshu-edge-ai/main/skills",
   "statusText": "",
-  "skillName": "edge-ai-learning",
+  "skillName": "arshu-edge-ai",
   "workshop": {
     "title": "Edge AI Learning",
     "subtitle": "Serve, benchmark and route language models on a rented GPU server, step by step",

@@ -96,12 +96,13 @@
   async function initHelper() {
     if (!H) { say('Read-only view: you can read, answer and copy here. To <strong>run</strong> the steps, open this lesson from the workshop launcher.', 'info'); return; }
     try { helper = await (await call('/api/state')).json(); } catch { say('The workshop helper is not answering. Start the lesson again from the launcher.', 'bad'); return; }
+    if (H.offline) say('Simulated: <strong>Run</strong> replays what a recorded run printed on a rented pod. In the downloaded skill it runs on a pod you start.', 'info');
     ready = true;
-    say('The steps run on the <strong>rented pod</strong> in the box below, not on this PC. <button type="button" class="linkbtn" id="resetwin">Start a fresh shell</button>', 'good');
-    document.getElementById('resetwin').addEventListener('click', async () => { await call('/api/reset', 'POST', {}); say('A fresh shell on the pod will be used for the next command (variables from earlier steps are gone).', 'info'); });
+    if (!H.offline) say('The steps run on the <strong>rented pod</strong> in the box below, not on this PC. <button type="button" class="linkbtn" id="resetwin">Start a fresh shell</button>', 'good');
+    document.getElementById('resetwin')?.addEventListener('click', async () => { await call('/api/reset', 'POST', {}); say('A fresh shell on the pod will be used for the next command (variables from earlier steps are gone).', 'info'); });
     for (const bar of document.querySelectorAll('.runbar[data-run]')) {
       const runBtn = bar.querySelector('.run');
-      if (runBtn) { runBtn.hidden = false; runBtn.textContent = 'Run on the pod'; }
+      if (runBtn) { runBtn.hidden = false; runBtn.textContent = H.offline ? 'Run on the pod (simulated)' : 'Run on the pod'; }
       const cw = bar.querySelector('.copyws');
       cw.hidden = false; cw.textContent = 'Copy this command';
       cw.addEventListener('click', async () => { const ok = await copyText(bar.querySelector('code.script').textContent); cw.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(() => { cw.textContent = 'Copy this command'; }, 1600); });
@@ -109,7 +110,7 @@
     }
   }
 
-  // ---- the pod for this lesson: price, start (two presses, it costs money), remove. Same calls and classes as local-ai-learning. ----
+  // ---- the pod for this lesson: price, start (two presses, it costs money), remove. Same calls and classes as arshu-local-ai. ----
   function initPod() {
     const box = document.querySelector('.podtarget');
     if (!box || !helper) return;
@@ -229,7 +230,7 @@
     const id = bar.dataset.run, btn = bar.querySelector('.run'), out = bar.querySelector('.out'), pre = out.querySelector('pre'), head = out.querySelector('.out-h');
     const box = bar.closest('.box.action');
     if (box && !(await askFirst(bar, box))) return;
-    out.hidden = false; pre.textContent = ''; head.className = 'out-h'; head.textContent = 'Running...'; btn.disabled = true;
+    out.hidden = false; pre.textContent = ''; head.className = 'out-h'; head.textContent = H.offline ? 'Replaying a recorded run...' : 'Running...'; btn.disabled = true;
     const lineEls = []; let lastWasRedraw = false;
     const add = (text, isErr, redraw) => {
       if (redraw && lastWasRedraw && lineEls.length) { lineEls[lineEls.length - 1].textContent = text + '\n'; return; }
@@ -250,6 +251,7 @@
           const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line) continue;
           const ev = JSON.parse(line);
           if (ev.t === 'out') add(ev.s, ev.e, ev.r);
+          else if (ev.t === 'end' && H.offline) { head.className = 'out-h good'; head.textContent = 'Simulated: what a recorded run printed on ' + ev.at + '. Nothing ran on your computer. Run the downloaded skill to see your own results.'; }
           else if (ev.t === 'end') { const secs = (ev.ms / 1000).toFixed(1); head.className = 'out-h ' + (ev.code === 0 ? 'good' : 'bad'); head.textContent = ev.code === 0 ? 'Finished OK (' + secs + ' s)' : 'Finished with a problem (code ' + ev.code + ', ' + secs + ' s): read the output above'; }
         }
       }

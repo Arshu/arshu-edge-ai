@@ -18,6 +18,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { MODELS, chosenModel, smallModel } from '../tools/models.mjs';
 import { Marked } from 'marked';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -260,7 +261,7 @@ ${c.choices.map((ch, k) => `<label class="choice"><input type="radio" name="${es
 }
 
 // ---------- page ----------
-/** The box at the top of a lesson: the rented pod it runs on. client.js fills it in; the classes are local-ai-learning's. */
+/** The box at the top of a lesson: the rented pod it runs on. client.js fills it in; the classes are arshu-local-ai's. */
 function podBox(lesson) {
   const two = lesson.pod === 'multi';
   return `<div class="ui mactarget podtarget">
@@ -296,7 +297,7 @@ ${enhFile.recap.reflect ? `<div class="box predict"><div class="box-h">Reflect</
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(lesson.title)} | ${esc(index.title)}</title><link rel="icon" href="data:,"><style>${css}</style></head>
-<body class="lesson" data-lesson="${esc(lesson.id)}" data-role="${lesson.pod}">
+<body class="lesson" data-lesson="${esc(lesson.id)}" data-role="${lesson.pod}">${offlineHtml()}
 <header class="topnav"><span class="brand">${esc(index.title)}</span><nav>${navHtml('lessons.html')}</nav></header>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div></div>
 <div class="shell">
@@ -352,12 +353,12 @@ const NAV_LINKS = [['index.html', 'Introduction'], ['setup.html', 'Get set up'],
 const navHtml = (active) => NAV_LINKS.map(([h, t]) => `<a href="${h}"${h === active ? ' class="on"' : ''}>${t}</a>`).join('');
 function chrome(title, index, css, body, active, extraScript = '') {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} | ${esc(index.title)}</title><link rel="icon" href="data:,"><style>${css}</style></head>
-<body class="menu"><header class="topnav"><span class="brand">${esc(index.title)}</span><nav>${navHtml(active)}</nav></header>
+<body class="menu">${offlineHtml()}<header class="topnav"><span class="brand">${esc(index.title)}</span><nav>${navHtml(active)}</nav></header>
 <div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div></div>
 <div class="modebar" id="modebar">Workshop pages. Setting up and the Run buttons need the workshop helper running on your PC.</div>
 <main class="wrap">${body}</main>
 <script>${POD_BAR_JS}</script>
-<script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> Setting up and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on a rented GPU, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>${fs.readFileSync(path.join(HERE, 'edit.js'), 'utf8')}</script>${extraScript ? `<script>${extraScript}</script>` : ''}</body></html>`;
+<script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H && !H.offline) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> Setting up and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online: simulated.</strong> These are the skill’s own pages. Run replays what a recorded run printed: nothing runs on any computer, and nothing is saved, configured or rented. To run the steps on a rented GPU and see your own results, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>${fs.readFileSync(path.join(HERE, 'edit.js'), 'utf8')}</script>${extraScript ? `<script>${extraScript}</script>` : ''}</body></html>`;
 }
 
 function personLine(p) {
@@ -406,7 +407,7 @@ ${list(prep.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.text)}`))}
 <h2>Two ways to take it</h2>
 <p>Read the lessons anywhere, or run them: each step then runs on a GPU pod you rent from RunPod.</p>
 <div class="two">
-<div class="card static"><h3>Read online</h3><p>Open the pages in any browser. Read each lesson (written for this project), predict, answer the check questions and copy commands. Nothing runs on your computer and nothing is saved except your answers, in your own browser.</p></div>
+<div class="card static"><h3>Read online</h3><p>Open the pages in any browser: they are the pages the skill serves, simulated. Read each lesson, predict, answer the check questions, and press <strong>Run</strong> to see what a recorded run printed. Nothing runs on any computer, nothing is rented, and nothing leaves your browser.</p></div>
 <div class="card static"><h3>With the workshop skill</h3><p>Install the launcher and the skill (see <a href="setup.html">Get set up</a>). The same pages then open from your own PC: you choose the model and the pod on Get set up, rent the pod from the lesson, and get a <strong>Run</strong> button on each step. Your key and settings stay in the workspace folder.</p></div>
 </div>
 
@@ -616,6 +617,24 @@ function verifyLesson(lesson, srcText, sections, enhFile, siteFile) {
 // ---------- no secrets, no addresses in what we publish ----------
 // Our own files and the generated pages (outside the owner's text, which carries its own documented example addresses) must hold no IP
 // address and no password-like value: logins are typed into the local helper and kept in artifact/.local, never in a file we ship.
+// Read online there is no helper: offline.js stands in for it, with the recorded runs (build/replay.json) and this skill's defaults.
+const offlineHtml = () => `<script src="replay.js"></script><script>${readText(path.join(HERE, 'offline.js'))}</script>`;
+function offlineSite(runs) {
+  const none = path.join(HERE, 'no-saved-model'), model = chosenModel(none);
+  const steps = Object.fromEntries(Object.entries(runs).filter(([id]) => !id.startsWith('__')).map(([id, r]) => [id, { lesson: r.lesson, server: r.where === 'server', gpus: r.lesson === 'module-4' ? 2 : 1 }]));
+  const evidence = Object.fromEntries(Object.entries(runs).filter(([id]) => id.startsWith('__evidence:')).map(([id, rules]) => [id.slice(11), rules.map((r) => ({ block: r.block }))]));
+  const lessonTabs = [1, 2, 3, 4, 5].map((n) => ({ id: `module-${n}`, title: `Module ${n}`, ok: true, why: `Runs on a rented RunPod pod with ${n === 4 ? 'two GPUs' : 'one GPU'}.` }));
+  lessonTabs.push({ id: 'intel', title: 'Intel over SSH', ok: false, why: 'No lesson uses it yet. A computer saved below is kept for it.' });
+  return { name: 'edge-ai', title: 'Edge AI Learning', prefix: 'edge-ai-learning-', walkGif: '../assets/edgeai-start.gif', results: 'https://github.com/Arshu/arshu-edge-ai/blob/main/Verification/README.md',
+    steps, evidence, model, modelView: { chosen: model.id, small: smallModel(none).id, models: MODELS }, pods: { chosen: { single: 'auto', multi: 'auto' }, minutes: 60, own: [] }, lessonTabs };
+}
+function writeReplay(runs) {
+  const file = path.join(HERE, 'replay.json');
+  const recorded = fs.existsSync(file) ? JSON.parse(readText(file)) : { steps: {} };
+  const data = JSON.stringify({ ...recorded, site: offlineSite(runs) }).replace(/</g, '\\u003c');
+  fs.writeFileSync(path.join(SITE, 'replay.js'), `window.__REPLAY = ${data};\n`);
+}
+
 function scanSecrets() {
   const ip = /\b(?!127\.0\.0\.1\b|0\.0\.0\.0\b)(?:\d{1,3}\.){3}\d{1,3}\b/;
   const pw = /\b(?:p\/w|passwd|password|pwd)\b\s*[:=]\s*["'`]?(?![<{$"'`\s]|student(?:NN|\d\d)\b)[^\s"'`,;)]{3,}/i;
@@ -699,6 +718,7 @@ function main() {
   if (!about.event.contact) console.log('  [info] event.json: no contact given, none shown');
   if (about.event.mode !== 'online' && !(about.event.date && about.event.venue)) console.log('  [info] event.json: an in-person session without a date and venue');
   fs.writeFileSync(path.join(SITE, 'runs.json'), JSON.stringify(allRuns, null, 2));
+  writeReplay(allRuns);
   scanSecrets();
   check(Object.keys(allRuns).length > 0, 'runs.json lists the blocks that can run', 'none');
   if (VERBOSE) for (const c of checks) console.log(`  [${c.ok ? 'PASS' : 'FAIL'}] ${c.what}${c.ok || !c.detail ? '' : ' -- ' + c.detail}`);

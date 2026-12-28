@@ -138,7 +138,7 @@
   call().then(show);
 })();
 
-// The pods, on the same page: saved pods as in local-ai-learning, with one choice for the one-GPU lessons and one for Module 4.
+// The pods, on the same page: saved pods as in arshu-local-ai, with one choice for the one-GPU lessons and one for Module 4.
 (() => {
   const H = window.__HELPER, box = document.getElementById('pods');
   if (!H || !box) return;

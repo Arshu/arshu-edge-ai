@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 3: Measure the server | Edge AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202a;--ink:#e7edf4;--muted:#9aa7b6;--line:#2a3441;--accent:#5aa9ec;--accent-ink:#06121e;--code:#0a0f15;--code-ink:#e6edf5;--ok:#58c58a;--bad:#ff8a80;--warn-bg:#2b2412;--warn-line:#8a7120;--pred-bg:#14263a;--pred-line:#2f5d8f;--expl-bg:#12281d;--expl-line:#2f6b49;--src-line:#3a4554}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:.92em}
+:not(pre)>code{background:rgba(127,127,127,.16);padding:.1em .35em;border-radius:4px}
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1240px;margin:0 auto}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:20px 16px;border-right:1px solid var(--line);font-size:14px}
+.side .home{display:inline-block;margin-bottom:10px;text-decoration:none;font-weight:600}
+.side-t{font-weight:700;margin-bottom:8px}
+.side ol{list-style:none;margin:12px 0;padding:0}.side li{margin:2px 0}
+.side li a{display:block;padding:5px 8px;border-radius:6px;text-decoration:none;color:var(--ink)}
+.side li a:hover{background:rgba(127,127,127,.14)}.side li a.on{background:var(--pred-bg);outline:1px solid var(--pred-line)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar-i{height:100%;width:0;background:var(--ok);transition:width .3s}
+.bar-t{font-size:12px;color:var(--muted);margin:4px 0 6px}
+main{padding:28px 32px 80px;min-width:0}
+.top h1{font-size:28px;line-height:1.25;margin:.1em 0 .3em}.eyebrow{margin:0;color:var(--accent);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:.3em 0;color:var(--muted);font-size:14px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px 20px;margin:22px 0;scroll-margin-top:calc(var(--stick,49px) + 14px)}
+.sec-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.sec-f{display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.kicker{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.done{font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.sec.is-done{border-color:var(--ok)}
+.src{border-left:4px solid var(--src-line);padding:2px 0 2px 16px;margin:12px 0}
+.src-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.src-h a{text-transform:none;letter-spacing:0}
+.md>*:first-child{margin-top:.2em}.md h1{font-size:24px;line-height:1.3}.md h2{font-size:21px;line-height:1.3}.md h3{font-size:17px}
+.md table{border-collapse:collapse;display:block;overflow:auto;margin:1em 0}.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.md img{max-width:100%}.md hr{border:0;border-top:1px solid var(--line)}
+figure.code{margin:12px 0;border-radius:8px;overflow:hidden;background:var(--code);border:1px solid #223}
+figure.code figcaption{display:flex;align-items:center;gap:10px;padding:5px 8px 5px 12px;background:rgba(255,255,255,.07);color:#aab8c8;font-size:12px}
+figure.code .lang{text-transform:uppercase;letter-spacing:.05em}figure.code.cmd .lang{color:#8fd0a6}
+figure.code .fill{background:#4a3b12;color:#ffd77a;border-radius:10px;padding:1px 9px}
+figure.code pre{margin:0;padding:12px 14px;overflow:auto;color:var(--code-ink);font-size:13.5px;line-height:1.5}
+button.copy{margin-left:auto;border:1px solid #4a5a70;background:transparent;color:#d6e2f0;border-radius:6px;padding:2px 12px;font-size:12px;cursor:pointer}
+button.copy:hover{background:rgba(255,255,255,.1)}button.copy.ok{border-color:#58c58a;color:#58c58a}
+.box{border:1px solid;border-radius:10px;padding:10px 16px 12px;margin:14px 0}.box-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.box p:first-of-type{margin-top:.3em}.box>*:last-child{margin-bottom:0}
+.predict{background:var(--pred-bg);border-color:var(--pred-line)}.predict .box-h{color:var(--accent)}
+.explain{background:var(--expl-bg);border-color:var(--expl-line)}.explain .box-h{color:var(--ok)}
+.watch{background:var(--warn-bg);border-color:var(--warn-line)}.watch .box-h{color:#b07d00}
+.checks{background:transparent;border-color:var(--line)}
+textarea{width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
+.btn{margin:8px 0 2px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:5px 16px;font:inherit;font-size:14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line);font-size:12px}
+.expect{margin-top:8px;padding-top:6px;border-top:1px dashed var(--pred-line)}
+.q{padding:10px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0}.qt{font-weight:600;margin:.2em 0}
+.choice{display:flex;gap:8px;padding:3px 0;cursor:pointer}.q.right .choice.picked span{color:var(--ok);font-weight:600}.q.wrong .choice.picked span{color:var(--bad);font-weight:600}
+.why{margin-top:6px;padding:8px 12px;border-radius:8px;background:rgba(127,127,127,.12)}
+.q.right .why::before{content:"Correct. ";color:var(--ok);font-weight:700}.q.wrong .why::before{content:"Not quite. ";color:var(--bad);font-weight:700}
+.foot{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+body.menu .wrap{max-width:880px;margin:0 auto;padding:40px 24px}.lead{color:var(--muted)}
+.cards{display:grid;gap:14px;margin-top:22px}.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 20px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--accent)}.card h2{margin:.1em 0;font-size:19px}.card p{margin:.2em 0}.prog{color:var(--muted,#667085);font-size:13px}.prog.on{color:var(--ok)}
+@media (max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:18px 14px 60px}}
+
+.banner{margin:10px 0 0;padding:8px 14px;border-radius:8px;border:1px solid var(--line);font-size:14px}
+.banner.good{background:var(--expl-bg);border-color:var(--expl-line)}.banner.warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.banner.bad{background:#fdecea;border-color:#e0a09b;color:#7a1c14}.banner.info{background:var(--pred-bg);border-color:var(--pred-line)}
+@media (prefers-color-scheme:dark){.banner.bad,.hero.bad{background:#3a1613;border-color:#8a3a33;color:#ffb4ab}}
+.linkbtn{border:0;background:none;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;padding:0 0 0 6px}
+.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-4px 0 12px}
+.runbar .btn{margin:2px 0}.runnote{font-size:13px;color:var(--muted)}.runbar.note-only{padding:6px 10px;border-left:3px solid var(--warn-line);background:var(--warn-bg);border-radius:4px}
+.runbar .preview{flex-basis:100%;font-size:13px}.runbar .preview summary{cursor:pointer;color:var(--muted)}
+.runbar .preview pre{margin:6px 0;padding:8px 12px;background:var(--code);color:var(--code-ink);border-radius:6px;overflow:auto;font-size:12.5px}
+.out{flex-basis:100%;background:var(--code);color:var(--code-ink);border-radius:8px;overflow:hidden}
+.out-h{padding:5px 12px;font-size:12px;background:rgba(255,255,255,.08);color:#aab8c8}.out-h.good{color:#7ee0a6}.out-h.bad{color:#ff9d94}
+.out pre{margin:0;padding:8px 12px;max-height:340px;overflow:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-word}.out pre .err{color:#e8c07a}
+.box.action{background:var(--pred-bg);border-color:var(--pred-line)}.box.action .box-h{color:var(--accent)}.about{color:var(--muted);font-size:14px}
+.chk{display:grid;grid-template-columns:28px 1fr;gap:2px 10px;padding:10px 4px;border-top:1px solid var(--line)}.chk:first-child{border-top:0}
+.ic{font-weight:800;text-align:center}.ic.ok{color:var(--ok)}.ic.warn{color:#b07d00}.ic.fail{color:var(--bad)}
+.chk .lbl{font-weight:600}.chk .det{color:var(--muted);font-size:14px;grid-column:2}.chk .fix{grid-column:2;font-size:14px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:6px 10px}
+.hero{padding:14px 18px;border-radius:12px;border:1px solid var(--line);margin:14px 0}.hero.good{background:var(--expl-bg);border-color:var(--expl-line)}.hero.warn{background:var(--warn-bg);border-color:var(--warn-line)}.hero.bad{background:#fdecea;border-color:#e0a09b;color:#7a1c14}
+.hero h2{margin:.1em 0}.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.btn.alt{background:transparent;color:var(--accent)}a.btn{text-decoration:none;display:inline-block}
+.badge{display:inline-block;font-size:12px;padding:1px 9px;border-radius:10px;border:1px solid var(--line);margin-left:8px}.badge.ok{color:var(--ok);border-color:var(--ok)}.badge.bad{color:var(--bad);border-color:var(--bad)}
+.confirm{flex-basis:100%;padding:8px 12px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:8px}.confirm p{margin:.2em 0 .4em}.confirm .btn{margin:2px 6px 2px 0}
+
+.topnav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px 24px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+.topnav .brand{font-weight:700}.topnav nav{display:flex;gap:6px;flex-wrap:wrap}.topnav nav a{padding:4px 12px;border-radius:16px;text-decoration:none;color:var(--ink)}
+.topnav nav a:hover{background:rgba(127,127,127,.14)}.topnav nav a.on{background:var(--pred-bg);outline:1px solid var(--pred-line)}
+.modebar{padding:8px 24px;font-size:14px;border-bottom:1px solid var(--line)}.modebar.local{background:var(--expl-bg)}.modebar.online{background:var(--pred-bg)}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.card.static:hover{border-color:var(--line)}.card h3{margin:.1em 0 .3em}
+table.plain{border-collapse:collapse;margin:10px 0}table.plain th,table.plain td{border:1px solid var(--line);padding:6px 12px;text-align:left}
+body.menu h2{margin-top:1.6em}body.menu figure.code{margin:10px 0}body.menu .foot{margin-top:30px}
+.bgbar .bgstate{flex-basis:100%;font-size:14px}
+.box.evidence{background:var(--expl-bg);border-color:var(--expl-line)}.box.evidence .box-h{color:var(--ok)}
+ul.ev{list-style:none;margin:8px 0;padding:0}ul.ev li{padding:5px 0;border-top:1px solid var(--line)}ul.ev li:first-child{border-top:0}
+ul.ev .ic{display:inline-block;width:20px;text-align:center;font-weight:800;color:var(--muted)}ul.ev .ic.ok{color:var(--ok)}ul.ev .evs{color:var(--muted);font-size:13px}
+ul.ev .evm{float:right;font-size:13px;color:var(--muted);cursor:pointer}
+
+/* server page: provider choice and lesson-size checkboxes, one per row */
+label.prov { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; font-size: 1.05rem; margin: .25rem 0 .6rem; cursor: pointer; }
+label.tier { display: block; margin: .35rem 0; padding: .45rem .7rem; border: 1px solid #d5dbe3; border-radius: 8px; background: #fff; cursor: pointer; }
+label.tier span { color: #4b5563; }
+.panel[hidden] { display: none; }
+.tag { font-size: .75rem; padding: .1rem .5rem; border-radius: 999px; background: #e8f0fb; color: #1d4ed8; }
+.tag.on { background: #e3f6e8; color: #166534; }
+
+/* a rented pod is running: always visible, so nobody forgets to remove it */
+.podbar { position: sticky; top: 0; z-index: 20; padding: .55rem 1rem; background: #fff4d6; border-bottom: 1px solid #e3b341; color: #5b4400; font-size: .95rem; }
+.podbar[hidden] { display: none; }
+.podbar .btn { margin-left: .6rem; padding: .2rem .8rem; }
+.podend[hidden] { display: none; }
+
+.badge.warn{color:#8a5a00;border-color:#d9a400;background:#fff8e1}
+
+/* lesson pages carry the top menu: the sidebar sits below it */
+body.lesson .side{top:49px;height:calc(100vh - 49px)}
+
+/* Stop is red, and any button is dimmed when it cannot be used */
+.btn.danger{background:#c0392b;border-color:#c0392b;color:#fff}.btn.danger:hover:not(:disabled){background:#a5301f;border-color:#a5301f}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* the pod and running-program bars share one sticky holder under the top menu, so they stack instead of overlapping it */
+.bars{position:sticky;top:49px;z-index:20}
+.bars .podbar{position:static}
+body.lesson .side{top:var(--stick,49px);height:calc(100vh - var(--stick,49px))}
+button.editbtn{border:1px solid #4a5a70;background:transparent;color:#d6e2f0;border-radius:6px;padding:2px 12px;font-size:12px;cursor:pointer}
+button.editbtn:hover:not(:disabled){background:rgba(255,255,255,.1)}button.editbtn:disabled{opacity:.4;cursor:default}
+figure.code.cmd figcaption .copy{margin-left:0}figure.code figcaption .editedbadge{margin-left:auto;background:#12382a;color:#8fe0b4;border-radius:10px;padding:1px 9px}
+figure.code figcaption .editedbadge[hidden]{display:none}button.editbtn.ed{margin-left:auto}figure.code figcaption .editedbadge:not([hidden])+button.editbtn.ed{margin-left:0}
+figure.code .editarea{display:block;width:100%;box-sizing:border-box;margin:0;padding:12px 14px;background:#0d1117;color:var(--code-ink);border:0;border-top:1px solid #223;font:13.5px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+figure.code .editnote{padding:6px 14px;background:#1d2a3a;color:#aab8c8;font-size:12px}
+.grptabs{display:flex;gap:6px;margin:14px 0 4px;border-bottom:2px solid #d5dbe3}
+.grptab{border:1px solid #d5dbe3;border-bottom:0;background:#eef2f6;color:#33414f;border-radius:8px 8px 0 0;padding:7px 18px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:-2px}
+.grptab:hover{background:#e3eaf1}.grptab.on{background:#fff;color:#0b5cad;border-color:#0b5cad;border-bottom:2px solid #fff}
+.grptab.ready::after{content:" \2714";color:#1a8f55}
+@media (max-width:480px){.grptabs{gap:4px}.grptab{padding:6px 9px;font-size:13px}}
+.grpnote{margin:8px 0;padding:8px 12px;background:#fff6dd;border:1px solid #ecd58a;border-radius:6px;font-size:13px;color:#5b4a10}
+.grp-off{display:none!important}
+.side li.grp{list-style:none;margin-top:6px}.side .grp-h{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #d5dbe3;padding:5px 2px;font-weight:700;font-size:13px;color:#33414f;cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
+.side .grp-h::before{content:"\25B8";display:inline-block;width:1em}.side li.grp.open>.grp-h::before{content:"\25BE"}
+.side .grp-l{display:none;margin:4px 0 0;padding-left:0;list-style:none}.side li.grp.open>.grp-l{display:block}
+
+/* ---- settings cards: the SSH computers, the Mac chooser and the walkthrough picker share these ---- */
+.ui{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:22px 0;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.ui [hidden]{display:none!important}
+.ui-title{margin:0;font-size:18px;line-height:1.35;font-weight:700}
+body.menu .ui h2.ui-title{margin:0}
+.ui-sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.ui-label{display:block;margin:18px 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:6px 16px;border-radius:7px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg input:checked+span{background:var(--panel);color:var(--accent);box-shadow:0 1px 3px rgba(16,24,40,.14)}
+.seg input:focus-visible+span{outline:2px solid var(--accent)}
+.fields{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:5px;grid-column:span 12;font-size:13px;font-weight:600}
+.field.w6{grid-column:span 6}.field.w5{grid-column:span 5}.field.w4{grid-column:span 4}.field.w3{grid-column:span 3}
+.field small{font-weight:400;color:var(--muted);font-size:12.5px}
+.ui input[type=text],.ui input[type=password],.ui input[type=number],.ui select{width:100%;height:40px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.ui input:focus,.ui select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.ui select:disabled,.ui input:disabled{opacity:.55}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.ui .btn{margin:0;height:40px;display:inline-flex;align-items:center;padding:0 20px;font-weight:600}
+.macstate,.rec-line{margin:16px 0 0;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.macstate:empty,.rec-line:empty{display:none}
+.macstate.good{background:var(--expl-bg);border-color:var(--expl-line)}
+.macstate.bad{background:var(--warn-bg);border-color:var(--warn-line)}
+.rows{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rows:empty{display:none}
+.rows>li,.rows>.row-opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:11px 14px;border-top:1px solid var(--line);margin:0}
+.rows>:first-child{border-top:0}
+.rows .name{font-weight:600;font-size:14.5px}.rows .desc{grid-column:2;color:var(--muted);font-size:13px;line-height:1.45}
+.rows .side-act{grid-column:3;grid-row:1 / span 2}
+.rows input[type=checkbox],.rows input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.row-opt{cursor:pointer}.row-opt.off{cursor:default;background:var(--bg)}.row-opt.off .name{color:var(--muted)}
+.row-opt select{min-width:190px;height:34px}
+.rows .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);justify-self:center}
+.quiet{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:7px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.quiet:hover{color:var(--bad);border-color:var(--bad)}
+.ui-foot{margin:14px 0 0;font-size:13px}
+.mactarget.grp-off{display:none}
+@media (max-width:640px){.field.w6,.field.w5,.field.w4,.field.w3{grid-column:span 12}.ui{padding:16px}.rows>li,.rows>.row-opt{grid-template-columns:22px minmax(0,1fr)}.rows .side-act{grid-column:2;grid-row:auto;margin-top:6px}}
+.podpanel{margin-top:4px}.podpanel .fields{margin-top:0}.podsays{margin:0;font-size:14px}.side li[hidden]{display:none}
+.allres.grp-off{display:none}.restable{margin-top:14px;overflow-x:auto;font-size:14px}
+.restable table{width:100%;border-collapse:collapse}.restable th,.restable td{padding:8px 10px;text-align:left;border-top:1px solid var(--line)}.restable th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.restable .num{text-align:right;font-variant-numeric:tabular-nums}.restable .best{color:var(--ok);font-weight:700}
+.rows .dot.off{background:var(--line)}.grptab:disabled,.side .grp-h:disabled{opacity:.4;cursor:not-allowed}
+.simnote{margin:0 0 10px;padding:6px 10px;border-radius:8px;border:1px dashed var(--line);font-size:13px;background:var(--pred-bg)}
+body.offline #podbar::before,body.offline #bgbar::before,body.offline .podsays::before{content:"Simulated, nothing is rented or billed. ";font-weight:700}
+.simgif{margin:14px 0 0}.simgif figcaption{font-size:13px;color:var(--muted)}
+</style></head>
+<body class="lesson" data-lesson="module-3" data-role="single"><script src="replay.js"></script><script>// Reading online: there is no helper, so this stands in for it and simulates it. The pages then look and behave as in the skill:
+// Run replays what a recorded run printed, a pod is "started" and "removed" at recorded prices, a server starts and stops, the
+// model and pod choices are kept. All of it lives in this browser tab: nothing runs, is rented or costs anything. The fields that
+// take a key or a password stay locked. With the skill running, the helper has set window.__HELPER and this does nothing.
+// This file is the same, byte for byte, in Local AI Learning and Edge AI Learning: change both together.
+(() => {
+  if (window.__HELPER) return;
+  const R = window.__REPLAY || { steps: {}, site: {} }, site = R.site || {};
+  window.__HELPER = { token: '', offline: true };
+  const NO_SECRETS = 'Locked on the website: never type a key or password here. Available when you run the downloaded skill.';
+
+  // what the visitor has done in this tab
+  const KEY = 'sim:' + (site.name || '');
+  const fresh = () => ({ pod: null, pods: [], own: [], ran: {}, bg: {}, model: site.modelView?.chosen, small: site.modelView?.small, choice: site.pods?.chosen, minutes: 60, nv: '', record: null });
+  let S;
+  try { S = JSON.parse(sessionStorage.getItem(KEY)); } catch { S = null; }
+  S = { ...fresh(), ...S };
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage off: the page still works */ } };
+
+  const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const READY_MS = 8000;
+  const model = () => { const m = (site.modelView?.models || []).find((x) => x.id === S.model) || site.model || {}; return { ...m, gb: (m.bytes || 0) / 1e9 }; };
+  const offers = () => R.offers?.list || [];
+
+  // ---- the pod ----
+  const podView = () => {
+    if (S.pod && Date.now() >= S.pod.until) removePod();
+    if (S.pod) S.pod.ready = Date.now() - S.pod.since >= READY_MS;
+    return { source: 'added', pod: S.pod };
+  };
+  function removePod() {
+    const p = S.pod;
+    if (!p) return;
+    const h = S.pods.find((x) => x.id === p.id);
+    if (h) h.end = Math.min(Date.now(), p.until);
+    S.pod = null; save();
+  }
+  function plan(role) {
+    const need = role === 'multi' ? 2 : 1, chosen = typeof S.choice === 'string' ? S.choice : S.choice?.[role || 'single'];
+    const mine = S.own.find((p) => p.id === chosen), m = model();
+    if (mine) return { name: mine.name, gpu: mine.gpu, gpuName: mine.gpuName, count: mine.count, minutes: mine.minutes, perHr: (offers().find((o) => o.id === mine.gpu)?.perHr || 0) * mine.count, problem: '' };
+    const o = offers().find((x) => x.memory >= (m.podGb || 0));
+    if (!o) return { name: 'Cheapest that fits', minutes: S.minutes, problem: 'No recorded GPU holds this model.' };
+    return { name: 'Cheapest that fits', gpu: o.id, gpuName: o.name, count: need, memory: o.memory, minutes: S.minutes, perHr: o.perHr * need, problem: '' };
+  }
+  function startPod(body) {
+    const p = plan(body.role);
+    if (p.problem) return { error: p.problem };
+    if (S.pod) return { error: 'A pod is running already. Remove it first.' };
+    const now = Date.now(), id = 'sim-' + now.toString(36);
+    S.pod = { id, gpu: p.gpuName, count: p.count, perHr: p.perHr, since: now, until: now + p.minutes * 60000, ready: false };
+    S.pods.unshift({ id, gpu: p.gpuName, count: p.count, perHr: p.perHr, start: now, limitMinutes: p.minutes, end: 0, steps: 0 });
+    save();
+    return podView();
+  }
+  function usage() {
+    const pods = S.pods.map((p) => {
+      const seconds = ((p.end || Date.now()) - p.start) / 1000, cost = p.perHr * seconds / 3600;
+      return { ...p, name: 'simulated', startedBy: site.title, seconds, estimated: false, running: !p.end, cost, upTo: p.perHr * p.limitMinutes / 60, billed: null, here: true, stepSeconds: p.steps * 3 };
+    });
+    const sum = (k) => pods.reduce((n, p) => n + p[k], 0);
+    const groups = {};
+    for (const [id, r] of Object.entries(S.ran)) {
+      const g = (groups[r.lesson] ||= { group: r.lesson, place: r.pod ? 'RunPod' : 'This PC', steps: 0, failed: 0, seconds: 0, cost: 0 });
+      g.steps++; g.seconds += 3; if (r.pod) g.cost += r.pod * 3 / 3600;
+    }
+    return { total: { pods: pods.length, seconds: sum('seconds'), cost: sum('cost'), billed: 0, billedPods: 0, stepSeconds: sum('stepSeconds'), monthPods: 0 }, pods, steps: Object.values(groups), ssh: [] };
+  }
+
+  // ---- a step: the recorded output, streamed line by line as the helper streams a real one ----
+  function replay(id) {
+    const step = R.steps[id], info = site.steps?.[id] || {};
+    if (info.server || (S.nv === 'runpod' && info.where === 'nv')) {
+      const p = podView().pod;
+      if (!p?.ready) return json({ error: p ? 'The pod is still starting. Wait until it says ready.' : 'No pod is running: start one in the box at the top of the lesson.' }, 412);
+      if (info.gpus > p.count) return json({ error: `This lesson needs ${info.gpus} GPUs and the running pod has ${p.count}. Remove it and start the pod offered at the top of the lesson.` }, 412);
+    }
+    if (!step) return json({ error: 'No run of this step was recorded, so it cannot be simulated. It runs in the downloaded skill.' }, 404);
+    const lines = step.text.split('\n'), enc = new TextEncoder();
+    let i = 0;
+    return new Response(new ReadableStream({
+      async pull(c) {
+        await wait(Math.min(120, 2500 / lines.length));
+        if (i < lines.length) return c.enqueue(enc.encode(JSON.stringify({ t: 'out', s: lines[i++] }) + '\n'));
+        S.ran[id] = { lesson: info.lesson || 'module', pod: S.pod && (info.server || S.nv === 'runpod') ? S.pod.perHr : 0 };
+        const h = S.pod && S.pods.find((x) => x.id === S.pod.id);
+        if (h && S.ran[id].pod) h.steps++;
+        save();
+        c.enqueue(enc.encode(JSON.stringify({ t: 'end', code: 0, ms: 0, at: step.at }) + '\n')); c.close();
+      },
+    }));
+  }
+
+  // ---- a program a step leaves running (the model server) ----
+  const bgStatus = () => Object.fromEntries(Object.entries(S.bg).map(([name, b]) => [name, { running: b.running, ready: b.running && Date.now() - b.since > 4000, port: b.port, code: 0, url: '',
+    tail: ['Simulated: no server was started on any computer.', b.running ? 'The downloaded skill shows the server\'s own log here.' : 'Stopped.'] }]));
+
+  const nvView = () => ({ canLocal: true, platform: 'win32', computers: [], runpod: podView(), mode: S.nv || undefined, ok: !!S.nv, os: S.nv === 'runpod' ? 'linux' : 'win', notes: [], problems: [] });
+  const walkTabs = () => (site.walkTabs || []).map((t) => ({ ...t, ok: true, why: 'As in the skill.', places: t.places || [], chosen: 'local' }));
+  const pods = () => ({ chosen: S.choice, minutes: S.minutes, own: S.own });
+  const models = () => ({ chosen: S.model, small: S.small, models: site.modelView?.models || [] });
+
+  const answers = {
+    '/api/state': () => ({ helper: true, offline: true, workspace: '<workspace>', lab: '<workspace>\\lab', platform: 'win32', model: model(), doctor: null, mac: { computers: [] }, amd: { computers: [] }, nvidia: nvView() }),
+    '/api/doctor': async () => { await wait(1500); return R.doctor || { summary: { ok: 0, warn: 0, fail: 0 }, checks: [], lessons: {}, lab: '<workspace>\\lab' }; },
+    '/api/model': (b) => { if (b.id) S.model = b.id; if (b.small) S.small = b.small; save(); return b.add || b.remove ? { error: NO_SECRETS.replace('Locked on the website: never type a key or password here. ', '') } : models(); },
+    '/api/pods': (b) => {
+      if (b.add) S.own.push({ ...b.add, id: 'pod:' + Date.now().toString(36) });
+      else if (b.remove) S.own = S.own.filter((p) => p.id !== b.remove);
+      else if (b.minutes) S.minutes = b.minutes;
+      else if (b.id) S.choice = b.role ? { ...S.choice, [b.role]: b.id } : b.id;
+      save(); return pods();
+    },
+    '/api/nvidia': (b) => { if (b.mode) { S.nv = b.mode; save(); } return nvView(); },
+    '/api/runpod': () => podView(),
+    '/api/runpod/account': () => ({ key: true, pods: podView().pod ? [{ id: S.pod.id, name: site.prefix + 'simulated', startedBy: site.title, gpu: S.pod.gpu, perHr: S.pod.perHr, since: S.pod.since }] : [] }),
+    '/api/runpod/offers': () => ({ offers: offers() }),
+    '/api/runpod/plan': (b) => ({ plan: plan(b.role) }),
+    '/api/runpod/start': async (b) => { await wait(1500); return startPod(b); },
+    '/api/runpod/remove': async () => { await wait(800); removePod(); return podView(); },
+    '/api/ssh': () => ({ computers: [] }),
+    '/api/tabs': () => ({ lessons: site.lessonTabs || [], tabs: walkTabs() }),
+    '/api/results': () => ({ rows: R.results || [] }),
+    '/api/usage': () => usage(),
+    '/api/ran': (b) => Object.fromEntries((b.blocks || []).map((id) => [id, !!S.ran[id]])),
+    '/api/evidence': (b) => (site.evidence?.[b.lesson] || []).map((r) => ({ ok: !!(r.block && S.ran[r.block]), why: r.block && !S.ran[r.block] ? 'Run that step here first.' : '' })),
+    '/api/record': (b) => {
+      if ('walkthrough' in b || b.tabs) S.record = { since: Date.now(), walkthrough: b.walkthrough === true };
+      save();
+      const age = S.record ? Date.now() - S.record.since : Infinity;
+      if (age < 9000) return { running: true, line: (age < 3000 ? 'opening the introduction' : age < 6000 ? 'Check my PC' : 'saving the recording') + ' (simulated)' };
+      return { running: false, line: S.record ? 'finished (simulated): nothing was recorded on your computer' : '' };
+    },
+    '/api/recordings': () => ({ size: 0 }),
+    '/api/cache': () => ({ size: 0 }),
+    '/api/reset': () => ({ ok: true }),
+    '/api/bg/status': () => bgStatus(),
+    '/api/bg/start': (b) => { const info = site.steps?.[b.block] || {}; S.bg[info.name || b.block] = { running: true, since: Date.now(), port: info.port || 8080 }; S.ran[b.block] = { lesson: info.lesson || 'module', pod: 0 }; save(); return { ok: true }; },
+    '/api/bg/stop': (b) => { if (S.bg[b.name]) S.bg[b.name].running = false; save(); return { ok: true }; },
+  };
+  const real = window.fetch.bind(window);
+  window.fetch = async (input, init = {}) => {
+    const url = typeof input === 'string' ? input : input.url;
+    if (!url.startsWith('/api/')) return real(input, init);
+    const path = url.split('?')[0], body = init.body ? JSON.parse(init.body) : {};
+    if (path === '/api/run') return replay(body.block);
+    if (!answers[path]) return json({ error: 'Available when you run the downloaded skill.' }, 409);
+    const out = await answers[path](body);
+    return json(out, out?.error && !('pods' in out) ? 409 : 200);
+  };
+
+  // nothing on a public page takes a key, a password or an address to connect to; adding a model asks another site, so it is off too
+  const LOCKED = '#runpod input, #runpod button, #ssh input, #ssh button, .modeladd input, .modeladd button';
+  const PANELS = 'section.ui, #la-rec, .podtarget, .mactarget';
+  function lock() {
+    for (const el of document.querySelectorAll(LOCKED)) if (!el.disabled) { el.disabled = true; el.title = NO_SECRETS; }
+    for (const panel of document.querySelectorAll(PANELS)) {
+      if (panel.querySelector(':scope > .simnote')) continue;
+      const note = document.createElement('p'); note.className = 'simnote';
+      note.textContent = panel.id === 'runpod' || panel.id === 'ssh' ? NO_SECRETS : 'Simulated: it behaves as in the skill, but nothing runs, is rented or costs anything.';
+      panel.prepend(note);
+    }
+    const key = document.querySelector('#runpod .rpstate'), said = 'Simulated: no key is needed or stored on this website.';
+    if (key && key.textContent !== said) { key.textContent = said; key.className = 'macstate rpstate'; }
+    for (const a of document.querySelectorAll('a.la-results')) if (site.results && a.getAttribute('href') !== site.results) a.href = site.results;
+    // the walkthrough the skill recorded, shown when the visitor "records" one
+    const rec = document.getElementById('la-rec');
+    if (rec && site.walkGif && S.record?.walkthrough && !rec.querySelector('.simgif')) {
+      const fig = document.createElement('figure'); fig.className = 'simgif';
+      const img = document.createElement('img'); img.src = site.walkGif; img.alt = 'A walkthrough recorded by the skill'; img.style.maxWidth = '100%';
+      const cap = document.createElement('figcaption'); cap.textContent = 'A walkthrough the skill recorded earlier. Yours is recorded on your computer.';
+      fig.append(img, cap); rec.append(fig);
+    }
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.classList.add('offline');
+    lock();
+    new MutationObserver(lock).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'href'] });
+    document.addEventListener('click', (e) => { if (e.target.closest('#la-walk')) setTimeout(lock, 200); });
+  });
+})();
+</script>
+<header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="lessons.html" class="on">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
+<div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div></div>
+<div class="shell">
+<nav class="side" aria-label="Sections"><a class="home" href="lessons.html">All lessons</a><div class="side-t">Measure</div>
+<div class="bar"><div class="bar-i" id="bar"></div></div><div class="bar-t" id="bar-t"></div>
+<ol><li><a href="#module-3-measure-the-server" data-nav="module-3-measure-the-server"><input type="checkbox" tabindex="-1" disabled data-mirror="module-3-measure-the-server"> Module 3: Measure the server</a></li>
+<li><a href="#1-install-the-benchmark-tool" data-nav="1-install-the-benchmark-tool"><input type="checkbox" tabindex="-1" disabled data-mirror="1-install-the-benchmark-tool"> 1. Install the benchmark tool</a></li>
+<li><a href="#2-give-it-text-to-read" data-nav="2-give-it-text-to-read"><input type="checkbox" tabindex="-1" disabled data-mirror="2-give-it-text-to-read"> 2. Give it text to read</a></li>
+<li><a href="#3-start-the-model-server" data-nav="3-start-the-model-server"><input type="checkbox" tabindex="-1" disabled data-mirror="3-start-the-model-server"> 3. Start the model server</a></li>
+<li><a href="#4-start-watching-the-gpu" data-nav="4-start-watching-the-gpu"><input type="checkbox" tabindex="-1" disabled data-mirror="4-start-watching-the-gpu"> 4. Start watching the GPU</a></li>
+<li><a href="#5-run-the-benchmark" data-nav="5-run-the-benchmark"><input type="checkbox" tabindex="-1" disabled data-mirror="5-run-the-benchmark"> 5. Run the benchmark</a></li>
+<li><a href="#6-stop-watching-and-read-the-gpus-side" data-nav="6-stop-watching-and-read-the-gpus-side"><input type="checkbox" tabindex="-1" disabled data-mirror="6-stop-watching-and-read-the-gpus-side"> 6. Stop watching and read the GPU&#39;s side</a></li>
+<li><a href="#7-stop-everything-you-started" data-nav="7-stop-everything-you-started"><input type="checkbox" tabindex="-1" disabled data-mirror="7-stop-everything-you-started"> 7. Stop everything you started</a></li>
+<li><a href="#what-you-learned" data-nav="what-you-learned"><input type="checkbox" tabindex="-1" disabled data-mirror="what-you-learned"> What you learned</a></li><li><a href="#recap" data-nav="recap">Recap</a></li></ol><button type="button" class="btn ghost" id="reset">Reset my progress</button></nav>
+<main>
+<header class="top"><p class="eyebrow">Edge AI Learning</p><h1>Module 3: Measure the server</h1>
+<p class="meta"><span>Runs on: a rented RunPod pod</span><span>About 25 minutes</span><span>Outcome: You can load a model server, read prompt speed, generation speed and time to first response, and see what the GPU did.</span></p>
+<div class="banner" id="helper-banner">Lesson text. Run buttons appear when the workshop helper is running on your PC.</div></header>
+<div class="ui mactarget podtarget">
+<h2 class="ui-title">The pod for this lesson</h2>
+<p class="ui-sub">The steps run on a rented RunPod pod with one GPU. Which pod is rented, and the model, are set on <a href="setup.html#pods">Get set up</a>.</p>
+<div class="podnew"><p class="podplan"></p>
+<p class="ui-sub">Choose another pod on <a href="setup.html#pods">Get set up</a>.</p>
+<div class="actions"><button type="button" class="btn alt podprices" disabled>Look again</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
+<div class="podlive" hidden><p class="podsays"></p><div class="actions"><button type="button" class="btn danger podremove">Remove the pod</button></div></div>
+<p class="ui-sub podothers" hidden></p>
+<p class="macstate podstate" role="status">Renting and running work only with the workshop skill running.</p></div>
+
+<section class="sec" id="module-3-measure-the-server" data-sec="module-3-measure-the-server">
+<header class="sec-h"><span class="kicker">Introduction</span><label class="done"><input type="checkbox" data-done="module-3-measure-the-server"> I have done this</label></header>
+<div class="box predict" data-predict="module-3-measure-the-server"><div class="box-h">Predict first</div><p>If four people ask the server a question at the same moment, what do you expect: each gets the same speed as one person alone, or less?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>Each gets <strong>less</strong>, but the server as a whole delivers <strong>more</strong> in total. How much more depends on how busy the GPU already was with a single request. You will measure both numbers.</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h1>Module 3: Measure the server</h1>
+<p>A server that answers one request is a demo. A server that answers many requests at once, with a known speed, is a service. In this module you put load on the vLLM server from Module 2, watch the GPU while it works, and read three numbers that describe any model server: how fast it <strong>reads</strong> a prompt, how fast it <strong>writes</strong> an answer, and how long a caller <strong>waits for the first word</strong>.</p>
+<figure class="code" data-code-id="module-3-measure-the-server.c1">
+<figcaption><span class="lang">output / diagram</span><button type="button" class="copy" data-copy="module-3-measure-the-server.c1">Copy</button></figcaption>
+<pre><code>load generator  ---- 1, 2, 4, 8 requests at once ----&gt;  vLLM  ----&gt;  GPU
+      |                                                                 |
+ results table                                          nvidia-smi samples once a second</code></pre>
+</figure><p>All steps run on the server (the rented pod), in the environment from Module 1.</p>
+<p><strong>The pod:</strong> a new pod starts empty, so the helper first prepares it with what this module builds on (the environment from Module 1 and the packages from the earlier modules). Only what is missing is installed, and the steps are shown as they run.</p>
+</div><template class="srcraw" data-section="module-3-measure-the-server"># Module 3: Measure the server
+
+A server that answers one request is a demo. A server that answers many requests at once, with a known speed, is a service. In this module you put load on the vLLM server from Module 2, watch the GPU while it works, and read three numbers that describe any model server: how fast it **reads** a prompt, how fast it **writes** an answer, and how long a caller **waits for the first word**.
+
+```text
+load generator  ---- 1, 2, 4, 8 requests at once ----&gt;  vLLM  ----&gt;  GPU
+      |                                                                 |
+ results table                                          nvidia-smi samples once a second
+```
+
+All steps run on the server (the rented pod), in the environment from Module 1.
+
+**The pod:** a new pod starts empty, so the helper first prepares it with what this module builds on (the environment from Module 1 and the packages from the earlier modules). Only what is missing is installed, and the steps are shown as they run.
+
+</template></div><!--/src-->
+<div class="box watch"><div class="box-h">Watch out</div><p>A benchmark on a tiny model and one small GPU shows the <em>shape</em> of the behaviour, not a record. Compare runs on the same setup, not against numbers from another machine.</p>
+</div>
+<div class="box explain"><div class="box-h">In plain words</div><p>Three numbers describe a model server. <strong>Prompt speed</strong> is how fast it reads what you send. <strong>Generation speed</strong> is how fast it writes the answer. <strong>Time to first response</strong> is how long a caller waits before the first word appears; it is what a person feels. Throughput (total) and per-request speed move in opposite directions as more callers arrive, and a service is a choice about where to sit between them.</p>
+</div>
+</section>
+<section class="sec" id="1-install-the-benchmark-tool" data-sec="1-install-the-benchmark-tool">
+<header class="sec-h"><span class="kicker">Step 1 of 7</span><label class="done"><input type="checkbox" data-done="1-install-the-benchmark-tool"> I have done this</label></header>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>1. Install the benchmark tool</h2>
+<p><code>llama-benchy</code> sends requests to any server that speaks the OpenAI-style API and reports speeds in the same terms as <code>llama-bench</code>, so the two can be compared.</p>
+<figure class="code cmd" data-code-id="1-install-the-benchmark-tool.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="1-install-the-benchmark-tool.c1">Copy</button></figcaption>
+<pre><code>cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+uv pip install --quiet llama-benchy
+llama-benchy --version</code></pre>
+</figure><div class="runbar" data-run="1-install-the-benchmark-tool.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+uv pip install --quiet llama-benchy
+llama-benchy --version</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="1-install-the-benchmark-tool">## 1. Install the benchmark tool
+
+`llama-benchy` sends requests to any server that speaks the OpenAI-style API and reports speeds in the same terms as `llama-bench`, so the two can be compared.
+
+```bash
+cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+uv pip install --quiet llama-benchy
+llama-benchy --version
+```
+
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p>The tool is a small Python program that talks to the server over HTTP, exactly like any client. It does not need to know how the server works inside, so the same command can later measure a different server (another engine, two GPUs, a hosted service).</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="1-install-the-benchmark-tool.q1" data-answer="1"><p class="qt">Why can one benchmark tool measure different serving engines?</p>
+<label class="choice"><input type="radio" name="1-install-the-benchmark-tool.q1" value="0"> <span>It reads their source code</span></label>
+<label class="choice"><input type="radio" name="1-install-the-benchmark-tool.q1" value="1"> <span>It talks only through the standard chat API</span></label>
+<label class="choice"><input type="radio" name="1-install-the-benchmark-tool.q1" value="2"> <span>It runs inside the GPU</span></label>
+<label class="choice"><input type="radio" name="1-install-the-benchmark-tool.q1" value="3"> <span>It cannot</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>It only sees what any client sees: requests and responses.</div></div></div>
+</section>
+<section class="sec" id="2-give-it-text-to-read" data-sec="2-give-it-text-to-read">
+<header class="sec-h"><span class="kicker">Step 2 of 7</span><label class="done"><input type="checkbox" data-done="2-give-it-text-to-read"> I have done this</label></header>
+<div class="box predict" data-predict="2-give-it-text-to-read"><div class="box-h">Predict first</div><p>Why does the lesson make its own text file instead of letting the tool download a book?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>A measurement should not depend on a website being up. A local file is the same every time, so a difference between two runs comes from the server, not from the input.</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>2. Give it text to read</h2>
+<p>The tool builds its prompts from a long text. By default it downloads a book from the internet, which makes a measurement depend on a website. Here it reads a file you make yourself from the licence texts that ship with Linux, served from this machine on a second port:</p>
+<figure class="code cmd" data-code-id="2-give-it-text-to-read.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="2-give-it-text-to-read.c1">Copy</button></figcaption>
+<pre><code>cd &quot;$HOME/nvl&quot;
+mkdir -p bench
+cat /usr/share/common-licenses/* &gt; bench/text.txt
+wc -c bench/text.txt
+nohup python -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
+echo $! &gt; textserver.pid</code></pre>
+</figure><div class="runbar" data-run="2-give-it-text-to-read.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
+mkdir -p bench
+cat /usr/share/common-licenses/* &gt; bench/text.txt
+wc -c bench/text.txt
+nohup python -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
+echo $! &gt; textserver.pid</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="2-give-it-text-to-read">## 2. Give it text to read
+
+The tool builds its prompts from a long text. By default it downloads a book from the internet, which makes a measurement depend on a website. Here it reads a file you make yourself from the licence texts that ship with Linux, served from this machine on a second port:
+
+```bash
+cd &quot;$HOME/nvl&quot;
+mkdir -p bench
+cat /usr/share/common-licenses/* &gt; bench/text.txt
+wc -c bench/text.txt
+nohup python -m http.server 8010 --bind 127.0.0.1 --directory bench &gt; textserver.log 2&gt;&amp;1 &amp;
+echo $! &gt; textserver.pid
+```
+
+</template></div><!--/src-->
+<div class="box watch"><div class="box-h">Watch out</div><p>Two servers are now running on this machine: the text file on port 8010 and, in the next step, the model on port 8000. You stop both at the end.</p>
+</div>
+<div class="box explain"><div class="box-h">In plain words</div><p>To test reading speed the tool needs prompts of an exact length. It cuts them from one long text. <code>cat /usr/share/common-licenses/*</code> joins the licence texts already on the machine, and <code>python -m http.server</code> hands the file to the tool on a local port.</p>
+</div>
+</section>
+<section class="sec" id="3-start-the-model-server" data-sec="3-start-the-model-server">
+<header class="sec-h"><span class="kicker">Step 3 of 7</span><label class="done"><input type="checkbox" data-done="3-start-the-model-server"> I have done this</label></header>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>3. Start the model server</h2>
+<p>The same command as in Module 2, in the background, with its process number saved:</p>
+<figure class="code cmd" data-code-id="3-start-the-model-server.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="3-start-the-model-server.c1">Copy</button></figcaption>
+<pre><code>cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
+echo $! &gt; vllm.pid</code></pre>
+</figure><div class="runbar" data-run="3-start-the-model-server.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
+echo $! &gt; vllm.pid</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Wait until it is ready (it gives up early if the server process dies):</p>
+<figure class="code cmd" data-code-id="3-start-the-model-server.c2">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="3-start-the-model-server.c2">Copy</button></figcaption>
+<pre><code>timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre>
+</figure><div class="runbar" data-run="3-start-the-model-server.c2" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="3-start-the-model-server">## 3. Start the model server
+
+The same command as in Module 2, in the background, with its process number saved:
+
+```bash
+cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+VLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 &gt; vllm.log 2&gt;&amp;1 &amp;
+echo $! &gt; vllm.pid
+```
+
+Wait until it is ready (it gives up early if the server process dies):
+
+```bash
+timeout 600 bash -c &#39;until curl -sf http://127.0.0.1:8000/health &gt; /dev/null; do kill -0 &quot;$(cat &quot;$HOME/nvl/vllm.pid&quot;)&quot; 2&gt; /dev/null || { echo &quot;The server stopped. Read the end of vllm.log.&quot;; exit 1; }; sleep 3; done&#39;; echo &quot;exit code $?&quot;
+```
+
+</template></div><!--/src-->
+<div class="box watch"><div class="box-h">Watch out</div><p>Port 8000 or the GPU memory already in use means an earlier server is still running. Stop it by its saved process number before starting a new one.</p>
+</div>
+<div class="box explain"><div class="box-h">In plain words</div><p>This is Module 2&#39;s start again. If you left that server running, stop it first (or skip this step): two servers cannot share one GPU&#39;s memory limit and the same port.</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="3-start-the-model-server.q1" data-answer="1"><p class="qt">The new server cannot start and the log mentions the port or memory. What is the likely reason?</p>
+<label class="choice"><input type="radio" name="3-start-the-model-server.q1" value="0"> <span>The model is broken</span></label>
+<label class="choice"><input type="radio" name="3-start-the-model-server.q1" value="1"> <span>An earlier server is still running</span></label>
+<label class="choice"><input type="radio" name="3-start-the-model-server.q1" value="2"> <span>The benchmark tool is missing</span></label>
+<label class="choice"><input type="radio" name="3-start-the-model-server.q1" value="3"> <span>The text file is too long</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Only one server can hold the port and the GPU memory.</div></div></div>
+</section>
+<section class="sec" id="4-start-watching-the-gpu" data-sec="4-start-watching-the-gpu">
+<header class="sec-h"><span class="kicker">Step 4 of 7</span><label class="done"><input type="checkbox" data-done="4-start-watching-the-gpu"> I have done this</label></header>
+<div class="box predict" data-predict="4-start-watching-the-gpu"><div class="box-h">Predict first</div><p>Why sample the GPU while the benchmark runs instead of looking at it afterwards?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>A GPU is only busy while it works. Looking after the run shows an idle GPU. Sampling once a second records what happened <em>during</em> it.</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>4. Start watching the GPU</h2>
+<p><code>nvidia-smi</code> can sample the GPU every second. This starts a sampler in the background that writes load, memory and power to a file, so you can look at the whole run afterwards:</p>
+<figure class="code cmd" data-code-id="4-start-watching-the-gpu.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="4-start-watching-the-gpu.c1">Copy</button></figcaption>
+<pre><code>cd &quot;$HOME/nvl&quot;
+nohup nvidia-smi --query-gpu=utilization.gpu,memory.used,power.draw --format=csv,noheader,nounits -l 1 &gt; gpu.csv 2&gt; /dev/null &amp;
+echo $! &gt; monitor.pid
+echo &quot;sampling, process $(cat monitor.pid)&quot;</code></pre>
+</figure><div class="runbar" data-run="4-start-watching-the-gpu.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
+nohup nvidia-smi --query-gpu=utilization.gpu,memory.used,power.draw --format=csv,noheader,nounits -l 1 &gt; gpu.csv 2&gt; /dev/null &amp;
+echo $! &gt; monitor.pid
+echo &quot;sampling, process $(cat monitor.pid)&quot;</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="4-start-watching-the-gpu">## 4. Start watching the GPU
+
+`nvidia-smi` can sample the GPU every second. This starts a sampler in the background that writes load, memory and power to a file, so you can look at the whole run afterwards:
+
+```bash
+cd &quot;$HOME/nvl&quot;
+nohup nvidia-smi --query-gpu=utilization.gpu,memory.used,power.draw --format=csv,noheader,nounits -l 1 &gt; gpu.csv 2&gt; /dev/null &amp;
+echo $! &gt; monitor.pid
+echo &quot;sampling, process $(cat monitor.pid)&quot;
+```
+
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p><code>nvidia-smi --query-gpu=...  -l 1</code> prints the chosen fields every second. Sent to a file in the background, it is a recording of the run. Three fields tell most of the story: load (how busy), memory used (how full) and power (how hard it is working).</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="4-start-watching-the-gpu.q1" data-answer="1"><p class="qt">What does `-l 1` do?</p>
+<label class="choice"><input type="radio" name="4-start-watching-the-gpu.q1" value="0"> <span>Limits to 1 GPU</span></label>
+<label class="choice"><input type="radio" name="4-start-watching-the-gpu.q1" value="1"> <span>Repeats the query every second</span></label>
+<label class="choice"><input type="radio" name="4-start-watching-the-gpu.q1" value="2"> <span>Logs to disk</span></label>
+<label class="choice"><input type="radio" name="4-start-watching-the-gpu.q1" value="3"> <span>Lists GPUs</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>It loops with a one second delay.</div></div></div>
+</section>
+<section class="sec" id="5-run-the-benchmark" data-sec="5-run-the-benchmark">
+<header class="sec-h"><span class="kicker">Step 5 of 7</span><label class="done"><input type="checkbox" data-done="5-run-the-benchmark"> I have done this</label></header>
+<div class="box predict" data-predict="5-run-the-benchmark"><div class="box-h">Predict first</div><p>As the number of simultaneous requests goes from 1 to 8, what happens to (a) the total tokens per second and (b) the time to the first word?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>(a) The total usually <strong>rises</strong> at first, then flattens when the GPU is full. (b) The time to the first word <strong>grows</strong>, because more requests wait for the same GPU.</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>5. Run the benchmark</h2>
+<p>Each test sends prompts of 512 tokens and asks for 64 tokens back, twice per level (<code>--runs 2</code>), with 1, 2, 4 and then 8 requests at the same time (<code>--concurrency</code>):</p>
+<figure class="code cmd" data-code-id="5-run-the-benchmark.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="5-run-the-benchmark.c1">Copy</button></figcaption>
+<pre><code>cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence &gt; bench.log 2&gt;&amp;1
+tail -16 bench.log
+grep -q &quot;(c8)&quot; bench.log</code></pre>
+</figure><div class="runbar" data-run="5-run-the-benchmark.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button><span class="runnote">Takes a few minutes: 4 load levels, twice each.</span>
+<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence &gt; bench.log 2&gt;&amp;1
+tail -16 bench.log
+grep -q &quot;(c8)&quot; bench.log</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>The rows named <code>pp512</code> describe reading, the rows named <code>tg64</code> describe writing, and <code>(c4)</code> means four requests at once. In the table:</p>
+<ul>
+<li><code>t/s (total)</code> is what the server delivers to everyone together,</li>
+<li><code>t/s (req)</code> is what each single request experiences,</li>
+<li><code>ttfr (ms)</code> is the time to the first response, the wait before the first word.</li>
+</ul>
+</div><template class="srcraw" data-section="5-run-the-benchmark">## 5. Run the benchmark
+
+Each test sends prompts of 512 tokens and asks for 64 tokens back, twice per level (`--runs 2`), with 1, 2, 4 and then 8 requests at the same time (`--concurrency`):
+
+```bash
+cd &quot;$HOME/nvl&quot;
+. venv/bin/activate
+llama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8010/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence &gt; bench.log 2&gt;&amp;1
+tail -16 bench.log
+grep -q &quot;(c8)&quot; bench.log
+```
+
+The rows named `pp512` describe reading, the rows named `tg64` describe writing, and `(c4)` means four requests at once. In the table:
+
+- `t/s (total)` is what the server delivers to everyone together,
+- `t/s (req)` is what each single request experiences,
+- `ttfr (ms)` is the time to the first response, the wait before the first word.
+
+</template></div><!--/src-->
+<div class="box watch"><div class="box-h">Watch out</div><p><code>±</code> values show the spread of the runs. If the spread is large, run again or use more runs before drawing a conclusion.</p>
+</div>
+<div class="box watch"><div class="box-h">Watch out</div><p>The tool needs the text server from step 2 and the model server from step 3 to be running.</p>
+</div>
+<div class="box explain"><div class="box-h">In plain words</div><p>Read the table in this order: first the <code>pp512</code> rows (reading) and look at <code>ttfr</code>; then the <code>tg64</code> rows (writing) and compare <code>t/s (total)</code> with <code>t/s (req)</code> at each concurrency. Where the total stops rising, the GPU is saturated; adding callers only makes each of them slower.</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="5-run-the-benchmark.q1" data-answer="1"><p class="qt">Total throughput is flat from 4 to 8 requests, but each request is much slower. What does this tell you?</p>
+<label class="choice"><input type="radio" name="5-run-the-benchmark.q1" value="0"> <span>The tool is broken</span></label>
+<label class="choice"><input type="radio" name="5-run-the-benchmark.q1" value="1"> <span>The GPU is saturated; extra callers only share it</span></label>
+<label class="choice"><input type="radio" name="5-run-the-benchmark.q1" value="2"> <span>The model is too small to run</span></label>
+<label class="choice"><input type="radio" name="5-run-the-benchmark.q1" value="3"> <span>The network is slow</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>When the total stops rising, more concurrency only divides the same work.</div></div>
+<div class="q" data-q="5-run-the-benchmark.q2" data-answer="1"><p class="qt">Which number is the wait before the first word appears?</p>
+<label class="choice"><input type="radio" name="5-run-the-benchmark.q2" value="0"> <span>t/s (total)</span></label>
+<label class="choice"><input type="radio" name="5-run-the-benchmark.q2" value="1"> <span>ttfr</span></label>
+<label class="choice"><input type="radio" name="5-run-the-benchmark.q2" value="2"> <span>peak t/s</span></label>
+<label class="choice"><input type="radio" name="5-run-the-benchmark.q2" value="3"> <span>±</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>ttfr is the time to the first response.</div></div></div>
+</section>
+<section class="sec" id="6-stop-watching-and-read-the-gpus-side" data-sec="6-stop-watching-and-read-the-gpus-side">
+<header class="sec-h"><span class="kicker">Step 6 of 7</span><label class="done"><input type="checkbox" data-done="6-stop-watching-and-read-the-gpus-side"> I have done this</label></header>
+<div class="box predict" data-predict="6-stop-watching-and-read-the-gpus-side"><div class="box-h">Predict first</div><p>What do you expect the peak GPU load to be during a benchmark designed to keep the server busy?</p>
+<textarea rows="2" placeholder="Your guess (kept on this computer)"></textarea>
+<button type="button" class="btn reveal">Show what to expect</button><div class="expect" hidden><p>High, often close to 100 %, and clearly above the value of an idle GPU.</p>
+</div></div>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>6. Stop watching and read the GPU&#39;s side</h2>
+<figure class="code cmd" data-code-id="6-stop-watching-and-read-the-gpus-side.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="6-stop-watching-and-read-the-gpus-side.c1">Copy</button></figcaption>
+<pre><code>cd &quot;$HOME/nvl&quot;
+kill &quot;$(cat monitor.pid)&quot;
+echo &quot;samples: $(wc -l &lt; gpu.csv)&quot;
+awk -F&#39;, &#39; &#39;BEGIN { u = m = p = 0 } { if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv</code></pre>
+</figure><div class="runbar" data-run="6-stop-watching-and-read-the-gpus-side.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
+kill &quot;$(cat monitor.pid)&quot;
+echo &quot;samples: $(wc -l &lt; gpu.csv)&quot;
+awk -F&#39;, &#39; &#39;BEGIN { u = m = p = 0 } { if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div><p>Compare with the results table: when the load generator was running, the GPU was busy; the peak power is how hard it was working.</p>
+</div><template class="srcraw" data-section="6-stop-watching-and-read-the-gpus-side">## 6. Stop watching and read the GPU&#39;s side
+
+```bash
+cd &quot;$HOME/nvl&quot;
+kill &quot;$(cat monitor.pid)&quot;
+echo &quot;samples: $(wc -l &lt; gpu.csv)&quot;
+awk -F&#39;, &#39; &#39;BEGIN { u = m = p = 0 } { if ($1 &gt; u) u = $1; if ($2 &gt; m) m = $2; if ($3 &gt; p) p = $3 } END { print &quot;peak GPU load &quot; u &quot; %, peak memory &quot; m &quot; MiB, peak power &quot; p &quot; W&quot; }&#39; gpu.csv
+```
+
+Compare with the results table: when the load generator was running, the GPU was busy; the peak power is how hard it was working.
+
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p>The results table tells you what callers experienced; this line tells you what the GPU did. If the speeds are low <em>and</em> the GPU is mostly idle, something other than the GPU is the limit (the CPU, the network, the tool). If the GPU is near 100 %, it is the limit.</p>
+</div>
+<div class="box checks"><div class="box-h">Check yourself</div><div class="q" data-q="6-stop-watching-and-read-the-gpus-side.q1" data-answer="1"><p class="qt">Speeds are low and peak GPU load is 20 %. Where do you look?</p>
+<label class="choice"><input type="radio" name="6-stop-watching-and-read-the-gpus-side.q1" value="0"> <span>At the GPU, it is overloaded</span></label>
+<label class="choice"><input type="radio" name="6-stop-watching-and-read-the-gpus-side.q1" value="1"> <span>Somewhere else: the GPU is not the limit</span></label>
+<label class="choice"><input type="radio" name="6-stop-watching-and-read-the-gpus-side.q1" value="2"> <span>At the model file&#39;s name</span></label>
+<label class="choice"><input type="radio" name="6-stop-watching-and-read-the-gpus-side.q1" value="3"> <span>Nowhere</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>An idle GPU cannot be the bottleneck.</div></div></div>
+</section>
+<section class="sec" id="7-stop-everything-you-started" data-sec="7-stop-everything-you-started">
+<header class="sec-h"><span class="kicker">Step 7 of 7</span><label class="done"><input type="checkbox" data-done="7-stop-everything-you-started"> I have done this</label></header>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>7. Stop everything you started</h2>
+<p>Stop the model server and the text server by their saved process numbers, then check that the memory is free:</p>
+<figure class="code cmd" data-code-id="7-stop-everything-you-started.c1">
+<figcaption><span class="lang">bash</span><button type="button" class="copy" data-copy="7-stop-everything-you-started.c1">Copy</button></figcaption>
+<pre><code>cd &quot;$HOME/nvl&quot;
+kill &quot;$(cat vllm.pid)&quot; &quot;$(cat textserver.pid)&quot;
+sleep 8
+nvidia-smi --query-gpu=memory.used --format=csv,noheader</code></pre>
+</figure><div class="runbar" data-run="7-stop-everything-you-started.c1" data-session="1">
+<button type="button" class="btn run" hidden>Run on this PC</button><button type="button" class="btn ghost copyws" hidden>Copy for this workspace</button>
+<details class="preview"><summary>What will run</summary><pre><code class="script">cd &quot;$HOME/nvl&quot;
+kill &quot;$(cat vllm.pid)&quot; &quot;$(cat textserver.pid)&quot;
+sleep 8
+nvidia-smi --query-gpu=memory.used --format=csv,noheader</code></pre></details>
+<div class="out" hidden><div class="out-h"></div><pre></pre></div></div></div><template class="srcraw" data-section="7-stop-everything-you-started">## 7. Stop everything you started
+
+Stop the model server and the text server by their saved process numbers, then check that the memory is free:
+
+```bash
+cd &quot;$HOME/nvl&quot;
+kill &quot;$(cat vllm.pid)&quot; &quot;$(cat textserver.pid)&quot;
+sleep 8
+nvidia-smi --query-gpu=memory.used --format=csv,noheader
+```
+
+</template></div><!--/src-->
+<div class="box watch"><div class="box-h">Watch out</div><p>If <code>nvidia-smi</code> still shows memory in use after a few seconds, the server is still shutting down. Wait and check again.</p>
+</div>
+<div class="box explain"><div class="box-h">In plain words</div><p>Two processes, two saved numbers. Always check that memory is released at the end: the next module starts its own server and needs the memory.</p>
+</div>
+</section>
+<section class="sec" id="what-you-learned" data-sec="what-you-learned">
+<header class="sec-h"><span class="kicker">Summary</span><label class="done"><input type="checkbox" data-done="what-you-learned"> I have done this</label></header>
+<!--src--><div class="src"><div class="src-h"><span>Lesson text</span></div>
+<div class="md"><h2>What you learned</h2>
+<ul>
+<li>how to put a controlled load on a model server and read prompt speed, generation speed and time to first response</li>
+<li>how to sample the GPU during the run and read its peak load, memory and power</li>
+<li>why total throughput and per-request speed are different numbers, and how they move as concurrency rises</li>
+<li>how to stop only the processes you started</li>
+</ul>
+</div><template class="srcraw" data-section="what-you-learned">## What you learned
+
+- how to put a controlled load on a model server and read prompt speed, generation speed and time to first response
+- how to sample the GPU during the run and read its peak load, memory and power
+- why total throughput and per-request speed are different numbers, and how they move as concurrency rises
+- how to stop only the processes you started
+</template></div><!--/src-->
+<div class="box explain"><div class="box-h">In plain words</div><p>You now have numbers for one GPU. Module 4 adds a second GPU and runs the same test so the two can be compared.</p>
+</div>
+<div class="box evidence" data-evidence="module-3"><div class="box-h">Check what you have done</div>
+<p class="about">With the workshop skill running, each item ticks itself when the step it comes from has run on this PC and its output shows it. Tick the box yourself for anything you saw on your own screen.</p><ul class="ev"><li data-ev="0" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the benchmark tool is installed</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="1" data-manual="0"><span class="ic">&middot;</span> <span class="evl">your own text file is ready</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="2" data-manual="0"><span class="ic">&middot;</span> <span class="evl">the model server became ready</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="3" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you ran the load test at four concurrency levels</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="4" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you read the GPU&#39;s side of the run</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li><li data-ev="5" data-manual="0"><span class="ic">&middot;</span> <span class="evl">you stopped what you started and freed the memory</span> <span class="evs"></span> <label class="evm"><input type="checkbox"> I saw it</label></li></ul><button type="button" class="btn evcheck" hidden>Check now</button></div>
+</section>
+<section class="sec recap" id="recap"><header class="sec-h"><span class="kicker">Wrap-up</span></header>
+<div class="box checks"><div class="box-h">Recap: five questions</div><div class="q" data-q="recap.q1" data-answer="0"><p class="qt">Which three numbers describe a model server?</p>
+<label class="choice"><input type="radio" name="recap.q1" value="0"> <span>Prompt speed, generation speed, time to first response</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="1"> <span>Price, size, colour</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="2"> <span>RAM, disk, CPU</span></label>
+<label class="choice"><input type="radio" name="recap.q1" value="3"> <span>Temperature, power, fan</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Reading, writing and waiting.</div></div>
+<div class="q" data-q="recap.q2" data-answer="1"><p class="qt">What happens to each request&#39;s speed when concurrency rises?</p>
+<label class="choice"><input type="radio" name="recap.q2" value="0"> <span>It always rises</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="1"> <span>It usually falls while the total rises, then flattens</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="2"> <span>It is unchanged</span></label>
+<label class="choice"><input type="radio" name="recap.q2" value="3"> <span>It becomes zero</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>The GPU is shared among more callers.</div></div>
+<div class="q" data-q="recap.q3" data-answer="1"><p class="qt">Why make the benchmark&#39;s text yourself?</p>
+<label class="choice"><input type="radio" name="recap.q3" value="0"> <span>Because licences are interesting</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="1"> <span>So the input does not depend on a website and every run is the same</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="2"> <span>To make the model faster</span></label>
+<label class="choice"><input type="radio" name="recap.q3" value="3"> <span>It is required by Linux</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>Reproducibility.</div></div>
+<div class="q" data-q="recap.q4" data-answer="0"><p class="qt">When is the GPU the bottleneck?</p>
+<label class="choice"><input type="radio" name="recap.q4" value="0"> <span>When its peak load is near 100 % during the test</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="1"> <span>When the table has decimals</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="2"> <span>When the server starts</span></label>
+<label class="choice"><input type="radio" name="recap.q4" value="3"> <span>Never</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>A saturated GPU limits the speed.</div></div>
+<div class="q" data-q="recap.q5" data-answer="1"><p class="qt">What do you do at the end of a measurement session?</p>
+<label class="choice"><input type="radio" name="recap.q5" value="0"> <span>Leave processes running</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="1"> <span>Stop what you started and confirm the memory is free</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="2"> <span>Reboot</span></label>
+<label class="choice"><input type="radio" name="recap.q5" value="3"> <span>Delete the model</span></label>
+<button type="button" class="btn check">Check</button><div class="why" hidden>The next step needs the memory.</div></div></div>
+<div class="box predict"><div class="box-h">Reflect</div><p>In your own words: you must pick how many simultaneous users one GPU should serve. What do you look at to decide?</p><textarea rows="3" data-reflect="recap" placeholder="Kept on this computer"></textarea></div></section>
+<section class="sec podend" id="podend" hidden><header class="sec-h"><span class="kicker">When you finish</span></header><div class="box"><div class="box-h">Remove the rented pod</div><p>Remove it now unless you go straight on to another lesson.</p><p>A pod costs money for as long as it exists, and what you installed on it is lost when it is removed.</p><div class="row"><button type="button" class="btn" id="podend-remove">Remove the pod now</button> <button type="button" class="btn alt" id="podend-keep">Keep it for now</button></div><p class="meta" id="podend-msg"></p></div></section>
+<footer class="foot">The lesson text is original, written for this project from the public documentation of vLLM, LiteLLM and the GPU vendors&#39; tools. Predictions, explanations, warnings and questions are part of the lessons.</footer>
+</main></div>
+<script>(() => {
+  const lesson = document.body.dataset.lesson;
+  const KEY = 'nvl:' + lesson;
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+  let state = load();
+  state.done = state.done || {}; state.answers = state.answers || {}; state.notes = state.notes || {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: the page still works */ } };
+
+  // ---- Copy: the text is the code block's own text, exactly what the workshop repo has ----
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  }
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('button.copy');
+    if (!b) return;
+    const code = b.closest('figure.code').querySelector('pre code').textContent;
+    const ok = await copyText(code);
+    const old = 'Copy';
+    b.textContent = ok ? 'Copied' : 'Copy failed: select the text';
+    b.classList.toggle('ok', ok);
+    window.__lastCopied = ok ? code : window.__lastCopied;
+    setTimeout(() => { b.textContent = old; b.classList.remove('ok'); }, 1600);
+  });
+
+  // ---- progress: sections marked done ----
+  const sections = [...document.querySelectorAll('section.sec[data-sec]')];
+  function paint() {
+    const vis = sections.filter((s) => !s.classList.contains('grp-off'));
+    const n = vis.filter((s) => state.done[s.dataset.sec]).length;
+    for (const s of sections) s.classList.toggle('is-done', !!state.done[s.dataset.sec]);
+    for (const m of document.querySelectorAll('[data-mirror]')) m.checked = !!state.done[m.dataset.mirror];
+    for (const c of document.querySelectorAll('input[data-done]')) c.checked = !!state.done[c.dataset.done];
+    const bar = document.getElementById('bar'), t = document.getElementById('bar-t');
+    if (bar) bar.style.width = (vis.length ? Math.round(100 * n / vis.length) : 0) + '%';
+    if (t) t.textContent = n + ' of ' + vis.length + ' sections done';
+  }
+  document.addEventListener('nvl:group', paint);
+  document.addEventListener('change', (e) => {
+    const c = e.target.closest('input[data-done]');
+    if (!c) return;
+    state.done[c.dataset.done] = c.checked; save(); paint();
+  });
+
+  // ---- predict: the guess is kept, the expectation revealed on request ----
+  for (const box of document.querySelectorAll('[data-predict]')) {
+    const id = box.dataset.predict, ta = box.querySelector('textarea');
+    ta.value = state.notes['p:' + id] || '';
+    ta.addEventListener('input', () => { state.notes['p:' + id] = ta.value; save(); });
+    box.querySelector('.reveal').addEventListener('click', () => { box.querySelector('.expect').hidden = false; });
+  }
+  for (const ta of document.querySelectorAll('textarea[data-reflect]')) {
+    ta.value = state.notes['r:' + ta.dataset.reflect] || '';
+    ta.addEventListener('input', () => { state.notes['r:' + ta.dataset.reflect] = ta.value; save(); });
+  }
+
+  // ---- questions: pick one, press Check ----
+  function showQ(q, pick) {
+    const right = Number(q.dataset.answer) === pick;
+    q.classList.remove('right', 'wrong'); q.classList.add(right ? 'right' : 'wrong');
+    q.querySelectorAll('.choice').forEach((c, i) => c.classList.toggle('picked', i === pick));
+    q.querySelector('.why').hidden = false;
+  }
+  for (const q of document.querySelectorAll('.q[data-q]')) {
+    const id = q.dataset.q, saved = state.answers[id];
+    if (Number.isInteger(saved)) { const r = q.querySelector(`input[value="${saved}"]`); if (r) r.checked = true; showQ(q, saved); }
+    q.querySelector('.check').addEventListener('click', () => {
+      const r = q.querySelector('input:checked');
+      if (!r) return;
+      const pick = Number(r.value);
+      state.answers[id] = pick; save(); showQ(q, pick);
+    });
+  }
+
+  // ---- sidebar follows the reading position ----
+  const nav = new Map([...document.querySelectorAll('[data-nav]')].map((a) => [a.dataset.nav, a]));
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) if (en.isIntersecting) { nav.forEach((a) => a.classList.remove('on')); nav.get(en.target.id)?.classList.add('on'); }
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  document.querySelectorAll('section.sec').forEach((s) => io.observe(s));
+
+  // ---- running commands on this PC (only through the local helper, and only after the PC check passed) ----
+  const H = window.__HELPER;
+  const banner = document.getElementById('helper-banner');
+  let helper = null;
+  let ready = false;
+  const call = (p, method = 'GET', body) => fetch(p, { method, headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  function say(html, cls) { if (banner) { banner.className = 'banner ' + (cls || ''); banner.innerHTML = html; } }
+
+  async function initHelper() {
+    if (!H) { say('Read-only view: you can read, answer and copy here. To <strong>run</strong> the steps, open this lesson from the workshop launcher.', 'info'); return; }
+    try { helper = await (await call('/api/state')).json(); } catch { say('The workshop helper is not answering. Start the lesson again from the launcher.', 'bad'); return; }
+    if (H.offline) say('Simulated: <strong>Run</strong> replays what a recorded run printed on a rented pod. In the downloaded skill it runs on a pod you start.', 'info');
+    ready = true;
+    if (!H.offline) say('The steps run on the <strong>rented pod</strong> in the box below, not on this PC. <button type="button" class="linkbtn" id="resetwin">Start a fresh shell</button>', 'good');
+    document.getElementById('resetwin')?.addEventListener('click', async () => { await call('/api/reset', 'POST', {}); say('A fresh shell on the pod will be used for the next command (variables from earlier steps are gone).', 'info'); });
+    for (const bar of document.querySelectorAll('.runbar[data-run]')) {
+      const runBtn = bar.querySelector('.run');
+      if (runBtn) { runBtn.hidden = false; runBtn.textContent = H.offline ? 'Run on the pod (simulated)' : 'Run on the pod'; }
+      const cw = bar.querySelector('.copyws');
+      cw.hidden = false; cw.textContent = 'Copy this command';
+      cw.addEventListener('click', async () => { const ok = await copyText(bar.querySelector('code.script').textContent); cw.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(() => { cw.textContent = 'Copy this command'; }, 1600); });
+      if (runBtn) runBtn.addEventListener('click', () => runBlock(bar));
+    }
+  }
+
+  // ---- the pod for this lesson: price, start (two presses, it costs money), remove. Same calls and classes as arshu-local-ai. ----
+  function initPod() {
+    const box = document.querySelector('.podtarget');
+    if (!box || !helper) return;
+    const role = document.body.dataset.role, count = role === 'multi' ? 2 : 1;
+    const q = (s) => box.querySelector(s);
+    const state = q('.podstate'), line = q('.podplan'), start = q('.podstart'), prices = q('.podprices');
+    let plan = null, timer = 0, armed = 0;
+    const say2 = (cls, text) => { state.className = 'macstate podstate ' + cls; state.textContent = text; };
+    const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const show = (rp) => {
+      const p = rp.pod;
+      q('.podnew').hidden = !!p; q('.podlive').hidden = !p;
+      clearTimeout(timer);
+      if (!p) return;
+      q('.podsays').textContent = p.count + 'x ' + p.gpu + ' at $' + p.perHr.toFixed(2) + ' an hour. ' + (p.ready ? 'Ready.' : 'Starting: this takes a few minutes.') + ' It costs money until you remove it; it is removed at ' + clock(p.until) + ' at the latest.'
+        + (p.count < count ? ' This lesson needs two GPUs: remove this pod first.' : '');
+      if (!p.ready) timer = setTimeout(refresh, 10000);
+    };
+    const refresh = async () => { const r = await (await call('/api/runpod')).json(); show(r); if (r.error) say2('bad', r.error); return r; };
+    // what the pod chosen on Get set up costs now
+    async function look() {
+      armed = 0; plan = null; start.disabled = true; start.textContent = 'Start a pod';
+      line.textContent = 'Looking up what would be rented...'; say2('', '');
+      const r = await (await call('/api/runpod/plan', 'POST', { role })).json();
+      if (r.error) { line.textContent = ''; return say2('bad', r.error); }
+      plan = r.plan;
+      line.textContent = plan.name + ': ' + (plan.gpuName ? (plan.count > 1 ? plan.count + ' x ' : '') + plan.gpuName + (plan.memory ? ', ' + plan.memory + ' GB' : '') + (plan.perHr ? ', $' + plan.perHr.toFixed(2) + ' an hour' : '') + ', ' : '') + 'removed after ' + plan.minutes + ' minutes.';
+      start.disabled = !!plan.problem;
+      say2(plan.problem ? 'bad' : '', plan.problem || 'Price now. Nothing is rented yet.');
+    }
+    // pods of other workshops (or none) on the same account: shown, never touched
+    async function others() {
+      const el = q('.podothers');
+      try {
+        const a = await (await call('/api/runpod/account')).json();
+        const list = (a.pods || []).filter((p) => !p.name.startsWith('edge-ai-learning-'));
+        el.hidden = !list.length;
+        el.textContent = list.length ? 'Also on your RunPod account: ' + list.map((p) => p.name + ' (started by ' + p.startedBy + ', $' + p.perHr.toFixed(2) + ' an hour)').join('; ') + '. This lesson does not use or remove it.' : '';
+      } catch { el.hidden = true; }
+    }
+    others(); setInterval(others, 30000);
+    prices.addEventListener('click', look);
+    // renting costs money: the first press says what it will cost, the second rents
+    start.addEventListener('click', async () => {
+      if (!plan || plan.problem) return;
+      if (Date.now() >= armed) { armed = Date.now() + 8000; start.textContent = 'Press again to rent: up to $' + (plan.perHr * plan.minutes / 60).toFixed(2); setTimeout(() => { if (Date.now() >= armed) start.textContent = 'Start a pod'; }, 8100); return; }
+      armed = 0; start.textContent = 'Start a pod'; start.disabled = true; say2('', 'Renting...');
+      const r = await (await call('/api/runpod/start', 'POST', { role, maxPerHr: plan.perHr })).json();
+      start.disabled = false;
+      // the offer can be gone by the time it is asked for: look again, and keep what RunPod said
+      if (r.error) { await look(); return say2('bad', r.error); }
+      say2('', ''); show(r); document.dispatchEvent(new Event('isw:podnew'));
+    });
+    const remove = async () => {
+      say2('', 'Removing...');
+      const r = await (await call('/api/runpod/remove', 'POST', {})).json();
+      if (r.error) return say2('bad', r.error);
+      show(r); await look(); say2('good', 'The pod is removed. Nothing is costing money now.');
+    };
+    q('.podremove').addEventListener('click', async () => { await remove(); document.dispatchEvent(new Event('isw:podnew')); });
+    document.addEventListener('isw:pod', async () => { await refresh(); await look(); }); // removed from the banner
+    const end = document.getElementById('podend');
+    if (end) {
+      end.hidden = false;
+      document.getElementById('podend-remove').addEventListener('click', async () => { await remove(); document.getElementById('podend-msg').textContent = state.textContent; });
+      document.getElementById('podend-keep').addEventListener('click', () => { document.getElementById('podend-msg').textContent = 'Kept. It costs money while it exists: remove it when you finish.'; });
+    }
+    refresh().then((r) => {
+      if (!r.source) return say2('bad', 'No RunPod API key: add one on Get set up.');
+      prices.disabled = false;
+      if (!r.pod) look(); else say2('', '');
+    });
+  }
+
+  // A "Do it for me" step downloads or changes things: ask once, in the page, before it runs.
+  function askFirst(bar, box) {
+    return new Promise((resolve) => {
+      let ask = bar.querySelector('.confirm');
+      if (ask) ask.remove();
+      ask = document.createElement('div'); ask.className = 'confirm';
+      const about = box.querySelector('.about');
+      ask.innerHTML = '<p></p><button type="button" class="btn go">Yes, do it</button> <button type="button" class="btn ghost no">Cancel</button>';
+      ask.querySelector('p').textContent = (about ? about.textContent : 'This runs a command on your PC.') + ' Go ahead?';
+      bar.insertBefore(ask, bar.querySelector('.preview'));
+      ask.querySelector('.go').addEventListener('click', () => { ask.remove(); resolve(true); });
+      ask.querySelector('.no').addEventListener('click', () => { ask.remove(); resolve(false); });
+    });
+  }
+
+  // A server step needs a pod that does not exist yet (or is too small): say what it costs and start it only when the learner agrees.
+  function askPod(head, gate) {
+    const q = gate.quote;
+    return new Promise((resolve) => {
+      const wrap = document.createElement('div'); wrap.className = 'confirm';
+      const p = document.createElement('p');
+      p.textContent = (gate.replace ? 'This step needs a bigger pod than the one running. The running pod would be removed, and what you set up on it is lost: the skill prepares the new one with what this module needs. ' : 'This step runs on a server, and none is running yet. ')
+        + 'Start a rented pod: ' + q.count + 'x ' + q.gpu + ', about $' + q.perHr.toFixed(2) + ' per hour. You remove it yourself when you finish (the last step of the lesson has a button, and a banner shows while it runs). The price listed here can be lower than what RunPod really charges, so it is checked once the pod exists, and the pod is removed at once if a ' + q.minutes + '-minute run would cost more than $' + q.usdCap.toFixed(2) + '.';
+      const idleRow = document.createElement('p');
+      const idleLabel = document.createElement('label'); idleLabel.textContent = 'If no step runs for ';
+      const idleInput = document.createElement('input'); idleInput.type = 'number'; idleInput.min = '5'; idleInput.max = '120'; idleInput.size = 4; idleInput.value = String(gate.idleMinutes || 30);
+      idleLabel.append(idleInput, document.createTextNode(' minutes, remove the pod automatically (you can change this; it never goes above ' + q.minutes + ' minutes in total, whatever happens). '));
+      idleRow.append(idleLabel);
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'btn go'; go.textContent = 'Yes, start the pod';
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'btn ghost no'; no.textContent = 'Cancel';
+      wrap.append(p, idleRow, go, document.createTextNode(' '), no); head.after(wrap);
+      go.addEventListener('click', async () => {
+        const idleMinutes = Math.min(120, Math.max(5, Number(idleInput.value) || 30));
+        wrap.remove(); head.className = 'out-h'; head.textContent = 'Starting the pod and signing in... usually one to three minutes.';
+        const r = await call('/api/runpod/up', 'POST', { tier: q.tier, usd: q.usdCap, replace: !!gate.replace, idleMinutes }).then((x) => x.json()).catch((e) => ({ error: e.message }));
+        if (r.error) { head.className = 'out-h bad'; head.textContent = r.error; resolve(false); } else resolve(true);
+      });
+      no.addEventListener('click', () => { wrap.remove(); head.className = 'out-h'; head.textContent = 'Cancelled. Nothing was started and nothing costs money.'; resolve(false); });
+    });
+  }
+
+  async function runBlock(bar) {
+    const id = bar.dataset.run, btn = bar.querySelector('.run'), out = bar.querySelector('.out'), pre = out.querySelector('pre'), head = out.querySelector('.out-h');
+    const box = bar.closest('.box.action');
+    if (box && !(await askFirst(bar, box))) return;
+    out.hidden = false; pre.textContent = ''; head.className = 'out-h'; head.textContent = H.offline ? 'Replaying a recorded run...' : 'Running...'; btn.disabled = true;
+    const lineEls = []; let lastWasRedraw = false;
+    const add = (text, isErr, redraw) => {
+      if (redraw && lastWasRedraw && lineEls.length) { lineEls[lineEls.length - 1].textContent = text + '\n'; return; }
+      const span = document.createElement('span'); span.className = isErr ? 'err' : ''; span.textContent = text + '\n'; pre.appendChild(span); lineEls.push(span);
+      lastWasRedraw = !!redraw; pre.scrollTop = pre.scrollHeight;
+    };
+    try {
+      const r = await call('/api/run', 'POST', { block: id, script: (window.__nvlEdited && window.__nvlEdited(id)) || undefined });
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({}));
+        head.className = 'out-h bad'; head.textContent = e.error || ('The helper refused (' + r.status + ')'); return;
+      }
+      const reader = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read(); if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i; while ((i = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line) continue;
+          const ev = JSON.parse(line);
+          if (ev.t === 'out') add(ev.s, ev.e, ev.r);
+          else if (ev.t === 'end' && H.offline) { head.className = 'out-h good'; head.textContent = 'Simulated: what a recorded run printed on ' + ev.at + '. Nothing ran on your computer. Run the downloaded skill to see your own results.'; }
+          else if (ev.t === 'end') { const secs = (ev.ms / 1000).toFixed(1); head.className = 'out-h ' + (ev.code === 0 ? 'good' : 'bad'); head.textContent = ev.code === 0 ? 'Finished OK (' + secs + ' s)' : 'Finished with a problem (code ' + ev.code + ', ' + secs + ' s): read the output above'; }
+        }
+      }
+    } catch (e) { head.className = 'out-h bad'; head.textContent = 'Lost the connection to the helper: ' + e.message; }
+    finally { btn.disabled = false; document.dispatchEvent(new Event('isw:ran')); }
+  }
+
+  // ---- the completion list that ticks itself from what ran here ----
+  function initEvidence() { document.querySelectorAll('[data-evidence]').forEach(initEvidenceBox); }
+  function initEvidenceBox(box) {
+    const nk = (i) => (box.dataset.evidence === lesson ? 'ev:' + i : 'ev:' + box.dataset.evidence + ':' + i);
+    const items = [...box.querySelectorAll('li[data-ev]')], btn = box.querySelector('.evcheck');
+    let last = null;
+    const paint = () => items.forEach((li, i) => {
+      const r = last ? last[i] : null, cb = li.querySelector('.evm input'), ic = li.querySelector('.ic'), s = li.querySelector('.evs');
+      const mine = !!state.notes[nk(i)], auto = !!(r && r.ok);
+      cb.checked = mine;
+      ic.textContent = (mine || auto) ? '\u2714' : '\u00b7'; ic.className = 'ic' + ((mine || auto) ? ' ok' : '');
+      s.textContent = auto ? '(shown by the output of the step you ran here)' : (r && r.why ? '(' + r.why + ')' : '');
+    });
+    async function refresh() {
+      if (H && helper && ready) { try { last = await (await call('/api/evidence', 'POST', { lesson: box.dataset.evidence })).json(); } catch { last = null; } }
+      paint();
+    }
+    items.forEach((li, i) => li.querySelector('.evm input').addEventListener('change', (e) => { state.notes[nk(i)] = e.target.checked; save(); paint(); }));
+    if (btn && H && helper && ready) { btn.hidden = false; btn.addEventListener('click', refresh); }
+    document.addEventListener('isw:ran', refresh);
+    refresh();
+  }
+
+  initHelper().then(() => { initPod(); initEvidence(); });
+
+  document.getElementById('reset')?.addEventListener('click', () => {
+    if (!confirm('Forget what you ticked, answered and wrote on this lesson?')) return;
+    state = { done: {}, answers: {}, notes: {} }; save(); location.reload();
+  });
+  paint();
+})();
+</script><script>(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
+ const esc = (x) => String(x).replace(/[&<>"]/g, "");
+function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
+window.addEventListener("resize", setStick); setStick();
+const pod = document.getElementById("podbar");
+async function pollPod() { if (!pod) return; let v = {}; try { v = await (await fetch("/api/runpod", { headers: hd })).json(); } catch (e) { return; }
+  let a = {}; try { if (v.source) a = await (await fetch("/api/runpod/account", { headers: hd })).json(); } catch (e) { a = {}; }
+  const others = (a.pods || []).filter((o) => !v.pod || o.id !== v.pod.id).map((o) => "Also running: " + o.name + ", started by " + o.startedBy + ", $" + o.perHr.toFixed(2) + " an hour, running " + Math.round((Date.now() - o.since) / 60000) + " min" + (Date.now() - o.since > 3600000 ? " (over an hour: is it still needed?)" : "") + ". ").join("");
+  if (!v.pod) { pod.hidden = !others; pod.textContent = others; setStick(); return; }
+  pod.hidden = false; pod.textContent = "A RunPod pod is rented by Edge AI Learning: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. " + others;
+  const x = document.createElement("button"); x.type = "button"; x.className = "btn danger"; x.textContent = "Remove the pod"; x.addEventListener("click", async () => { x.disabled = true; await fetch("/api/runpod/remove", { method: "POST", headers: hd }); await pollPod(); document.dispatchEvent(new Event("isw:pod")); }); pod.appendChild(x);
+  setStick();
+}
+pollPod(); setInterval(pollPod, 15000); document.addEventListener("isw:podnew", pollPod);
+})();</script><script>// Edit, Restore and Save beside Copy on every command. Run and Copy use the SAVED version if there is one, otherwise the original;
+// text typed but not saved never runs. Saved versions live in this browser only (localStorage), one per step, per mode (reading / helper).
+(() => {
+  const H = !!window.__HELPER && !window.__HELPER.offline, MODE = H ? 'h' : 'r';
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const key = (id) => 'nvl-edit:' + page + ':' + MODE + ':' + id;
+  const ls = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } }, del: (k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } } };
+  const saved = {};
+  window.__nvlEdited = (id) => (saved[id] == null ? null : saved[id]);
+  for (const fig of document.querySelectorAll('figure.code.cmd[data-code-id]')) {
+    const id = fig.dataset.codeId, cap = fig.querySelector('figcaption'), pre = fig.querySelector('pre'), code = pre.querySelector('code'), copy = cap.querySelector('button.copy');
+    const figOriginal = code.textContent;
+    const bar = document.querySelector('[data-run="' + id + '"], [data-bg="' + id + '"]');
+    const original = () => { const s = H && bar && bar.querySelector('code.script'); return s ? s.textContent : figOriginal; };
+    const mk = (txt, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'editbtn ' + cls; b.textContent = txt; return b; };
+    const bEdit = mk('Edit', 'ed'), bRestore = mk('Restore', 'rs'), bSave = mk('Save', 'sv');
+    bEdit.title = 'Change this command'; bRestore.title = 'Go back to the original text'; bSave.title = 'Keep your version: Run and Copy then use it';
+    const badge = document.createElement('span'); badge.className = 'editedbadge'; badge.hidden = true; badge.textContent = 'edited (saved)';
+    cap.insertBefore(badge, copy); cap.insertBefore(bEdit, copy); cap.insertBefore(bSave, copy); cap.insertBefore(bRestore, copy);
+    let area = null;
+    const refresh = () => { const has = saved[id] != null; badge.hidden = !has; bRestore.disabled = !has; bSave.disabled = !area; bEdit.textContent = area ? 'Close' : 'Edit'; code.textContent = has ? saved[id] : figOriginal; fig.classList.toggle('edited', has); };
+    const close = () => { if (area) { area.remove(); area = null; pre.hidden = false; const n = fig.querySelector('.editnote'); if (n) n.remove(); } refresh(); };
+    const stored = ls.get(key(id)); if (stored != null) saved[id] = stored;
+    bEdit.addEventListener('click', () => {
+      if (area) { close(); return; }
+      area = document.createElement('textarea'); area.className = 'editarea'; area.spellcheck = false;
+      area.value = saved[id] != null ? saved[id] : original(); area.rows = Math.min(24, Math.max(3, area.value.split('\n').length + 1));
+      const note = document.createElement('div'); note.className = 'editnote';
+      note.textContent = H && bar && bar.querySelector('code.script') ? 'This is exactly what Run will run, including the lines the page adds. Run and Copy use the saved version; text you have not saved is not used.' : 'Run and Copy use the saved version; text you have not saved is not used.';
+      pre.hidden = true; fig.insertBefore(note, pre); fig.insertBefore(area, pre); area.focus(); refresh();
+    });
+    bSave.addEventListener('click', () => {
+      if (!area) return;
+      const v = area.value.replace(/\r\n/g, '\n');
+      if (!v.trim() || v === original() || v === figOriginal) { delete saved[id]; ls.del(key(id)); } else { saved[id] = v; ls.set(key(id), v); }
+      close();
+    });
+    bRestore.addEventListener('click', () => { delete saved[id]; ls.del(key(id)); if (area) area.value = original(); close(); });
+    refresh();
+  }
+})();
+</script><script>// Parts of a lesson (for example NVIDIA / Intel / Compare) shown as tabs: only the chosen part's sections are visible, the sidebar opens
+// the same part, and the choice is remembered. A part can name steps ("needs") that must have run on this PC before it makes sense.
+(() => {
+  const tabs = [...document.querySelectorAll('.grptabs [data-tab]')];
+  if (!tabs.length) return;
+  const lesson = document.body.dataset.lesson, KEY = 'nvl-tab:' + lesson, H = window.__HELPER;
+  const secs = [...document.querySelectorAll('section.sec[data-group]')];
+  const ids = tabs.map((t) => t.dataset.tab);
+  let active = null;
+  try { active = localStorage.getItem(KEY); } catch { /* private mode */ }
+  if (!ids.includes(active)) active = ids[0];
+  const note = document.getElementById('grpnote');
+
+  async function ran(blocks) {
+    if (!H) return null;
+    try { return await (await fetch('/api/ran', { method: 'POST', headers: { 'x-helper-token': H.token, 'content-type': 'application/json' }, body: JSON.stringify({ blocks }) })).json(); } catch { return null; }
+  }
+  async function refreshNotes() {
+    for (const t of tabs) {
+      if (!t.dataset.needs) continue;
+      const needs = JSON.parse(t.dataset.needs), r = await ran(needs.map((n) => n.block));
+      const missing = r ? needs.filter((n) => !r[n.block]).map((n) => n.say) : needs.map((n) => n.say);
+      t.classList.toggle('ready', !!r && !missing.length);
+      t.dataset.missing = missing.join(' and ');
+      t.dataset.known = r ? '1' : '';
+    }
+    showNote();
+  }
+  function showNote() {
+    const t = tabs.find((x) => x.dataset.tab === active);
+    if (!note) return;
+    if (t && t.dataset.needs && t.dataset.missing) {
+      note.hidden = false;
+      note.textContent = t.dataset.known ? 'This part compares results you measure yourself. Still to run on this PC: ' + t.dataset.missing + '. The steps below tell you the same when you press Run.' : 'This part compares results measured with the workshop skill running on this PC (' + t.dataset.missing + ').';
+    } else if (t && t.dataset.hint) { note.hidden = false; note.textContent = t.dataset.hint; }
+    else note.hidden = true;
+  }
+  function apply(id) {
+    active = id;
+    try { localStorage.setItem(KEY, id); } catch { /* ignore */ }
+    for (const t of tabs) { const on = t.dataset.tab === id; t.setAttribute('aria-selected', String(on)); t.classList.toggle('on', on); }
+    for (const s of secs) s.classList.toggle('grp-off', s.dataset.group !== id);
+    for (const li of document.querySelectorAll('li.grp')) { const on = li.dataset.grp === id; li.classList.toggle('open', on); li.querySelector('.grp-h').setAttribute('aria-expanded', String(on)); }
+    document.dispatchEvent(new Event('nvl:group'));
+    showNote();
+  }
+  function fromHash() {
+    const id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
+    if (el && el.dataset.group && el.dataset.group !== active) { apply(el.dataset.group); el.scrollIntoView(); }
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => apply(t.dataset.tab)));
+  document.querySelectorAll('.grp-h').forEach((b) => b.addEventListener('click', () => apply(b.closest('li.grp').dataset.grp)));
+  window.addEventListener('hashchange', fromHash);
+  document.addEventListener('isw:ran', refreshNotes);
+  apply(active); fromHash(); refreshNotes();
+})();
+</script></body></html>

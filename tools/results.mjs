@@ -1,4 +1,4 @@
-// edge-ai-learning: serves the result pages record.mjs writes (markdown shown as HTML, GIF and MP4 as they are).
+// arshu-edge-ai: serves the result pages record.mjs writes (markdown shown as HTML, GIF and MP4 as they are).
 import fs from 'node:fs';
 import path from 'node:path';
 

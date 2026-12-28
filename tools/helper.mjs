@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // helper.mjs: the workshop's local helper. It serves the lesson pages and runs the lesson steps on the rented RunPod pod. The twin of
-// local-ai-learning's helper.mjs: the same safety rules, API route names and .local files.
+// arshu-local-ai's helper.mjs: the same safety rules, API route names and .local files.
 //
 //   node helper.mjs [--workspace <dir>] [--site <dir>] [--port 8765]
 //

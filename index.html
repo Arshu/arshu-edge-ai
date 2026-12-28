@@ -101,7 +101,7 @@
   <section>
     <h2>How to take it</h2>
     <div class="cards">
-      <div class="card"><h3>Read online</h3><p>Open the lessons in any browser and follow along. You copy the commands yourself; nothing runs for you.</p></div>
+      <div class="card"><h3>Read online</h3><p>Open the lessons in any browser. They look and behave like the skill, simulated: <strong>Run</strong> shows what a recorded run printed, and pods and servers start and stop without renting or running anything. Your own results need the skill.</p></div>
       <div class="card"><h3>With the workshop skill</h3><p>Start it with the <a href="https://launcher.arshucs.com">Arshu Launcher</a>. Every step gets a button that runs it on your rented pod.</p></div>
       <div class="card"><h3>What it costs</h3><p>The pages are free. The steps run on a <a href="https://www.runpod.io">RunPod</a> pod, which costs money for as long as it exists. The page shows the price and asks twice before it rents.</p></div>
     </div>
@@ -112,7 +112,7 @@
     <p class="note">Your AI assistant (Claude Code) installed and signed in, .NET 10, Node.js 20 or newer, the OpenSSH client and a RunPod API key. No GPU is needed on your PC. In PowerShell:</p>
     <pre class="cmd"><code>mkdir $HOME\EdgeAI -Force; cd $HOME\EdgeAI
 iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs
-dotnet run runArshuLauncher.cs -- --harness claude --skill edge-ai-learning --newterminal</code></pre>
+dotnet run runArshuLauncher.cs -- --harness claude --skill arshu-edge-ai --newterminal</code></pre>
     <p class="note">The launcher downloads the skill and opens your assistant in a terminal of its own, with the lessons beside it. To run a model on your own GPU instead, take <a href="https://localai.arshucs.com">Local AI Learning</a>.</p>
   </section>
 
@@ -129,9 +129,9 @@ dotnet run runArshuLauncher.cs -- --harness claude --skill edge-ai-learning --ne
     <h2>Part of Arshu Launcher</h2>
     <p class="note"><a href="https://launcher.arshucs.com">Arshu Launcher</a> puts your AI assistant's terminal and a shared browser side by side. This course is an <strong>Active Learning</strong> example.</p>
     <div class="cards">
-      <div class="card"><h3>Active Browsing</h3><p>Browse a site together; the page gets new options as you read. <a href="https://github.com/Arshu/arshu-hackernews">arshu-hackernews</a></p></div>
+      <div class="card"><h3>Active Browsing</h3><p>Browse a site together; the page gets new options as you read. <a href="https://hackernews.arshucs.com/">arshu-hackernews</a></p></div>
       <div class="card"><h3>Active Learning</h3><p>Hands-on lessons your assistant teaches: <a href="https://localai.arshucs.com">on your own GPU</a>, or on a server. You are here.</p></div>
-      <div class="card"><h3>Active Testing</h3><p>Run test scenarios and watch every step live, with recordings and a report. <a href="https://github.com/Arshu/arshu-launcher-verify">arshu-launcher-verify</a></p></div>
+      <div class="card"><h3>Active Testing</h3><p>Run test scenarios and watch every step live, with recordings and a report. <a href="https://launcherverify.arshucs.com/">arshu-launcher-verify</a></p></div>
     </div>
   </section>
 </main>

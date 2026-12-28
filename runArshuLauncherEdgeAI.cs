@@ -9,7 +9,7 @@ using System.Text.Json;
 
 const string Launcher = "https://raw.githubusercontent.com/Arshu/ArshuLauncher/main";
 const string EdgeAI = "https://raw.githubusercontent.com/Arshu/arshu-edge-ai/main";
-// arshu-browser comes from the launcher's repository, edge-ai-learning from this one. The workshop's files are those its skill.json lists.
+// arshu-browser comes from the launcher's repository, arshu-edge-ai from this one. The workshop's files are those its skill.json lists.
 string[] browserFiles = { "SKILL.md", "browser.mjs" };
 
 bool setupOnly = args.Contains("--setup-only");
@@ -30,11 +30,11 @@ using (var web = new HttpClient())
         // the launcher is its one source file
         await Get($"{Launcher}/csharp/Tools/ArshuLauncher/runArshuLauncher.cs", "runArshuLauncher.cs");
         foreach (string f in browserFiles) await Get($"{Launcher}/skills/arshu-browser/{f}", "skills", "arshu-browser", f);
-        const string skill = "skills/edge-ai-learning";
-        await Get($"{EdgeAI}/{skill}/skill.json", "skills", "edge-ai-learning", "skill.json");
-        using var list = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "skills", "edge-ai-learning", "skill.json")));
+        const string skill = "skills/arshu-edge-ai";
+        await Get($"{EdgeAI}/{skill}/skill.json", "skills", "arshu-edge-ai", "skill.json");
+        using var list = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "skills", "arshu-edge-ai", "skill.json")));
         foreach (var f in list.RootElement.GetProperty("files").EnumerateObject())
-            await Get($"{EdgeAI}/{skill}/{f.Name}", f.Name.Split('/').Prepend("edge-ai-learning").Prepend("skills").ToArray());
+            await Get($"{EdgeAI}/{skill}/{f.Name}", f.Name.Split('/').Prepend("arshu-edge-ai").Prepend("skills").ToArray());
     }
     catch (HttpRequestException e) { Console.Error.WriteLine("the download failed: " + e.Message); return 1; }
 }
@@ -47,7 +47,7 @@ if (!File.Exists(config))
           "DefaultPosition": "left:right",
           "DefaultRatio": "1:2",
           "DefaultBrowser": "",
-          "Skills": { "edge-ai-learning": "skills/edge-ai-learning/SKILL.md" }
+          "Skills": { "arshu-edge-ai": "skills/arshu-edge-ai/SKILL.md" }
         }
 
         """);
@@ -55,7 +55,7 @@ Console.WriteLine("Folder: " + dir);
 if (setupOnly) return 0;
 
 var run = new ProcessStartInfo("dotnet") { WorkingDirectory = dir };
-foreach (string a in new[] { "run", "runArshuLauncher.cs", "--", "--harness", harness, "--skill", "edge-ai-learning" }) run.ArgumentList.Add(a);
+foreach (string a in new[] { "run", "runArshuLauncher.cs", "--", "--harness", harness, "--skill", "arshu-edge-ai" }) run.ArgumentList.Add(a);
 // Run from inside an assistant session (or any program whose input is no console) the launcher refuses --skill: open a terminal of its own.
 if (InsideAssistant()) run.ArgumentList.Add("--newterminal");
 using var launched = Process.Start(run)!;

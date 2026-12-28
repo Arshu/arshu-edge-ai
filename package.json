@@ -1,5 +1,5 @@
 {
-  "name": "edge-ai-learning",
+  "name": "arshu-edge-ai",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,8 @@
     "build": "node build/build.mjs",
     "verify": "node build/build.mjs --verify",
     "stamp": "node build/build.mjs --stamp",
-    "skill": "node build/skill.mjs"
+    "skill": "node build/skill.mjs",
+    "capture": "node build/capture.mjs"
   },
   "license": "0BSD",
   "dependencies": {
