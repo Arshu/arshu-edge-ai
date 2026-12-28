@@ -204,11 +204,10 @@ body.menu .ui h2.ui-title{margin:0}
 <div class="banner" id="helper-banner">Lesson text. Run buttons appear when the workshop helper is running on your PC.</div></header>
 <div class="ui mactarget podtarget">
 <h2 class="ui-title">The pod for this lesson</h2>
-<p class="ui-sub">The steps run on a rented RunPod pod with one GPU. Which GPU is offered, and the model, are set on <a href="setup.html#pods">Get set up</a>.</p>
-<div class="podnew"><div class="fields">
-<label class="field w6">GPU and price an hour<select class="podgpu" disabled><option>Look at the price first</option></select></label>
-<label class="field w3">Remove it after<select class="podmin"><option value="30">30 minutes</option><option value="60" selected>60 minutes</option><option value="120">2 hours</option></select></label>
-</div><div class="actions"><button type="button" class="btn alt podprices" disabled>Look at prices</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
+<p class="ui-sub">The steps run on a rented RunPod pod with one GPU. Which pod is rented, and the model, are set on <a href="setup.html#pods">Get set up</a>.</p>
+<div class="podnew"><p class="podplan"></p>
+<p class="ui-sub">Choose another pod on <a href="setup.html#pods">Get set up</a>.</p>
+<div class="actions"><button type="button" class="btn alt podprices" disabled>Look again</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
 <div class="podlive" hidden><p class="podsays"></p><div class="actions"><button type="button" class="btn danger podremove">Remove the pod</button></div></div>
 <p class="macstate podstate" role="status">Renting and running work only with the workshop skill running.</p></div>
 
@@ -928,11 +927,10 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader
     if (!box || !helper) return;
     const role = document.body.dataset.role, count = role === 'multi' ? 2 : 1;
     const q = (s) => box.querySelector(s);
-    const state = q('.podstate'), gpu = q('.podgpu'), start = q('.podstart'), prices = q('.podprices');
-    let offers = [], timer = 0, armed = 0;
+    const state = q('.podstate'), line = q('.podplan'), start = q('.podstart'), prices = q('.podprices');
+    let plan = null, timer = 0, armed = 0;
     const say2 = (cls, text) => { state.className = 'macstate podstate ' + cls; state.textContent = text; };
     const clock = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const option = (o) => { const el = document.createElement('option'); el.value = o.id; el.textContent = o.count + 'x ' + o.name + ', ' + o.memory + ' GB: $' + o.perHr.toFixed(2); return el; };
     const show = (rp) => {
       const p = rp.pod;
       q('.podnew').hidden = !!p; q('.podlive').hidden = !p;
@@ -943,38 +941,34 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader
       if (!p.ready) timer = setTimeout(refresh, 10000);
     };
     const refresh = async () => { const r = await (await call('/api/runpod')).json(); show(r); if (r.error) say2('bad', r.error); return r; };
-    const fill = (list, pick) => { offers = list; gpu.textContent = ''; for (const o of list) gpu.append(option(o)); if (pick) gpu.value = pick; gpu.disabled = !list.length; start.disabled = !list.length; start.textContent = 'Start a pod'; armed = 0; };
-    // the pod chosen on Get set up, at today's price
-    async function chosen() {
-      say2('', 'Asking RunPod for the price...');
-      const r = await (await call('/api/runpod/quote', 'POST', { role })).json();
-      if (r.error) { fill([]); return say2('bad', r.error); }
-      fill([r.offer]); say2('', 'Price now. Nothing is rented yet.');
+    // what the pod chosen on Get set up costs now
+    async function look() {
+      armed = 0; plan = null; start.disabled = true; start.textContent = 'Start a pod';
+      line.textContent = 'Looking up what would be rented...'; say2('', '');
+      const r = await (await call('/api/runpod/plan', 'POST', { role })).json();
+      if (r.error) { line.textContent = ''; return say2('bad', r.error); }
+      plan = r.plan;
+      line.textContent = plan.name + ': ' + (plan.gpuName ? (plan.count > 1 ? plan.count + ' x ' : '') + plan.gpuName + (plan.memory ? ', ' + plan.memory + ' GB' : '') + (plan.perHr ? ', $' + plan.perHr.toFixed(2) + ' an hour' : '') + ', ' : '') + 'removed after ' + plan.minutes + ' minutes.';
+      start.disabled = !!plan.problem;
+      say2(plan.problem ? 'bad' : '', plan.problem || 'Price now. Nothing is rented yet.');
     }
-    prices.addEventListener('click', async () => {
-      say2('', 'Asking RunPod...');
-      const keep = gpu.value, r = await (await call('/api/runpod/offers', 'POST', { role })).json();
-      if (r.error) return say2('bad', r.error);
-      fill(r.offers, r.offers.some((o) => o.id === keep) ? keep : '');
-      say2('', r.offers.length ? 'Prices now. Nothing is rented yet.' : 'No suitable GPU is free right now. Try again later.');
-    });
+    prices.addEventListener('click', look);
+    // renting costs money: the first press says what it will cost, the second rents
     start.addEventListener('click', async () => {
-      const o = offers.find((x) => x.id === gpu.value), minutes = Number(q('.podmin').value);
-      if (!o) return;
-      if (Date.now() >= armed) { armed = Date.now() + 8000; start.textContent = 'Press again to rent: up to $' + (o.perHr * minutes / 60).toFixed(2); setTimeout(() => { if (Date.now() >= armed) start.textContent = 'Start a pod'; }, 8100); return; }
+      if (!plan || plan.problem) return;
+      if (Date.now() >= armed) { armed = Date.now() + 8000; start.textContent = 'Press again to rent: up to $' + (plan.perHr * plan.minutes / 60).toFixed(2); setTimeout(() => { if (Date.now() >= armed) start.textContent = 'Start a pod'; }, 8100); return; }
       armed = 0; start.textContent = 'Start a pod'; start.disabled = true; say2('', 'Renting...');
-      const r = await (await call('/api/runpod/start', 'POST', { role, gpu: o.id, minutes, maxPerHr: o.perHr })).json();
+      const r = await (await call('/api/runpod/start', 'POST', { role, maxPerHr: plan.perHr })).json();
       start.disabled = false;
-      // the offer can be gone by the time it is asked for: show today's offer again, with what RunPod said
-      if (r.error) { await chosen(); return say2('bad', r.error); }
+      // the offer can be gone by the time it is asked for: look again, and keep what RunPod said
+      if (r.error) { await look(); return say2('bad', r.error); }
       say2('', ''); show(r);
     });
-    for (const s of [gpu, q('.podmin')]) s.addEventListener('change', () => { armed = 0; start.textContent = 'Start a pod'; });
     const remove = async () => {
       say2('', 'Removing...');
       const r = await (await call('/api/runpod/remove', 'POST', {})).json();
       if (r.error) return say2('bad', r.error);
-      say2('good', 'The pod is removed. Nothing is costing money now.'); show(r);
+      show(r); await look(); say2('good', 'The pod is removed. Nothing is costing money now.');
     };
     q('.podremove').addEventListener('click', remove);
     const end = document.getElementById('podend');
@@ -986,7 +980,7 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader
     refresh().then((r) => {
       if (!r.source) return say2('bad', 'No RunPod API key: add one on Get set up.');
       prices.disabled = false;
-      if (!r.pod) chosen(); else say2('', '');
+      if (!r.pod) look(); else say2('', '');
     });
   }
 

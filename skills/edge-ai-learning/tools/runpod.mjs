@@ -3,6 +3,7 @@
 // workshop are ever removed. The API key is the RUNPOD_API_KEY variable, or one added on the Get set up page (kept in .local, never shown).
 //
 //   node runpod.mjs reap <.local folder> <pod id> <epoch seconds>     (started by the helper: removes that pod at that time)
+import { planPod } from './pods.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,15 +12,6 @@ import { fileURLToPath } from 'node:url';
 const API = 'https://api.runpod.io/v2';
 const PREFIX = 'edge-ai-learning-';
 const IMAGE = 'runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404';
-const MINUTES = [30, 60, 120];
-// The pods offered on Get set up. 'auto' is the cheapest GPU on offer with enough memory. A role is what a lesson needs: one GPU, or two.
-export const ROLES = { single: { count: 1, title: 'Modules 1, 2, 3 and 5 (one GPU)' }, multi: { count: 2, title: 'Module 4 (two GPUs)' } };
-const BUILT_IN = [
-  { id: 'auto', name: 'Recommended', about: 'The cheapest GPU on offer with enough memory for the chosen model.' },
-  { id: 'NVIDIA RTX A4000', name: 'RTX A4000', about: '16 GB.' },
-  { id: 'NVIDIA RTX A5000', name: 'RTX A5000', about: '24 GB.' },
-  { id: 'NVIDIA GeForce RTX 4090', name: 'RTX 4090', about: '24 GB, faster.' },
-];
 
 export class RunPod {
   constructor(localDir, book) { this.dir = localDir; this.file = path.join(localDir, 'runpod.json'); this.book = book; this.fromUser = undefined; }
@@ -74,59 +66,31 @@ export class RunPod {
     return p.conn;
   }
 
-  /** NVIDIA GPUs that can be rented now with a new enough CUDA, cheapest first; the price is for all `count` GPUs. Rents nothing. */
-  async offers(minGb = 8, count = 1) {
+  /** NVIDIA GPUs that can be rented now with a new enough CUDA, cheapest first; the price is for one. Rents nothing. */
+  async offers() {
     const all = (await this.api('GET', '/catalog/gpus?include=AVAILABILITY&product=POD')).gpus || [];
-    return all.filter((g) => g.manufacturer === 'NVIDIA' && g.secure && g.price?.secure > 0 && g.availability !== 'NONE' && g.memory >= Math.max(8, minGb)
+    return all.filter((g) => g.manufacturer === 'NVIDIA' && g.secure && g.price?.secure > 0 && g.availability !== 'NONE' && g.memory >= 8
       && (g.cudaVersions || []).some((c) => c.available && parseFloat(c.version) >= 12.8))
-      .sort((a, b) => a.price.secure - b.price.secure).map((g) => ({ id: g.id, name: g.name, memory: g.memory, count, perHr: g.price.secure * count }));
+      .sort((a, b) => a.price.secure - b.price.secure).map((g) => ({ id: g.id, name: g.name, memory: g.memory, perHr: g.price.secure }));
   }
 
-  // ---- the pods of Get set up: the built-in ones, the learner's own ones, and the choice for each role (kept in runpod.json) ----
-  pods() {
-    const d = this.load(), list = [...BUILT_IN, ...(d.own || []).map((o) => ({ ...o, own: true, about: `${o.memory} GB, added by you.` }))];
-    const chosen = Object.fromEntries(Object.keys(ROLES).map((r) => [r, list.some((p) => p.id === d.choice?.[r]) ? d.choice[r] : 'auto']));
-    return { roles: ROLES, pods: list, chosen, maxPerHr: d.maxPerHr || 0 };
-  }
-  choosePod(role, id) {
-    if (!ROLES[role] || !this.pods().pods.some((p) => p.id === id)) throw new Error('Choose one of the listed pods.');
-    const d = this.load(); this.save({ ...d, choice: { ...d.choice, [role]: id } });
-  }
-  /** Adds a GPU from RunPod's own list, so its name never has to be typed. */
-  async addPod(id) {
-    const g = (await this.offers()).find((o) => o.id === id);
-    if (!g) throw new Error('Choose a GPU from the list.');
-    if (this.pods().pods.some((p) => p.id === id)) throw new Error(`${g.name} is already in the list.`);
-    const d = this.load(); this.save({ ...d, own: [...(d.own || []), { id, name: g.name, memory: g.memory }] });
-  }
-  removePod(id) { const d = this.load(); this.save({ ...d, own: (d.own || []).filter((o) => o.id !== id) }); }
-  /** The most to pay per hour for a pod, 0 for no limit of one's own. */
-  setMaxPerHr(v) { const n = Number(v) || 0; if (n < 0 || n > 50) throw new Error('Give a price per hour in dollars, or leave it empty.'); this.save({ ...this.load(), maxPerHr: n }); }
-  /** What would be rented for a role now. Never another GPU than the chosen one: it says so instead. */
-  async quote(role, minGb = 8) {
-    const { chosen, maxPerHr } = this.pods(), id = chosen[role], count = ROLES[role].count;
-    const offers = await this.offers(minGb, count);
-    const offer = id === 'auto' ? offers[0] : offers.find((o) => o.id === id);
-    if (!offer) throw new Error(id === 'auto' ? `No NVIDIA GPU with ${minGb} GB is on offer right now.` : `The chosen GPU is not on offer right now (or has less than ${minGb} GB). Choose another on Get set up.`);
-    if (maxPerHr && offer.perHr > maxPerHr + 0.001) throw new Error(`${count}x ${offer.name} is $${offer.perHr.toFixed(2)} an hour, above your limit of $${maxPerHr.toFixed(2)} (Get set up).`);
-    return offer;
-  }
+  /** What Start a pod would rent now for this kind of lesson, for the pod chosen on Get set up and this model. Rents nothing. */
+  async plan(role, model) { return planPod(this.dir, role, await this.offers(), model); }
 
-  /** Rents one pod. The caller has shown the price and the learner has confirmed. */
-  async start({ gpu, minutes, maxPerHr, minGb, modelGb = 0, count = 1 }) {
+  /** Rents one pod. The caller has shown the price (maxPerHr) and the learner has confirmed. */
+  async start({ role, model, maxPerHr }) {
     if (this.load().pod) throw new Error('A pod is already running. Remove it first.');
-    if (!MINUTES.includes(minutes)) throw new Error('Choose how long the pod may live.');
-    const offer = (await this.offers(minGb, count)).find((o) => o.id === gpu);
-    if (!offer) throw new Error('That GPU is not available any more. Look at the prices again.');
-    if (!(offer.perHr <= maxPerHr + 0.001)) throw new Error(`The price is now $${offer.perHr.toFixed(2)} an hour. Look at the prices again.`);
+    const plan = await this.plan(role, model);
+    if (plan.problem) throw new Error(plan.problem);
+    if (!(plan.perHr <= maxPerHr + 0.001)) throw new Error(`The price is now $${plan.perHr.toFixed(2)} an hour. Look at it again.`);
     const left = await this.mine();
     if (left.length) throw new Error(`A pod of this workshop already exists on the account (${left.map((x) => x.id).join(', ')}). Press Remove the pod first.`);
     const publicKey = this.book.makeKey();
     fs.rmSync(path.join(this.dir, 'pod_known_hosts'), { force: true });
-    const until = Date.now() + minutes * 60000;
-    const pod = await this.api('POST', '/pods', { name: `${PREFIX}${until.toString(36)}`, image: IMAGE, cloud: 'SECURE', gpu: { id: gpu, count, minCudaVersion: '12.8' }, ports: ['22/tcp'], env: { PUBLIC_KEY: publicKey }, disk: Math.max(60, Math.ceil(modelGb) + 40) });
+    const until = Date.now() + plan.minutes * 60000;
+    const pod = await this.api('POST', '/pods', { name: `${PREFIX}${until.toString(36)}`, image: IMAGE, cloud: 'SECURE', gpu: { id: plan.gpu, count: plan.count, minCudaVersion: '12.8' }, ports: ['22/tcp'], env: { PUBLIC_KEY: publicKey }, disk: Math.max(60, Math.ceil(model.bytes / 2 ** 30) + 40) });
     // saved at once, so it can be removed whatever happens next
-    this.save({ ...this.load(), pod: { id: pod.id, gpu: offer.name, count, perHr: offer.perHr, until } });
+    this.save({ ...this.load(), pod: { id: pod.id, gpu: plan.gpuName, count: plan.count, perHr: plan.perHr, until } });
     spawn(process.execPath, [fileURLToPath(import.meta.url), 'reap', this.dir, pod.id, String(Math.floor(until / 1000))], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
     return this.view();
   }

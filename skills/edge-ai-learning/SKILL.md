@@ -22,7 +22,7 @@ The **Walkthrough** page records the introduction and Get set up, or runs the ve
 
 ## The workshop in one paragraph
 
-Module 1 meets the server, 2 serves a model with vLLM, 3 measures it, 4 compares one and two GPUs, 5 puts a router and a tool-using agent in front. All run on a rented RunPod pod with NVIDIA GPUs (Module 4 needs two). **Get set up** holds the RunPod key, the model (and the small second model of Module 5), the pod to offer for one-GPU and two-GPU lessons, and computers over SSH, which no lesson uses yet. At the top of each lesson the learner looks at the price, starts a pod and removes it. Before the first step of a module on a pod, the helper installs what the earlier modules would have.
+Module 1 meets the server, 2 serves a model with vLLM, 3 measures it, 4 compares one and two GPUs, 5 puts a router and a tool-using agent in front. All run on a rented RunPod pod with NVIDIA GPUs (Module 4 needs two). **Get set up** holds the RunPod key, the model (and the small second model of Module 5), the pod to rent for one-GPU and two-GPU lessons (the cheapest that fits, or saved pods of the learner's own with a GPU, count, lifetime and price limit), and computers over SSH, which no lesson uses yet. At the top of each lesson the learner looks at the price, starts a pod and removes it. Before the first step of a module on a pod, the helper installs what the earlier modules would have.
 
 ## Rules
 

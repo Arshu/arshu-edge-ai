@@ -17,7 +17,8 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SshBook, BashShell } from './ssh.mjs';
-import { RunPod, ROLES } from './runpod.mjs';
+import { RunPod } from './runpod.mjs';
+import { ROLES, loadPods, choosePod, setMinutes, addPod, removePod } from './pods.mjs';
 import { allModels, addModel, removeModel, chosenModel, smallModel, chooseModel, withModel } from './models.mjs';
 import { prepareScript } from './prepare.mjs';
 import { resultFile } from './results.mjs';
@@ -115,7 +116,6 @@ function lessonTabs() {
 }
 
 const modelView = () => ({ chosen: chosenModel(LOCAL).id, small: smallModel(LOCAL).id, models: allModels(LOCAL) });
-const minGb = () => chosenModel(LOCAL).podGb;
 
 async function api(req, res, port) {
   if (!sameOrigin(req, port)) return send(res, 403, { error: 'This page is not allowed to call the helper.' });
@@ -152,13 +152,13 @@ async function api(req, res, port) {
     if (post) {
       try {
         const body = await readBody(req);
-        if (body.add) await runpod.addPod(String(body.add));
-        else if (body.remove) runpod.removePod(String(body.remove));
-        else if (body.maxPerHr !== undefined) runpod.setMaxPerHr(body.maxPerHr);
-        else runpod.choosePod(String(body.role), String(body.id));
+        if (body.add) addPod(LOCAL, body.add);
+        else if (body.remove) removePod(LOCAL, String(body.remove));
+        else if (body.minutes) setMinutes(LOCAL, Number(body.minutes));
+        else choosePod(LOCAL, String(body.role), String(body.id));
       } catch (e) { return send(res, 400, { error: e.message }); }
     }
-    return send(res, 200, runpod.pods());
+    return send(res, 200, loadPods(LOCAL));
   }
   if (url === '/api/ssh' && !post) return send(res, 200, book.view());
   if (post && (url === '/api/ssh/connect' || url === '/api/ssh/remove')) {
@@ -173,9 +173,9 @@ async function api(req, res, port) {
       const body = await readBody(req), role = ROLES[body.role] ? body.role : 'single';
       if (url === '/api/runpod/key') return send(res, 200, await runpod.setKey(body.key));
       if (url === '/api/runpod/forget') return send(res, 200, runpod.forgetKey());
-      if (url === '/api/runpod/offers') return send(res, 200, { offers: await runpod.offers(body.all ? 8 : minGb(), ROLES[role].count) });
-      if (url === '/api/runpod/quote') return send(res, 200, { offer: await runpod.quote(role, minGb()) });
-      if (url === '/api/runpod/start') return send(res, 200, await runpod.start({ gpu: String(body.gpu), count: ROLES[role].count, minutes: Number(body.minutes), maxPerHr: Number(body.maxPerHr), minGb: minGb(), modelGb: chosenModel(LOCAL).bytes / 2 ** 30 }));
+      if (url === '/api/runpod/offers') return send(res, 200, { offers: await runpod.offers() });
+      if (url === '/api/runpod/plan') return send(res, 200, { plan: await runpod.plan(role, chosenModel(LOCAL)) });
+      if (url === '/api/runpod/start') return send(res, 200, await runpod.start({ role, model: chosenModel(LOCAL), maxPerHr: Number(body.maxPerHr) }));
       if (url === '/api/runpod/remove') { drop(); return send(res, 200, await runpod.remove()); }
     } catch (e) { return send(res, 400, { error: e.message }); }
   }

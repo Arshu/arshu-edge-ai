@@ -28,16 +28,29 @@ The recordings show the pages being read and checked, and every lesson step of M
 
 The workshop in the shared browser: the Introduction, then Get set up, where the model and the pod to rent are chosen. The skill records this itself. (12 s, 1.6 MB)
 
+## What is in this repository
+
+| Path | What |
+|---|---|
+| `content/` | the lesson text of Modules 1 to 5 (original, written for this project) |
+| `enhance/` | predictions, explanations, warnings, questions, and which steps can run |
+| `build/` | the builder (`build.mjs`), page scripts and styles, and the data files `lessons.json`, `about.json`, `event.json` |
+| `tools/` | the local helper (`helper.mjs`), RunPod, saved pods, SSH, models and the recorder |
+| `skills/edge-ai-learning/` | the skill the launcher starts |
+| `runArshuLauncherEdgeAI.cs` (`.bat`, `.sh`, `.command`) | the start scripts: they download the launcher and the published skill and start it |
+| `site/` | the generated pages |
+| `index.html`, `CNAME`, `.nojekyll` | the website's landing page (GitHub Pages, <https://edgeai.arshucs.com>) |
+
 ## Use
 
 Needs Node.js 20 or newer, the OpenSSH client, .NET 10, a RunPod API key (`RUNPOD_API_KEY`, or added on Get set up) and an AI
 assistant. Run `runArshuLauncherEdgeAI.bat` (Windows), `runArshuLauncherEdgeAI.command` (Mac) or `sh runArshuLauncherEdgeAI.sh`.
 
-1. **Get set up:** the key, the model, the pod to offer, and (for later) computers over SSH.
+1. **Get set up:** the key, the model, the pod to rent, and (for later) computers over SSH.
 2. **A lesson:** look at the price, press Start a pod twice, run the steps, remove the pod.
 3. **Walkthrough:** records the pages and checks them. It never rents; on a pod you already have running it also runs the lesson steps.
 
-## Development
+For development:
 
 ```
 npm install

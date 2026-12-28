@@ -265,11 +265,10 @@ function podBox(lesson) {
   const two = lesson.pod === 'multi';
   return `<div class="ui mactarget podtarget">
 <h2 class="ui-title">The pod for this lesson</h2>
-<p class="ui-sub">The steps run on a rented RunPod pod with ${two ? 'two GPUs' : 'one GPU'}. Which GPU is offered, and the model, are set on <a href="setup.html#pods">Get set up</a>.</p>
-<div class="podnew"><div class="fields">
-<label class="field w6">GPU and price an hour<select class="podgpu" disabled><option>Look at the price first</option></select></label>
-<label class="field w3">Remove it after<select class="podmin"><option value="30">30 minutes</option><option value="60" selected>60 minutes</option><option value="120">2 hours</option></select></label>
-</div><div class="actions"><button type="button" class="btn alt podprices" disabled>Look at prices</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
+<p class="ui-sub">The steps run on a rented RunPod pod with ${two ? 'two GPUs' : 'one GPU'}. Which pod is rented, and the model, are set on <a href="setup.html#pods">Get set up</a>.</p>
+<div class="podnew"><p class="podplan"></p>
+<p class="ui-sub">Choose another pod on <a href="setup.html#pods">Get set up</a>.</p>
+<div class="actions"><button type="button" class="btn alt podprices" disabled>Look again</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
 <div class="podlive" hidden><p class="podsays"></p><div class="actions"><button type="button" class="btn danger podremove">Remove the pod</button></div></div>
 <p class="macstate podstate" role="status">Renting and running work only with the workshop skill running.</p></div>`;
 }
@@ -403,14 +402,20 @@ function setupPage(about, index, css) {
 <p class="macstate modelstate" role="status"></p>
 </section>
 <section id="pods" class="ui" hidden>
-<h2 class="ui-title">Which pod?</h2>
-<p class="ui-sub">The GPU a lesson offers to rent. Choosing rents nothing: each pod shows its price again and asks before it starts. If the chosen GPU is not on offer, the lesson says so and never picks another.</p>
+<h2 class="ui-title">Which RunPod pod?</h2>
+<p class="ui-sub">What Start a pod on a lesson rents. Nothing is rented on this page. If your pod's GPU is not free, or costs more than your limit, nothing is rented: it is never swapped for another.</p>
 <span class="ui-label">Modules 1, 2, 3 and 5 (one GPU)</span><div class="rows podlist" data-role="single"></div>
 <span class="ui-label">Module 4 (two GPUs)</span><div class="rows podlist" data-role="multi"></div>
-<div class="fields"><label class="field w6">Add your own, from RunPod's list<select class="podadd" disabled><option>Add an API key below first</option></select></label>
-<label class="field w3">Most to pay an hour ($)<input type="number" class="podmax" min="0" max="50" step="0.05" placeholder="no limit"></label></div>
-<div class="actions"><button type="button" class="btn alt podaddbtn" disabled>Add the pod</button></div>
-<p class="macstate podsetstate" role="status"></p>
+<form class="podadd" autocomplete="off"><span class="ui-label">Add your own</span>
+<div class="fields">
+<label class="field w4">Name<input type="text" name="name" maxlength="40" spellcheck="false" placeholder="Big one"></label>
+<label class="field w6">GPU, memory and price an hour<select name="gpu" disabled><option value="">Needs a RunPod key</option></select></label>
+<label class="field w3">How many<select name="count"><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
+<label class="field w3">Remove it after<select name="minutes"><option value="30">30 minutes</option><option value="60" selected>60 minutes</option><option value="120">2 hours</option></select></label>
+<label class="field w4">Most to pay an hour, $<input type="number" name="maxPerHr" min="0.05" max="200" step="0.01"></label>
+</div>
+<div class="actions"><button type="submit" class="btn alt">Add the pod</button></div></form>
+<p class="macstate podsstate" role="status"></p>
 </section>
 <section id="runpod" class="ui" hidden>
 <h2 class="ui-title">RunPod</h2>
