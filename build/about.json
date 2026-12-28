@@ -1,0 +1,54 @@
+{
+  "note": "What the introduction page says. Only facts given by the project owner are filled in; an empty value is not shown. Nothing is guessed.",
+  "status": "published",
+  "published": true,
+  "skillRepo": "https://github.com/Arshu/EdgeAI",
+  "skillsRemote": "https://raw.githubusercontent.com/Arshu/EdgeAI/main/skills",
+  "statusText": "",
+  "skillName": "edge-ai-learning",
+  "workshop": {
+    "title": "Edge AI Learning",
+    "subtitle": "Serve, benchmark and route language models on a rented GPU server, step by step",
+    "sourceRepo": "malcolmchanhaoxian/Intel-SG-Workshop-2026",
+    "repoUrl": "https://github.com/malcolmchanhaoxian/Intel-SG-Workshop-2026",
+    "repoLabel": "Reference",
+    "repoNote": "the Intel SG AI Workshop 2026 by Chan, Malcolm Hao Xian, which this path follows in outline. This tool has its own text"
+  },
+  "owner": {
+    "name": "Sridharan Srinivasan",
+    "role": "Author",
+    "organisation": "",
+    "github": "",
+    "profileUrl": ""
+  },
+  "edition": {
+    "title": "Hands-on, self-paced",
+    "text": "A personal, hands-on learning path. Every lesson is written for this project, explains why each step exists, asks you to predict before you run, and checks what you learned. With the skill running on your PC, the steps can be run for you, one at a time, inside one workspace folder."
+  },
+  "overview": {
+    "text": "You look at a GPU server, serve a model on it through an OpenAI-compatible API, measure how throughput changes with concurrency and with a second GPU, and put a router and an AI agent in front of it. Each step is a command you run and a result you check.",
+    "modules": []
+  },
+  "preparation": [
+    {
+      "id": "runpod",
+      "title": "A RunPod account and API key",
+      "text": "The lessons run on a GPU pod rented from RunPod. It costs money for as long as it exists; each pod shows its price and asks before it starts. NVIDIA GPUs only for now."
+    },
+    {
+      "id": "pc",
+      "title": "On your PC",
+      "text": "Node.js 20 or newer and the OpenSSH client (Windows 11 has it). No GPU is needed on your PC."
+    },
+    {
+      "id": "local",
+      "title": "Running a model on your own GPU",
+      "text": "That is the Local AI Learning workshop (localai.arshucs.com); this one starts at a GPU server."
+    }
+  ],
+  "legal": "An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation; other names and brands may be claimed as the property of others. The lesson text is original, written for this project from the public documentation of the tools it uses;",
+  "launcher": {
+    "repo": "https://github.com/Arshu/ArshuLauncher",
+    "source": "https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "source": {
+    "kind": "local",
+    "dir": "../content",
+    "repo": "",
+    "note": "The lesson text is written for this project and lives in content/ in this repository. There is no external text to pin."
+  },
+  "title": "Edge AI Learning",
+  "eyebrow": "Edge AI Learning",
+  "sourceLabel": "Lesson text",
+  "footer": "The lesson text is original, written for this project from the public documentation of vLLM, LiteLLM and the GPU vendors' tools. Predictions, explanations, warnings and questions are part of the lessons.",
+  "lessons": [
+    {
+      "id": "module-1",
+      "title": "Module 1: Meet your GPU server",
+      "short": "Your server",
+      "file": "01-your-server.md",
+      "enhance": "../enhance/module-1.json",
+      "runsOn": "a rented RunPod pod",
+      "minutes": 15,
+      "minutesNote": "estimate",
+      "outcome": "You can identify a GPU server, check its resources and prepare a clean Python environment that sees the GPU.",
+      "podAfter": "Remove it now unless you go straight on to another lesson.",
+      "pod": "single"
+    },
+    {
+      "id": "module-2",
+      "title": "Module 2: Serve a model with vLLM",
+      "short": "Serve with vLLM",
+      "file": "02-serve-with-vllm.md",
+      "enhance": "../enhance/module-2.json",
+      "runsOn": "a rented RunPod pod",
+      "minutes": 25,
+      "minutesNote": "estimate",
+      "outcome": "You can start vLLM, call it through the standard chat API and stop it cleanly.",
+      "podAfter": "Remove it now unless you go straight on to another lesson.",
+      "pod": "single"
+    },
+    {
+      "id": "module-3",
+      "title": "Module 3: Measure the server",
+      "short": "Measure",
+      "file": "03-measure-the-server.md",
+      "enhance": "../enhance/module-3.json",
+      "runsOn": "a rented RunPod pod",
+      "minutes": 25,
+      "minutesNote": "estimate",
+      "outcome": "You can load a model server, read prompt speed, generation speed and time to first response, and see what the GPU did.",
+      "podAfter": "Remove it now unless you go straight on to another lesson.",
+      "pod": "single"
+    },
+    {
+      "id": "module-4",
+      "title": "Module 4: One GPU or two?",
+      "short": "One GPU or two",
+      "file": "04-two-gpus.md",
+      "enhance": "../enhance/module-4.json",
+      "runsOn": "a rented RunPod pod with two GPUs",
+      "minutes": 30,
+      "minutesNote": "estimate",
+      "outcome": "You can run the same test on one GPU and on two with tensor parallelism, and say what the second GPU bought.",
+      "podAfter": "Remove it now unless you go straight on to another lesson.",
+      "pod": "multi"
+    },
+    {
+      "id": "module-5",
+      "title": "Module 5: Put a router and an agent in front",
+      "short": "Router and agent",
+      "file": "05-route-and-agent.md",
+      "enhance": "../enhance/module-5.json",
+      "runsOn": "a rented RunPod pod",
+      "minutes": 30,
+      "minutesNote": "estimate",
+      "outcome": "You can route requests across two models, survive one going down, and run a small tool-using agent.",
+      "podAfter": "Remove it now unless you go straight on to another lesson.",
+      "pod": "single"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "edge-ai-learning",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Serve, benchmark and route language models on a rented NVIDIA GPU pod, as a skill for the Arshu Launcher.",
+  "scripts": {
+    "build": "node build/build.mjs",
+    "verify": "node build/build.mjs --verify",
+    "stamp": "node build/build.mjs --stamp",
+    "skill": "node build/skill.mjs"
+  },
+  "license": "0BSD",
+  "dependencies": {
+    "marked": "18.3.0"
+  }
+}

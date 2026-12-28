@@ -1,0 +1,62 @@
+# local state: PC check result, saved logins, helper session, run scripts
+.local/
+**/.local/
+
+# build dependencies
+node_modules/
+
+# the lab folder (models, programs, anything a lesson creates) and large files
+lab/
+*.gguf
+*.zip
+*.exe
+*.dll
+*.bin
+*.safetensors
+*.msi
+*.msix
+
+# photographs or slides of systems: they can show real logins
+WhatsApp*
+*.jpeg
+*.jpg
+*.pptx
+
+# anything that looks like a saved login or a key
+credentials*
+*.pem
+*.key
+id_*
+*.secrets.json
+
+# the launcher and what it creates in this folder (downloaded by the runArshuLauncherEdgeAI start scripts, never committed)
+runArshuLauncher.cs
+runArshuLauncher.json
+.claude/
+.arshu/
+
+# the AST launcher, host, panel and cost reader (staged from ArshuTools, never committed), and what they create here
+csharp/
+runArshu*AST*
+runEdgeAIWorkshopAST.bat
+.agents/
+.arshu-cost/
+skills/arshu-session/
+skills/arshu-hackernews/
+# raw recordings: only the GIFs made from them (media/) are committed
+ArshuCaptures/
+*.mp4
+*.webm
+*.mkv
+
+# the recordings of the verification are committed; the runs they come from (ArshuCaptures/) are not
+!Verification/**/*.mp4
+# what earlier launchers and the cost reader left
+JointCaptures/
+.joint/
+.joint-cost/
+.sync/
+
+# downloaded by the launcher, not part of this repository
+skills/arshu-browser/
+skills/arshu-launcher/

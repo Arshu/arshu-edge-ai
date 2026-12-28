@@ -1,0 +1,301 @@
+{
+  "lesson": "module-3",
+  "note": "Original text.",
+  "blocks": {
+    "1-install-the-benchmark-tool.c1": {
+      "where": "server",
+      "timeoutSec": 300
+    },
+    "2-give-it-text-to-read.c1": {
+      "where": "server",
+      "timeoutSec": 60
+    },
+    "3-start-the-model-server.c1": {
+      "where": "server",
+      "timeoutSec": 60
+    },
+    "3-start-the-model-server.c2": {
+      "where": "server",
+      "timeoutSec": 660,
+      "long": true
+    },
+    "4-start-watching-the-gpu.c1": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "5-run-the-benchmark.c1": {
+      "where": "server",
+      "timeoutSec": 1200,
+      "long": true,
+      "note": "Takes a few minutes: 4 load levels, twice each."
+    },
+    "6-stop-watching-and-read-the-gpus-side.c1": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "7-stop-everything-you-started.c1": {
+      "where": "server",
+      "timeoutSec": 120
+    }
+  },
+  "sections": {
+    "module-3-measure-the-server": {
+      "predict": {
+        "q": "If four people ask the server a question at the same moment, what do you expect: each gets the same speed as one person alone, or less?",
+        "expect": "Each gets **less**, but the server as a whole delivers **more** in total. How much more depends on how busy the GPU already was with a single request. You will measure both numbers."
+      },
+      "explain": "Three numbers describe a model server. **Prompt speed** is how fast it reads what you send. **Generation speed** is how fast it writes the answer. **Time to first response** is how long a caller waits before the first word appears; it is what a person feels. Throughput (total) and per-request speed move in opposite directions as more callers arrive, and a service is a choice about where to sit between them.",
+      "watch": [
+        "A benchmark on a tiny model and one small GPU shows the *shape* of the behaviour, not a record. Compare runs on the same setup, not against numbers from another machine."
+      ],
+      "sourceHash": "73e5eb1ff2ee"
+    },
+    "1-install-the-benchmark-tool": {
+      "explain": "The tool is a small Python program that talks to the server over HTTP, exactly like any client. It does not need to know how the server works inside, so the same command can later measure a different server (another engine, two GPUs, a hosted service).",
+      "checks": [
+        {
+          "q": "Why can one benchmark tool measure different serving engines?",
+          "choices": [
+            "It reads their source code",
+            "It talks only through the standard chat API",
+            "It runs inside the GPU",
+            "It cannot"
+          ],
+          "answer": 1,
+          "why": "It only sees what any client sees: requests and responses."
+        }
+      ],
+      "sourceHash": "ca0aaaeaa433"
+    },
+    "2-give-it-text-to-read": {
+      "predict": {
+        "q": "Why does the lesson make its own text file instead of letting the tool download a book?",
+        "expect": "A measurement should not depend on a website being up. A local file is the same every time, so a difference between two runs comes from the server, not from the input."
+      },
+      "explain": "To test reading speed the tool needs prompts of an exact length. It cuts them from one long text. `cat /usr/share/common-licenses/*` joins the licence texts already on the machine, and `python -m http.server` hands the file to the tool on a local port.",
+      "watch": [
+        "Two servers are now running on this machine: the text file on port 8001 and, in the next step, the model on port 8000. You stop both at the end."
+      ],
+      "sourceHash": "43d5675b47a1"
+    },
+    "3-start-the-model-server": {
+      "explain": "This is Module 2's start again. If you left that server running, stop it first (or skip this step): two servers cannot share one GPU's memory limit and the same port.",
+      "watch": [
+        "Port 8000 or the GPU memory already in use means an earlier server is still running. Stop it by its saved process number before starting a new one."
+      ],
+      "checks": [
+        {
+          "q": "The new server cannot start and the log mentions the port or memory. What is the likely reason?",
+          "choices": [
+            "The model is broken",
+            "An earlier server is still running",
+            "The benchmark tool is missing",
+            "The text file is too long"
+          ],
+          "answer": 1,
+          "why": "Only one server can hold the port and the GPU memory."
+        }
+      ],
+      "sourceHash": "0f5b74961e9e"
+    },
+    "4-start-watching-the-gpu": {
+      "predict": {
+        "q": "Why sample the GPU while the benchmark runs instead of looking at it afterwards?",
+        "expect": "A GPU is only busy while it works. Looking after the run shows an idle GPU. Sampling once a second records what happened *during* it."
+      },
+      "explain": "`nvidia-smi --query-gpu=...  -l 1` prints the chosen fields every second. Sent to a file in the background, it is a recording of the run. Three fields tell most of the story: load (how busy), memory used (how full) and power (how hard it is working).",
+      "checks": [
+        {
+          "q": "What does `-l 1` do?",
+          "choices": [
+            "Limits to 1 GPU",
+            "Repeats the query every second",
+            "Logs to disk",
+            "Lists GPUs"
+          ],
+          "answer": 1,
+          "why": "It loops with a one second delay."
+        }
+      ],
+      "sourceHash": "01d92fade8ac"
+    },
+    "5-run-the-benchmark": {
+      "predict": {
+        "q": "As the number of simultaneous requests goes from 1 to 8, what happens to (a) the total tokens per second and (b) the time to the first word?",
+        "expect": "(a) The total usually **rises** at first, then flattens when the GPU is full. (b) The time to the first word **grows**, because more requests wait for the same GPU."
+      },
+      "explain": "Read the table in this order: first the `pp512` rows (reading) and look at `ttfr`; then the `tg64` rows (writing) and compare `t/s (total)` with `t/s (req)` at each concurrency. Where the total stops rising, the GPU is saturated; adding callers only makes each of them slower.",
+      "watch": [
+        "`±` values show the spread of the runs. If the spread is large, run again or use more runs before drawing a conclusion.",
+        "The tool needs the text server from step 2 and the model server from step 3 to be running."
+      ],
+      "checks": [
+        {
+          "q": "Total throughput is flat from 4 to 8 requests, but each request is much slower. What does this tell you?",
+          "choices": [
+            "The tool is broken",
+            "The GPU is saturated; extra callers only share it",
+            "The model is too small to run",
+            "The network is slow"
+          ],
+          "answer": 1,
+          "why": "When the total stops rising, more concurrency only divides the same work."
+        },
+        {
+          "q": "Which number is the wait before the first word appears?",
+          "choices": [
+            "t/s (total)",
+            "ttfr",
+            "peak t/s",
+            "±"
+          ],
+          "answer": 1,
+          "why": "ttfr is the time to the first response."
+        }
+      ],
+      "sourceHash": "eb7ac41a9dca"
+    },
+    "6-stop-watching-and-read-the-gpus-side": {
+      "predict": {
+        "q": "What do you expect the peak GPU load to be during a benchmark designed to keep the server busy?",
+        "expect": "High, often close to 100 %, and clearly above the value of an idle GPU."
+      },
+      "explain": "The results table tells you what callers experienced; this line tells you what the GPU did. If the speeds are low *and* the GPU is mostly idle, something other than the GPU is the limit (the CPU, the network, the tool). If the GPU is near 100 %, it is the limit.",
+      "checks": [
+        {
+          "q": "Speeds are low and peak GPU load is 20 %. Where do you look?",
+          "choices": [
+            "At the GPU, it is overloaded",
+            "Somewhere else: the GPU is not the limit",
+            "At the model file's name",
+            "Nowhere"
+          ],
+          "answer": 1,
+          "why": "An idle GPU cannot be the bottleneck."
+        }
+      ],
+      "sourceHash": "dfba027b6464"
+    },
+    "7-stop-everything-you-started": {
+      "explain": "Two processes, two saved numbers. Always check that memory is released at the end: the next module starts its own server and needs the memory.",
+      "watch": [
+        "If `nvidia-smi` still shows memory in use after a few seconds, the server is still shutting down. Wait and check again."
+      ],
+      "sourceHash": "9062b09ba23e"
+    },
+    "what-you-learned": {
+      "evidence": [
+        {
+          "label": "the benchmark tool is installed",
+          "block": "1-install-the-benchmark-tool.c1",
+          "contains": [
+            "llama-benchy"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "your own text file is ready",
+          "block": "2-give-it-text-to-read.c1",
+          "contains": [
+            "bench/text.txt"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the model server became ready",
+          "block": "3-start-the-model-server.c2",
+          "contains": [
+            "exit code 0"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you ran the load test at four concurrency levels",
+          "block": "5-run-the-benchmark.c1",
+          "contains": [
+            "(c8)"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you read the GPU's side of the run",
+          "block": "6-stop-watching-and-read-the-gpus-side.c1",
+          "contains": [
+            "peak GPU load"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you stopped what you started and freed the memory",
+          "block": "7-stop-everything-you-started.c1",
+          "contains": [
+            "MiB"
+          ],
+          "codeZero": true
+        }
+      ],
+      "explain": "You now have numbers for one GPU. Module 4 adds a second GPU and runs the same test so the two can be compared.",
+      "sourceHash": "4f4f854049d5"
+    }
+  },
+  "recap": {
+    "questions": [
+      {
+        "q": "Which three numbers describe a model server?",
+        "choices": [
+          "Prompt speed, generation speed, time to first response",
+          "Price, size, colour",
+          "RAM, disk, CPU",
+          "Temperature, power, fan"
+        ],
+        "answer": 0,
+        "why": "Reading, writing and waiting."
+      },
+      {
+        "q": "What happens to each request's speed when concurrency rises?",
+        "choices": [
+          "It always rises",
+          "It usually falls while the total rises, then flattens",
+          "It is unchanged",
+          "It becomes zero"
+        ],
+        "answer": 1,
+        "why": "The GPU is shared among more callers."
+      },
+      {
+        "q": "Why make the benchmark's text yourself?",
+        "choices": [
+          "Because licences are interesting",
+          "So the input does not depend on a website and every run is the same",
+          "To make the model faster",
+          "It is required by Linux"
+        ],
+        "answer": 1,
+        "why": "Reproducibility."
+      },
+      {
+        "q": "When is the GPU the bottleneck?",
+        "choices": [
+          "When its peak load is near 100 % during the test",
+          "When the table has decimals",
+          "When the server starts",
+          "Never"
+        ],
+        "answer": 0,
+        "why": "A saturated GPU limits the speed."
+      },
+      {
+        "q": "What do you do at the end of a measurement session?",
+        "choices": [
+          "Leave processes running",
+          "Stop what you started and confirm the memory is free",
+          "Reboot",
+          "Delete the model"
+        ],
+        "answer": 1,
+        "why": "The next step needs the memory."
+      }
+    ],
+    "reflect": "In your own words: you must pick how many simultaneous users one GPU should serve. What do you look at to decide?"
+  }
+}

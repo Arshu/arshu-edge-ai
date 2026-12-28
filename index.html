@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge AI Learning: serve a language model on a GPU server</title>
+<meta name="description" content="A hands-on, self-paced learning path. Serve, measure and route language models on a rented NVIDIA GPU server with vLLM, step by step. Free and open source (0BSD).">
+<link rel="canonical" href="https://edgeai.arshucs.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Edge AI Learning: serve a language model on a GPU server">
+<meta property="og:description" content="Serve, measure and route language models on a rented NVIDIA GPU server with vLLM, step by step. Free and open source (0BSD).">
+<meta property="og:url" content="https://edgeai.arshucs.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Cpath d='M11 6v3M16 6v3M21 6v3M11 23v3M16 23v3M21 23v3' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f7f8fa; --surface: #ffffff; --ink: #16202c; --muted: #5b6775; --line: #dfe4ea;
+    --accent: #1d4ed8; --accent-ink: #ffffff; --code: #eef1f5; --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f141a; --surface: #161d25; --ink: #e8edf3; --muted: #9aa7b5; --line: #26303b; --accent: #7aa7ff; --accent-ink: #0b1220; --code: #1d2630; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em; background: var(--code); padding: .1em .35em; border-radius: 5px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 56px 0 28px; }
+  .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: 13px; font-weight: 600; color: var(--accent); margin: 0 0 8px; }
+  h1 { font-size: clamp(30px, 4.6vw, 46px); line-height: 1.15; margin: 0 0 14px; text-wrap: balance; }
+  .lead { font-size: 19px; color: var(--muted); max-width: 46em; margin: 0 0 24px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+  .btn.alt { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  h2 { font-size: 26px; margin: 44px 0 6px; }
+  .note { color: var(--muted); margin: 0 0 18px; max-width: 52em; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .card h3 { margin: 0 0 4px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  figure { margin: 0 0 30px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; background: #fff; }
+  figcaption { padding: 12px 18px; font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); }
+  figcaption strong { color: var(--ink); }
+  pre.cmd { margin: 0 0 12px; padding: 14px 16px; overflow-x: auto; background: var(--code); border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; line-height: 1.5; }
+  pre.cmd code { background: none; padding: 0; }
+  h3 { font-size: 20px; margin: 28px 0 8px; }
+  .tablewrap { overflow-x: auto; margin: 0 0 14px; }
+  table.results { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+  table.results th, table.results td { padding: 9px 14px; border-bottom: 1px solid var(--line); text-align: right; }
+  table.results th:nth-child(-n+2), table.results td:nth-child(-n+2) { text-align: left; }
+  table.results tbody tr:last-child td { border-bottom: none; }
+  .spec { color: var(--muted); font-size: 14px; margin: -8px 0 18px; max-width: 60em; }
+  @media (max-width: 600px) {
+    header { padding: 32px 0 20px; }
+    .lead { font-size: 17px; }
+    table.results { font-size: 13px; }
+    table.results th, table.results td { padding: 7px 6px; }
+    details.group > summary { padding: 12px 14px; }
+    details.group figure { margin: 10px; }
+    figcaption { padding: 10px 12px; }
+  }
+  details.group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin: 0 0 12px; }
+  details.group > summary { cursor: pointer; padding: 12px 18px; }
+  details.group > summary span { color: var(--muted); }
+  details.group[open] > summary { border-bottom: 1px solid var(--line); }
+  details.group figure { margin: 16px; }
+  footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 22px 0 40px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div role="note" style="max-width:52rem;margin:16px auto;padding:12px 16px;border:1px solid #d9a400;border-left-width:6px;border-radius:8px"><!-- disclaimer:start v=2 base=https://github.com/Arshu/EdgeAI/blob/main/ -->
+<p><strong>Fully vibe engineered and verified.</strong> This software was written entirely with an AI coding assistant, Claude, and verified in two ways. <a href="https://launcher.arshucs.com/Verification/behaviour-report.html">Behaviour Verification</a> is the screen recordings made with the <a href="https://launcher.arshucs.com">C# Launcher</a>, listed in the Verification Index, and the tests that apply. <a href="https://launcher.arshucs.com/Verification/structure-report.html">Structure Verification</a> is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the <a href="https://launcher.arshucs.com/license.html">0BSD License</a>): use it at your own risk.</p>
+<p><strong>Verification index:</strong> <a href="https://github.com/Arshu/EdgeAI/blob/main/Verification/README.md">Verification/README.md</a> lists 12 scenarios, all passed on 2026-12-28, run and recorded by the skill itself: the run 1 min 36 s, the clips 2 min 15 s (GIF 12.9 MB, MP4 6.8 MB).</p>
+<p><strong>Working today, not perfect.</strong> Verified here means it passed the checks we wrote, on the dates shown. A requirement or a check may be missing or wrong, so the honest claim is that it works as far as we know today; it will improve as issues are found. Read the <a href="https://launcher.arshucs.com/Verification/verification-report.html">verification report</a>.</p>
+<p><strong>Contributing:</strong> code contributions are not accepted; see <a href="#contributing">Contributing</a>.</p>
+<!-- disclaimer:end --></div>
+<header class="wrap">
+  <p class="kicker">Active Learning &middot; a skill for Arshu Launcher</p>
+  <h1>Serve a language model on a GPU server</h1>
+  <p class="lead">Learn to serve a model with <code>vLLM</code> on a rented NVIDIA GPU, measure it, compare one GPU with two, and put a router and an agent in front. Each step asks you to guess first, then shows you what really happens. With the skill, your AI assistant teaches it beside you.</p>
+  <div class="row">
+    <a class="btn" href="site/index.html">Open the lessons</a>
+    <a class="btn alt" href="#see-it-run">See it run</a>
+    <a class="btn alt" href="site/setup.html">Get set up</a>
+    <a class="btn alt" href="https://github.com/Arshu/EdgeAI">Source on GitHub</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Five lessons</h2>
+    <div class="cards">
+      <div class="card"><h3>1. Meet the server</h3><p>Who and where you are, which GPUs it has, how much room, and whether Python can use them.</p></div>
+      <div class="card"><h3>2. Serve with vLLM</h3><p>Serve a model through an OpenAI-compatible API and call it.</p></div>
+      <div class="card"><h3>3. Measure it</h3><p>See how throughput changes as more requests arrive at once.</p></div>
+      <div class="card"><h3>4. One GPU or two</h3><p>Run the same test on both and say what the second one bought.</p></div>
+      <div class="card"><h3>5. Route and agent</h3><p>Put a router in front of two models, break one, and let an agent use tools.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How to take it</h2>
+    <div class="cards">
+      <div class="card"><h3>Read online</h3><p>Open the lessons in any browser and follow along. You copy the commands yourself; nothing runs for you.</p></div>
+      <div class="card"><h3>With the workshop skill</h3><p>Start it with the <a href="https://launcher.arshucs.com">Arshu Launcher</a>. Every step gets a button that runs it on your rented pod.</p></div>
+      <div class="card"><h3>What it costs</h3><p>The pages are free. The steps run on a <a href="https://www.runpod.io">RunPod</a> pod, which costs money for as long as it exists. The page shows the price and asks twice before it rents.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Start it</h2>
+    <p class="note">Your AI assistant (Claude Code) installed and signed in, .NET 10, Node.js 20 or newer, the OpenSSH client and a RunPod API key. No GPU is needed on your PC. In PowerShell:</p>
+    <pre class="cmd"><code>mkdir $HOME\EdgeAI -Force; cd $HOME\EdgeAI
+iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs
+dotnet run runArshuLauncher.cs -- --harness claude --skill edge-ai-learning --newterminal</code></pre>
+    <p class="note">The launcher downloads the skill and opens your assistant in a terminal of its own, with the lessons beside it. To run a model on your own GPU instead, take <a href="https://localai.arshucs.com">Local AI Learning</a>.</p>
+  </section>
+
+  <section id="see-it-run">
+    <h2>See it run</h2>
+    <p class="note">The recordings show the pages being read and checked. The lesson steps on a rented pod have not been verified yet for this version.</p>
+    <h3>The steps</h3>
+    <p class="note">The workshop in the shared browser: the Introduction, then Get set up, where the model and the pod to rent are chosen. The skill records this itself. (12 s, 1.6 MB)</p>
+    <p><img src="assets/edgeai-start.gif" width="800" height="656" alt="A recording of the workshop: the Introduction page, then Get set up listing the models and the pods" style="display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)" loading="lazy"></p>
+    <p class="note">Every step is recorded in the <a href="https://github.com/Arshu/EdgeAI/blob/main/Verification/README.md">verification index</a>: 12 scenarios, all passed on 2026-12-28, run and recorded by the skill itself: the run 1 min 36 s, the clips 2 min 15 s (GIF 12.9 MB, MP4 6.8 MB).</p>
+  </section>
+
+  <section>
+    <h2>Part of Arshu Launcher</h2>
+    <p class="note"><a href="https://launcher.arshucs.com">Arshu Launcher</a> puts your AI assistant's terminal and a shared browser side by side. This course is an <strong>Active Learning</strong> example.</p>
+    <div class="cards">
+      <div class="card"><h3>Active Browsing</h3><p>Browse a site together; the page gets new options as you read. <a href="https://github.com/Arshu/arshu-hackernews">arshu-hackernews</a></p></div>
+      <div class="card"><h3>Active Learning</h3><p>Hands-on lessons your assistant teaches: <a href="https://localai.arshucs.com">on your own GPU</a>, or on a server. You are here.</p></div>
+      <div class="card"><h3>Active Testing</h3><p>Run test scenarios and watch every step live, with recordings and a report. <a href="https://github.com/Arshu/arshu-launcher-verify">arshu-launcher-verify</a></p></div>
+    </div>
+  </section>
+</main>
+
+<section id="contributing" class="wrap">
+<!-- contributing:start v=1 base=https://github.com/Arshu/EdgeAI/blob/main/ -->
+<h2>Contributing</h2>
+<p>This is a free and open source project under the <a href="https://launcher.arshucs.com/license.html">0BSD License</a>. You are free to use, share and change it, even in a paid service.</p>
+<p><strong>Code contributions are not accepted.</strong> Only the maintainer changes this repository.</p>
+<p>If you want to change something:</p>
+<ol>
+<li><strong>Fork</strong> the repository and make the change in your fork.</li>
+<li>Open an issue in this repository with a link to your fork, so others can find it. You can also use an issue to suggest a feature or report a problem.</li>
+</ol>
+<p>Your fork may be used as a reference when the maintainer works on the issue (you will be credited in the release notes), but it will not be merged as it is. Contributions written by an LLM without your own review are not welcome.</p>
+<p>Issues for bug fixes and fine-tuning are handled when time is available, so please be patient.</p>
+<!-- contributing:end -->
+</section>
+<footer class="wrap">
+  <p>By Sridharan Srinivasan. 0BSD licensed. The outline follows the <a href="https://github.com/malcolmchanhaoxian/Intel-SG-Workshop-2026">Intel SG AI Workshop 2026</a> by Chan, Malcolm Hao Xian; all lesson text is original.</p>
+  <p>An independent personal learning project, not affiliated with or endorsed by NVIDIA, Intel or RunPod. Their names and marks, including CUDA, belong to their owners.</p>
+</footer>
+</body>
+</html>

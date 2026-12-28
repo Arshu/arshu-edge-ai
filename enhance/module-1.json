@@ -1,0 +1,278 @@
+{
+  "lesson": "module-1",
+  "note": "Original text.",
+  "blocks": {
+    "1-who-and-where-am-i.c1": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "2-which-gpus-does-it-have.c1": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "2-which-gpus-does-it-have.c2": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "2-which-gpus-does-it-have.c3": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "3-how-much-room-is-there.c1": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "4-what-is-already-installed.c1": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "5-make-a-clean-place-to-work.c1": {
+      "where": "server",
+      "timeoutSec": 300,
+      "long": true
+    },
+    "6-is-the-gpu-usable-from-python.c1": {
+      "where": "server",
+      "timeoutSec": 900,
+      "long": true,
+      "note": "Downloads PyTorch (about 1 to 3 GB). Takes a few minutes the first time."
+    }
+  },
+  "sections": {
+    "module-1-meet-your-gpu-server": {
+      "predict": {
+        "q": "Before you start: what do you want to know about a server before you put a model on it?",
+        "expect": "Which **GPUs** it has and how much memory each has, which **driver** and CUDA version it supports, and how much **disk, RAM and CPU** is left. Those decide which models and software can run."
+      },
+      "explain": "A server is the same stack as your PC (GPU, driver, CUDA, program) but shared, bigger and reached over the network. The habit this module teaches is to **look before you install**: a few read-only commands save an hour of debugging later.",
+      "watch": [
+        "On a rented pod you are usually the only user and the machine starts clean. On a shared server other people's work may already be running, so never stop or delete anything you did not start yourself."
+      ],
+      "sourceHash": "f2c7ac0532f6"
+    },
+    "1-who-and-where-am-i": {
+      "predict": {
+        "q": "Which of these will the first commands show: the machine's name, your user name, the Linux distribution, the kernel?",
+        "expect": "All four. On a cloud pod the user is often `root`, which is normal inside a pod and not something to copy on a shared server."
+      },
+      "explain": "`hostname` names the machine, `whoami` the account you are using, `/etc/os-release` the distribution (for example Ubuntu 22.04), and `uname -r` the kernel. Commands and package names differ between distributions, so this is the first thing to know.",
+      "checks": [
+        {
+          "q": "Why check the Linux distribution before installing anything?",
+          "choices": [
+            "It changes the GPU's speed",
+            "Package names and paths differ between distributions",
+            "It is required by nvidia-smi",
+            "To pick a password"
+          ],
+          "answer": 1,
+          "why": "Instructions written for one distribution may not match another."
+        }
+      ],
+      "sourceHash": "533503838437"
+    },
+    "2-which-gpus-does-it-have": {
+      "predict": {
+        "q": "Which number will matter most when you decide which model to put on this GPU?",
+        "expect": "**memory.total**. The model's weights must fit in GPU memory with room left for the working data of each request."
+      },
+      "explain": "`-L` lists the GPUs by index, `--query-gpu` prints the fields you ask for as a table, and the header line tells the CUDA version the driver supports. It is the same tool you may know from a PC with an NVIDIA card, now on the server. If `nvidia-smi` fails here, nothing later will work, so stop and fix the server first.",
+      "watch": [
+        "A rented pod can have fewer GPUs than you expect, or already show memory in use if it is shared. Read `memory.used` before you plan."
+      ],
+      "checks": [
+        {
+          "q": "`nvidia-smi` says it cannot communicate with the driver. What do you conclude?",
+          "choices": [
+            "The model is too big",
+            "The server's driver or GPU access is broken, so stop and fix that first",
+            "Python is missing",
+            "The disk is full"
+          ],
+          "answer": 1,
+          "why": "Everything above the driver depends on it."
+        }
+      ],
+      "sourceHash": "03ab7da07780"
+    },
+    "3-how-much-room-is-there": {
+      "predict": {
+        "q": "Why does the disk matter for a model server?",
+        "expect": "Model files are several to hundreds of gigabytes, and the software with its CUDA libraries is several gigabytes more. A full disk stops a download half way."
+      },
+      "explain": "`nproc` counts CPU threads, `free -h` shows RAM (look at **available**, not free), and `df -h` shows the disk of your home folder. A pod's disk is usually small by default, which is why this check comes before the downloads.",
+      "checks": [
+        {
+          "q": "Which column of `free -h` tells you how much memory a new program can use?",
+          "choices": [
+            "total",
+            "used",
+            "available",
+            "shared"
+          ],
+          "answer": 2,
+          "why": "`available` already counts memory the system can reclaim."
+        }
+      ],
+      "sourceHash": "ae949e7886a2"
+    },
+    "4-what-is-already-installed": {
+      "explain": "Only reading again. Python 3.11 or newer is needed by the packages in later modules. A C compiler (`gcc`) is needed too, because serving software compiles small GPU helper programs when it starts. If something is missing, say so now, not after a 10-minute install.",
+      "sourceHash": "46440fa4a433"
+    },
+    "5-make-a-clean-place-to-work": {
+      "predict": {
+        "q": "What is the advantage of a Python environment (venv) inside one folder, compared with installing packages into the system Python?",
+        "expect": "Nothing outside the folder changes, two projects cannot break each other's versions, and cleanup is deleting the folder."
+      },
+      "explain": "`python3 -m venv venv` makes a private copy of Python's package area. `. venv/bin/activate` switches the shell to use it, and the switch lasts for the rest of this terminal, so later steps use it without repeating the activation. `uv` installs packages much faster than plain `pip`.",
+      "watch": [
+        "If you open a **new** terminal, activate again with `. ~/nvl/venv/bin/activate`. The lesson page keeps one terminal open for you."
+      ],
+      "checks": [
+        {
+          "q": "You open a fresh terminal on the server. What must you do before using the packages you installed?",
+          "choices": [
+            "Reinstall them",
+            "Activate the environment again",
+            "Reboot the server",
+            "Nothing"
+          ],
+          "answer": 1,
+          "why": "Activation applies to one shell session only."
+        }
+      ],
+      "sourceHash": "414cc498e4df"
+    },
+    "6-is-the-gpu-usable-from-python": {
+      "predict": {
+        "q": "nvidia-smi already showed the GPU. Why check again from Python?",
+        "expect": "`nvidia-smi` only proves the driver sees the GPU. This proves a program using CUDA can use it, which is what the model server will do."
+      },
+      "explain": "PyTorch is the library most serving software is built on. `torch.cuda.is_available()` is the quickest single test of the whole chain from driver to CUDA to Python.",
+      "watch": [
+        "The first install downloads a lot. If it seems stuck, wait: the step has a long time limit and prints when it finishes."
+      ],
+      "checks": [
+        {
+          "q": "`cuda available: False` although nvidia-smi works. Where is the likely problem?",
+          "choices": [
+            "The GPU is broken",
+            "The installed PyTorch build does not match the driver's CUDA support",
+            "The disk is full",
+            "The folder name"
+          ],
+          "answer": 1,
+          "why": "A PyTorch built for a newer CUDA than the driver supports will not use the GPU."
+        }
+      ],
+      "sourceHash": "54c523d416ef"
+    },
+    "what-you-learned": {
+      "evidence": [
+        {
+          "label": "you identified the machine",
+          "block": "1-who-and-where-am-i.c1",
+          "contains": [
+            "Linux"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you listed the GPUs and their memory",
+          "block": "2-which-gpus-does-it-have.c2",
+          "contains": [
+            "memory.total"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you checked CPU, memory and disk",
+          "block": "3-how-much-room-is-there.c1",
+          "contains": [
+            "Mem:"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you made a clean Python environment",
+          "block": "5-make-a-clean-place-to-work.c1",
+          "contains": [
+            "uv "
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "Python can use the GPU",
+          "block": "6-is-the-gpu-usable-from-python.c1",
+          "contains": [
+            "cuda available: True"
+          ],
+          "codeZero": true
+        }
+      ],
+      "explain": "These ticks show you know what you are working with and that the server can run GPU programs. Every later module starts from this folder and environment.",
+      "sourceHash": "5adedf9f663d"
+    }
+  },
+  "recap": {
+    "questions": [
+      {
+        "q": "What do you look at first on a new server?",
+        "choices": [
+          "Its GPUs, driver, CUDA support and free disk and memory",
+          "Its price",
+          "Its colour",
+          "Nothing"
+        ],
+        "answer": 0,
+        "why": "Look before you install."
+      },
+      {
+        "q": "Which command lists the GPUs by index?",
+        "choices": [
+          "nvidia-smi -L",
+          "free -h",
+          "df -h",
+          "uname -r"
+        ],
+        "answer": 0,
+        "why": "-L lists them."
+      },
+      {
+        "q": "Why put everything in one folder with its own environment?",
+        "choices": [
+          "It is required by Linux",
+          "Nothing else changes and cleanup is one deletion",
+          "It makes models faster",
+          "It saves GPU memory"
+        ],
+        "answer": 1,
+        "why": "Isolation and easy cleanup."
+      },
+      {
+        "q": "What does torch.cuda.is_available() prove that nvidia-smi does not?",
+        "choices": [
+          "The disk is large",
+          "A CUDA program can use the GPU",
+          "The model is downloaded",
+          "SSH works"
+        ],
+        "answer": 1,
+        "why": "It tests the layer above the driver."
+      },
+      {
+        "q": "A new terminal does not find your packages. Why?",
+        "choices": [
+          "They were deleted",
+          "The environment is not activated in that terminal",
+          "The GPU is off",
+          "The server restarted"
+        ],
+        "answer": 1,
+        "why": "Activate with . ~/nvl/venv/bin/activate."
+      }
+    ],
+    "reflect": "In your own words: which three facts about a server decide what you can run on it?"
+  }
+}

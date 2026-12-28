@@ -1,0 +1,301 @@
+{
+  "lesson": "module-5",
+  "note": "Original text.",
+  "blocks": {
+    "1-install-the-router.c1": {
+      "where": "server",
+      "timeoutSec": 600,
+      "long": true
+    },
+    "2-start-the-larger-model.c1": {
+      "where": "server",
+      "timeoutSec": 660,
+      "long": true
+    },
+    "3-start-the-smaller-model.c1": {
+      "where": "server",
+      "timeoutSec": 660,
+      "long": true
+    },
+    "4-describe-the-routes.c1": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "5-start-the-router.c1": {
+      "where": "server",
+      "timeoutSec": 240
+    },
+    "6-call-the-models-through-the-router.c1": {
+      "where": "server",
+      "timeoutSec": 120
+    },
+    "7-switch-a-model-off-on-purpose.c1": {
+      "where": "server",
+      "timeoutSec": 400,
+      "long": true
+    },
+    "8-let-an-agent-use-a-tool.c1": {
+      "where": "server",
+      "timeoutSec": 240
+    },
+    "9-stop-everything-you-started.c1": {
+      "where": "server",
+      "timeoutSec": 120
+    }
+  },
+  "sections": {
+    "module-5-put-a-router-and-an-agent-in-front": {
+      "predict": {
+        "q": "Why would a team run two different-sized models instead of just the best one?",
+        "expect": "Cost and speed. A small model answers simple requests faster and cheaply, a large one is kept for hard requests, and a second server means one failure does not stop the service."
+      },
+      "explain": "A router gives applications **one stable address and name**, and keeps the decision about *where* a request goes out of the application. That is what lets you add a model, retire one, or survive a failure without changing any client.",
+      "watch": [
+        "Two models share one GPU here, which is tight on a small card. The memory shares you give each server are a budget: together they must stay below the whole GPU."
+      ],
+      "sourceHash": "7c69d5dcd976"
+    },
+    "1-install-the-router": {
+      "explain": "LiteLLM is an open-source router and gateway. It speaks the same chat API on the front and can send to many back ends. It runs as a plain Python program, so it installs into the environment you already have.",
+      "sourceHash": "5ce357d28d15"
+    },
+    "2-start-the-larger-model": {
+      "predict": {
+        "q": "Two flags let this server answer with tool calls. Why do you think a model server needs to be told about them?",
+        "expect": "A tool call is a special structured reply. The server has to know how the model writes it (the parser) and be allowed to return it (auto tool choice); otherwise the reply comes back as plain text."
+      },
+      "explain": "`--gpu-memory-utilization 0.6` is this server's share of the GPU. `--enforce-eager` and the shorter context trade a little speed and length for memory, so a second model can fit beside it.",
+      "watch": [
+        "If the server stops with *No available memory for the cache blocks*, the share is too small for the weights plus the cache. Raise it, or shorten `--max-model-len`."
+      ],
+      "checks": [
+        {
+          "q": "The first model uses 60 % of the GPU. What is the largest share the second server can have?",
+          "choices": [
+            "60 %",
+            "Less than 40 %",
+            "100 %",
+            "It does not matter"
+          ],
+          "answer": 1,
+          "why": "The shares come from the same memory, so together they must stay below 100 %."
+        }
+      ],
+      "sourceHash": "691131817e45"
+    },
+    "3-start-the-smaller-model": {
+      "explain": "A second server on its own port, with its own saved process number and log. They are independent programs that happen to use the same GPU.",
+      "sourceHash": "551817130fce"
+    },
+    "4-describe-the-routes": {
+      "predict": {
+        "q": "Two entries have the same name, assistant. What do you think that means to the router?",
+        "expect": "A **group**: requests for `assistant` can go to either member, and if one fails the router tries the other."
+      },
+      "explain": "`model_name` is what callers use. `litellm_params` says where it really goes: the `openai/` prefix means \"speaks the OpenAI-style API\", `api_base` is the server's address. The `router_settings` say how to behave when something fails: retry up to twice, and rest a failing member for 30 seconds.",
+      "watch": [
+        "The master key is the password for the router. Keep the real one secret on a real server; this one is only for the exercise."
+      ],
+      "checks": [
+        {
+          "q": "What does the master key protect against?",
+          "choices": [
+            "Slow models",
+            "Anyone on the network using your models without a key",
+            "GPU overheating",
+            "Disk full"
+          ],
+          "answer": 1,
+          "why": "Without a key every request would be accepted."
+        }
+      ],
+      "sourceHash": "c18dcd4bd805"
+    },
+    "5-start-the-router": {
+      "explain": "`/health/liveliness` answers when the router process is up. Like the model servers, it runs in the background with a saved process number.",
+      "sourceHash": "bae989e07bb2"
+    },
+    "6-call-the-models-through-the-router": {
+      "predict": {
+        "q": "You ask three names the same question. Which names should end up at which model?",
+        "expect": "`fast` goes to the small model, `smart` to the larger one, and `assistant` to either of them, depending on the router's choice."
+      },
+      "explain": "The reply tells you which model answered: the router puts its name in the `x-litellm-model-name` header. Callers do not need to know the ports: they know a name. That is the point of a router.",
+      "sourceHash": "2fb73f27acc5"
+    },
+    "7-switch-a-model-off-on-purpose": {
+      "predict": {
+        "q": "The small model is stopped. What should the four requests to assistant do?",
+        "expect": "All four still get an answer, from the larger model. The router notices the failure, retries on the other member and rests the failed one for a while."
+      },
+      "explain": "This is a **failure drill**. You cause the failure deliberately, so you see how the system behaves before it happens by surprise. The first request after the stop may be slower: it is the one that finds out the member is gone.",
+      "watch": [
+        "If an answer is an error instead of text, wait for the cooldown and try again, and read `litellm.log`."
+      ],
+      "checks": [
+        {
+          "q": "Why break something on purpose?",
+          "choices": [
+            "To save memory",
+            "To see how the system behaves before a real failure",
+            "To make it faster",
+            "It is required"
+          ],
+          "answer": 1,
+          "why": "A failure you have seen is easier to handle than one that surprises you."
+        }
+      ],
+      "sourceHash": "1dc9a5f7d2e7"
+    },
+    "8-let-an-agent-use-a-tool": {
+      "predict": {
+        "q": "The model cannot reliably multiply 17 by 23 in its head. What does the agent do about it?",
+        "expect": "It asks for the calculator tool, the program runs it, and the exact result goes back to the model, which then answers in words."
+      },
+      "explain": "An agent is a loop around a model. Each turn: send the conversation, look at the reply. If the reply asks for a tool, run it and add its result to the conversation, then ask again. When the reply is plain text, that is the answer. The tool here is deliberately limited: it refuses anything but digits and arithmetic signs.",
+      "watch": [
+        "A small model sometimes answers without using the tool, or uses it with a bad argument. That is a property of small models, not a bug in the loop: it is why agents get a larger model for decisions."
+      ],
+      "checks": [
+        {
+          "q": "In the loop, what is sent back to the model after a tool runs?",
+          "choices": [
+            "Nothing",
+            "The tool's result, as a tool message",
+            "A new model",
+            "The GPU memory"
+          ],
+          "answer": 1,
+          "why": "The model needs the result to write the final answer."
+        }
+      ],
+      "sourceHash": "9e2dd3d2ac4a"
+    },
+    "9-stop-everything-you-started": {
+      "explain": "Three processes, three saved numbers (the small model was already stopped in step 7). Confirm the memory is free: that is the end of the server modules.",
+      "sourceHash": "e14de5a8f94d"
+    },
+    "what-you-learned": {
+      "evidence": [
+        {
+          "label": "the router is installed",
+          "block": "1-install-the-router.c1",
+          "contains": [
+            "litellm"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "both models were running",
+          "block": "3-start-the-smaller-model.c1",
+          "contains": [
+            "exit code 0"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the router answered",
+          "block": "5-start-the-router.c1",
+          "contains": [
+            "exit code 0"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you called three names through one address",
+          "block": "6-call-the-models-through-the-router.c1",
+          "contains": [
+            "answered by"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "requests still worked with one model down",
+          "block": "7-switch-a-model-off-on-purpose.c1",
+          "contains": [
+            "answered by"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "an agent used a tool",
+          "block": "8-let-an-agent-use-a-tool.c1",
+          "contains": [
+            "tool call:"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "everything was stopped and the memory freed",
+          "block": "9-stop-everything-you-started.c1",
+          "contains": [
+            "MiB"
+          ],
+          "codeZero": true
+        }
+      ],
+      "explain": "Everything in this path is now behind one address: models of two sizes, a router that survives a failure, and an agent that uses a tool.",
+      "sourceHash": "f96991ea032e"
+    }
+  },
+  "recap": {
+    "questions": [
+      {
+        "q": "What does a router give the applications that call it?",
+        "choices": [
+          "A faster GPU",
+          "One stable address and name, whatever sits behind it",
+          "A bigger model",
+          "A free licence"
+        ],
+        "answer": 1,
+        "why": "Decoupling callers from back ends."
+      },
+      {
+        "q": "What does it mean when two entries share a model name?",
+        "choices": [
+          "A mistake",
+          "A group the router can spread requests across and fail over within",
+          "A larger model",
+          "A cache"
+        ],
+        "answer": 1,
+        "why": "Same name, several servers."
+      },
+      {
+        "q": "What did the failure drill show?",
+        "choices": [
+          "Requests keep working when one back end is down",
+          "The GPU melts",
+          "The router is slow",
+          "Nothing"
+        ],
+        "answer": 0,
+        "why": "Retry and failover."
+      },
+      {
+        "q": "What is an agent, in one phrase?",
+        "choices": [
+          "A model plus a loop that runs tools and feeds results back",
+          "A faster model",
+          "A GPU driver",
+          "A database"
+        ],
+        "answer": 0,
+        "why": "Model, tool call, tool result, model."
+      },
+      {
+        "q": "Why must the two memory shares add up to under 100 %?",
+        "choices": [
+          "Linux requires it",
+          "They come from the same GPU memory",
+          "For speed only",
+          "No reason"
+        ],
+        "answer": 1,
+        "why": "One GPU, one memory."
+      }
+    ],
+    "reflect": "In your own words: name one real situation where you would want a router in front of your models, and what it would do for you."
+  }
+}

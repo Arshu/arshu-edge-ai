@@ -1,0 +1,647 @@
+{
+  "1-who-and-where-am-i.c1": {
+    "lesson": "module-1",
+    "session": 1,
+    "script": "hostname\nwhoami\n. /etc/os-release && echo \"$PRETTY_NAME\"\nuname -r",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "2-which-gpus-does-it-have.c1": {
+    "lesson": "module-1",
+    "session": 1,
+    "script": "nvidia-smi -L",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "2-which-gpus-does-it-have.c2": {
+    "lesson": "module-1",
+    "session": 1,
+    "script": "nvidia-smi --query-gpu=index,name,memory.total,memory.used,driver_version --format=csv",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "2-which-gpus-does-it-have.c3": {
+    "lesson": "module-1",
+    "session": 1,
+    "script": "nvidia-smi | grep -E \"CUDA (UMD )?Version\"",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "3-how-much-room-is-there.c1": {
+    "lesson": "module-1",
+    "session": 1,
+    "script": "nproc\nfree -h\ndf -h \"$HOME\"",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "4-what-is-already-installed.c1": {
+    "lesson": "module-1",
+    "session": 1,
+    "script": "python3 --version\npip --version\ncurl --version | head -1\ngit --version\ngcc --version | head -1",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "5-make-a-clean-place-to-work.c1": {
+    "lesson": "module-1",
+    "session": 1,
+    "script": "mkdir -p \"$HOME/nvl\"\ncd \"$HOME/nvl\"\npython3 -m venv venv\n. venv/bin/activate\npython --version\npip install --quiet --upgrade pip uv\nuv --version",
+    "requires": [],
+    "timeoutSec": 300,
+    "long": true,
+    "where": "server"
+  },
+  "6-is-the-gpu-usable-from-python.c1": {
+    "lesson": "module-1",
+    "session": 1,
+    "script": "uv pip install --quiet torch numpy\npython -c \"import torch; print('torch', torch.__version__); print('cuda available:', torch.cuda.is_available()); print('gpus:', torch.cuda.device_count(), torch.cuda.get_device_name(0))\"",
+    "requires": [],
+    "timeoutSec": 900,
+    "long": true,
+    "where": "server"
+  },
+  "__evidence:module-1": [
+    {
+      "label": "you identified the machine",
+      "block": "1-who-and-where-am-i.c1",
+      "contains": [
+        "Linux"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you listed the GPUs and their memory",
+      "block": "2-which-gpus-does-it-have.c2",
+      "contains": [
+        "memory.total"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you checked CPU, memory and disk",
+      "block": "3-how-much-room-is-there.c1",
+      "contains": [
+        "Mem:"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you made a clean Python environment",
+      "block": "5-make-a-clean-place-to-work.c1",
+      "contains": [
+        "uv "
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "Python can use the GPU",
+      "block": "6-is-the-gpu-usable-from-python.c1",
+      "contains": [
+        "cuda available: True"
+      ],
+      "codeZero": true
+    }
+  ],
+  "1-install-vllm.c1": {
+    "lesson": "module-2",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nuv pip install --quiet vllm",
+    "requires": [],
+    "timeoutSec": 1800,
+    "long": true,
+    "where": "server"
+  },
+  "1-install-vllm.c2": {
+    "lesson": "module-2",
+    "session": 1,
+    "script": "python -c \"import vllm; print('vllm', vllm.__version__)\"",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "server"
+  },
+  "2-choose-a-model-that-fits.c1": {
+    "lesson": "module-2",
+    "session": 1,
+    "script": "python -c \"print('weights about', 1.5e9 * 2 / 1e9, 'GB')\"\nnvidia-smi --query-gpu=name,memory.total --format=csv,noheader",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "server"
+  },
+  "3-download-the-model.c1": {
+    "lesson": "module-2",
+    "session": 1,
+    "script": ". \"$HOME/nvl/venv/bin/activate\"\npython -c \"from huggingface_hub import snapshot_download; print(snapshot_download('Qwen/Qwen2.5-1.5B-Instruct'))\"\ndu -sh \"$HOME/.cache/huggingface\"",
+    "requires": [],
+    "timeoutSec": 1200,
+    "long": true,
+    "where": "server"
+  },
+  "4-start-the-server.c1": {
+    "lesson": "module-2",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nVLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 > vllm.log 2>&1 &\necho $! > vllm.pid\necho \"started, process $(cat vllm.pid)\"",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "server"
+  },
+  "5-wait-until-it-is-ready.c1": {
+    "lesson": "module-2",
+    "session": 1,
+    "script": "timeout 600 bash -c 'until curl -sf http://127.0.0.1:8000/health > /dev/null; do kill -0 \"$(cat \"$HOME/nvl/vllm.pid\")\" 2> /dev/null || { echo \"The server stopped. Read the end of vllm.log.\"; exit 1; }; sleep 3; done'; echo \"exit code $?\"",
+    "requires": [],
+    "timeoutSec": 660,
+    "long": true,
+    "where": "server"
+  },
+  "5-wait-until-it-is-ready.c2": {
+    "lesson": "module-2",
+    "session": 1,
+    "script": "grep -iE \"model weights|KV cache|concurrency\" \"$HOME/nvl/vllm.log\" | head -6",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "6-talk-to-it.c1": {
+    "lesson": "module-2",
+    "session": 1,
+    "script": "curl -s http://127.0.0.1:8000/v1/models",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "6-talk-to-it.c2": {
+    "lesson": "module-2",
+    "session": 1,
+    "script": "curl -s http://127.0.0.1:8000/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"Qwen/Qwen2.5-1.5B-Instruct\", \"messages\": [{\"role\": \"user\", \"content\": \"In one sentence, why serve a model instead of running it once?\"}], \"max_tokens\": 80}'",
+    "requires": [],
+    "timeoutSec": 120,
+    "long": false,
+    "where": "server"
+  },
+  "6-talk-to-it.c3": {
+    "lesson": "module-2",
+    "session": 1,
+    "script": "curl -sN http://127.0.0.1:8000/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"Qwen/Qwen2.5-1.5B-Instruct\", \"messages\": [{\"role\": \"user\", \"content\": \"Count from one to five.\"}], \"max_tokens\": 40, \"stream\": true}' | head -8",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "server"
+  },
+  "7-stop-it-and-check-the-memory.c1": {
+    "lesson": "module-2",
+    "session": 1,
+    "script": "kill \"$(cat \"$HOME/nvl/vllm.pid\")\"\nsleep 8\nnvidia-smi --query-gpu=memory.used --format=csv,noheader",
+    "requires": [],
+    "timeoutSec": 120,
+    "long": false,
+    "where": "server"
+  },
+  "__evidence:module-2": [
+    {
+      "label": "vLLM is installed",
+      "block": "1-install-vllm.c2",
+      "contains": [
+        "vllm "
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "the model is downloaded",
+      "block": "3-download-the-model.c1",
+      "contains": [
+        "huggingface"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "the server became ready",
+      "block": "5-wait-until-it-is-ready.c1",
+      "contains": [
+        "exit code 0"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you read its memory plan from the log",
+      "block": "5-wait-until-it-is-ready.c2",
+      "contains": [
+        "KV cache"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you called it with the chat API",
+      "block": "6-talk-to-it.c2",
+      "contains": [
+        "choices"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you streamed an answer",
+      "block": "6-talk-to-it.c3",
+      "contains": [
+        "data:"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you stopped it and the memory was released",
+      "block": "7-stop-it-and-check-the-memory.c1",
+      "contains": [
+        "MiB"
+      ],
+      "codeZero": true
+    }
+  ],
+  "1-install-the-benchmark-tool.c1": {
+    "lesson": "module-3",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nuv pip install --quiet llama-benchy\nllama-benchy --version",
+    "requires": [],
+    "timeoutSec": 300,
+    "long": false,
+    "where": "server"
+  },
+  "2-give-it-text-to-read.c1": {
+    "lesson": "module-3",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\nmkdir -p bench\ncat /usr/share/common-licenses/* > bench/text.txt\nwc -c bench/text.txt\nnohup python -m http.server 8001 --bind 127.0.0.1 --directory bench > textserver.log 2>&1 &\necho $! > textserver.pid",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "server"
+  },
+  "3-start-the-model-server.c1": {
+    "lesson": "module-3",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nVLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8000 > vllm.log 2>&1 &\necho $! > vllm.pid",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "server"
+  },
+  "3-start-the-model-server.c2": {
+    "lesson": "module-3",
+    "session": 1,
+    "script": "timeout 600 bash -c 'until curl -sf http://127.0.0.1:8000/health > /dev/null; do kill -0 \"$(cat \"$HOME/nvl/vllm.pid\")\" 2> /dev/null || { echo \"The server stopped. Read the end of vllm.log.\"; exit 1; }; sleep 3; done'; echo \"exit code $?\"",
+    "requires": [],
+    "timeoutSec": 660,
+    "long": true,
+    "where": "server"
+  },
+  "4-start-watching-the-gpu.c1": {
+    "lesson": "module-3",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\nnohup nvidia-smi --query-gpu=utilization.gpu,memory.used,power.draw --format=csv,noheader,nounits -l 1 > gpu.csv 2> /dev/null &\necho $! > monitor.pid\necho \"sampling, process $(cat monitor.pid)\"",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "5-run-the-benchmark.c1": {
+    "lesson": "module-3",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nllama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 2 4 8 --skip-coherence 2>&1 | tail -16",
+    "requires": [],
+    "timeoutSec": 1200,
+    "long": true,
+    "where": "server"
+  },
+  "6-stop-watching-and-read-the-gpus-side.c1": {
+    "lesson": "module-3",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\nkill \"$(cat monitor.pid)\"\necho \"samples: $(wc -l < gpu.csv)\"\nawk -F', ' '{ if ($1 > u) u = $1; if ($2 > m) m = $2; if ($3 > p) p = $3 } END { print \"peak GPU load \" u \" %, peak memory \" m \" MiB, peak power \" p \" W\" }' gpu.csv",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "7-stop-everything-you-started.c1": {
+    "lesson": "module-3",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\nkill \"$(cat vllm.pid)\" \"$(cat textserver.pid)\"\nsleep 8\nnvidia-smi --query-gpu=memory.used --format=csv,noheader",
+    "requires": [],
+    "timeoutSec": 120,
+    "long": false,
+    "where": "server"
+  },
+  "__evidence:module-3": [
+    {
+      "label": "the benchmark tool is installed",
+      "block": "1-install-the-benchmark-tool.c1",
+      "contains": [
+        "llama-benchy"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "your own text file is ready",
+      "block": "2-give-it-text-to-read.c1",
+      "contains": [
+        "bench/text.txt"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "the model server became ready",
+      "block": "3-start-the-model-server.c2",
+      "contains": [
+        "exit code 0"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you ran the load test at four concurrency levels",
+      "block": "5-run-the-benchmark.c1",
+      "contains": [
+        "(c8)"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you read the GPU's side of the run",
+      "block": "6-stop-watching-and-read-the-gpus-side.c1",
+      "contains": [
+        "peak GPU load"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you stopped what you started and freed the memory",
+      "block": "7-stop-everything-you-started.c1",
+      "contains": [
+        "MiB"
+      ],
+      "codeZero": true
+    }
+  ],
+  "1-check-the-machine.c1": {
+    "lesson": "module-4",
+    "session": 1,
+    "script": "nvidia-smi -L\nnvidia-smi topo -m",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "server"
+  },
+  "2-make-the-test-repeatable.c1": {
+    "lesson": "module-4",
+    "session": 1,
+    "script": "cat > \"$HOME/nvl/case.sh\" << 'SCRIPT'\n#!/usr/bin/env bash\n# usage: case.sh <name> <gpus, e.g. 0 or 0,1> <tensor parallel size>\nset -u\ncd \"$HOME/nvl\"; . venv/bin/activate\nname=$1; gpus=$2; tp=$3\nexport VLLM_USE_FLASHINFER_SAMPLER=0\nCUDA_VISIBLE_DEVICES=$gpus nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 4096 --gpu-memory-utilization 0.85 --tensor-parallel-size \"$tp\" --host 127.0.0.1 --port 8000 > \"serve-$name.log\" 2>&1 &\npid=$!\nif ! timeout 900 bash -c 'until curl -sf http://127.0.0.1:8000/health > /dev/null; do kill -0 '\"$pid\"' 2> /dev/null || exit 1; sleep 3; done'; then echo \"$name: the server did not start; see serve-$name.log\"; exit 1; fi\nllama-benchy --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen2.5-1.5B-Instruct --book-url http://127.0.0.1:8001/text.txt --pp 512 --tg 64 --runs 2 --concurrency 1 4 8 --skip-coherence --format json --save-result \"result-$name.json\" > \"bench-$name.log\" 2>&1\nkill \"$pid\"; sleep 8\nif [ ! -s \"result-$name.json\" ]; then echo \"$name: the benchmark left no result; see bench-$name.log\"; exit 1; fi\necho \"$name: done, result-$name.json\"\nSCRIPT\nchmod +x \"$HOME/nvl/case.sh\"",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "server"
+  },
+  "2-make-the-test-repeatable.c2": {
+    "lesson": "module-4",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\ncurl -sf http://127.0.0.1:8001/text.txt > /dev/null || { nohup python3 -m http.server 8001 --bind 127.0.0.1 --directory bench > textserver.log 2>&1 & echo $! > textserver.pid; sleep 2; }\ncurl -s -o /dev/null -w \"text file server: HTTP %{http_code}\\n\" http://127.0.0.1:8001/text.txt",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "server"
+  },
+  "3-the-baseline-one-gpu.c1": {
+    "lesson": "module-4",
+    "session": 1,
+    "script": "\"$HOME/nvl/case.sh\" one-gpu 0 1",
+    "requires": [],
+    "timeoutSec": 1500,
+    "long": true,
+    "where": "server"
+  },
+  "4-the-same-test-on-two-gpus.c1": {
+    "lesson": "module-4",
+    "session": 1,
+    "script": "\"$HOME/nvl/case.sh\" two-gpus 0,1 2",
+    "requires": [],
+    "timeoutSec": 1500,
+    "long": true,
+    "where": "server"
+  },
+  "5-look-at-what-changed-in-the-server.c1": {
+    "lesson": "module-4",
+    "session": 1,
+    "script": "grep -iE \"tensor.parallel|tp=|nccl|world size\" \"$HOME/nvl/serve-two-gpus.log\" | head -6 | cut -c1-200",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "6-compare-the-two-results.c1": {
+    "lesson": "module-4",
+    "session": 1,
+    "script": "cat > \"$HOME/nvl/compare.py\" << 'PY'\nimport json, os\nhome = os.path.expanduser('~/nvl')\n\ndef mean(v):\n    return v['mean'] if isinstance(v, dict) else v\n\ndef load(name):\n    with open(f'{home}/result-{name}.json') as f:\n        return {b['concurrency']: b for b in json.load(f)['benchmarks']}\n\none, two = load('one-gpu'), load('two-gpus')\nrows = [('reading, tokens/s (total)', 'pp_throughput', True),\n        ('writing, tokens/s (total)', 'tg_throughput', True),\n        ('writing, tokens/s per request', 'tg_req_throughput', True),\n        ('wait for first response, ms', 'ttfr', False)]\nfor c in sorted(one):\n    if c not in two:\n        continue\n    print(f'--- {c} request(s) at once')\n    print(f\"{'':<34}{'one GPU':>12}{'two GPUs':>12}{'change':>9}\")\n    for label, key, higher_is_better in rows:\n        a, b = mean(one[c][key]), mean(two[c][key])\n        print(f'{label:<34}{a:>12.1f}{b:>12.1f}{(b / a - 1) * 100:>8.0f}%')\nPY\n. \"$HOME/nvl/venv/bin/activate\"\npython \"$HOME/nvl/compare.py\"",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "server"
+  },
+  "7-stop-what-you-started.c1": {
+    "lesson": "module-4",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\nkill \"$(cat textserver.pid)\" 2> /dev/null\nsleep 2\nnvidia-smi --query-gpu=index,memory.used --format=csv,noheader",
+    "requires": [],
+    "timeoutSec": 60,
+    "long": false,
+    "where": "server"
+  },
+  "__evidence:module-4": [
+    {
+      "label": "the machine has two GPUs",
+      "block": "1-check-the-machine.c1",
+      "contains": [
+        "GPU 1:"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you wrote a repeatable test",
+      "block": "2-make-the-test-repeatable.c1",
+      "contains": [],
+      "codeZero": true
+    },
+    {
+      "label": "you measured one GPU",
+      "block": "3-the-baseline-one-gpu.c1",
+      "contains": [
+        "one-gpu: done"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you measured two GPUs",
+      "block": "4-the-same-test-on-two-gpus.c1",
+      "contains": [
+        "two-gpus: done"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you compared them",
+      "block": "6-compare-the-two-results.c1",
+      "contains": [
+        "one GPU",
+        "two GPUs"
+      ],
+      "codeZero": true
+    }
+  ],
+  "1-install-the-router.c1": {
+    "lesson": "module-5",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nuv pip install --quiet \"litellm[proxy]\"\nlitellm --version",
+    "requires": [],
+    "timeoutSec": 600,
+    "long": true,
+    "where": "server"
+  },
+  "2-start-the-larger-model.c1": {
+    "lesson": "module-5",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nVLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.6 --enforce-eager --enable-auto-tool-choice --tool-call-parser hermes --host 127.0.0.1 --port 8000 > big.log 2>&1 &\necho $! > big.pid\ntimeout 600 bash -c 'until curl -sf http://127.0.0.1:8000/health > /dev/null; do kill -0 \"$(cat \"$HOME/nvl/big.pid\")\" 2> /dev/null || { echo \"The server stopped. Read the end of big.log.\"; exit 1; }; sleep 3; done'; echo \"exit code $?\"",
+    "requires": [],
+    "timeoutSec": 660,
+    "long": true,
+    "where": "server"
+  },
+  "3-start-the-smaller-model.c1": {
+    "lesson": "module-5",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nVLLM_USE_FLASHINFER_SAMPLER=0 nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --max-model-len 2048 --gpu-memory-utilization 0.35 --max-num-batched-tokens 2048 --max-num-seqs 16 --enforce-eager --host 127.0.0.1 --port 8001 > small.log 2>&1 &\necho $! > small.pid\ntimeout 600 bash -c 'until curl -sf http://127.0.0.1:8001/health > /dev/null; do kill -0 \"$(cat \"$HOME/nvl/small.pid\")\" 2> /dev/null || { echo \"The server stopped. Read the end of small.log.\"; exit 1; }; sleep 3; done'; echo \"exit code $?\"",
+    "requires": [],
+    "timeoutSec": 660,
+    "long": true,
+    "where": "server"
+  },
+  "4-describe-the-routes.c1": {
+    "lesson": "module-5",
+    "session": 1,
+    "script": "cat > \"$HOME/nvl/litellm.yaml\" << 'YAML'\nmodel_list:\n  - model_name: smart\n    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: \"http://127.0.0.1:8000/v1\", api_key: none}\n  - model_name: fast\n    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: \"http://127.0.0.1:8001/v1\", api_key: none}\n  - model_name: assistant\n    litellm_params: {model: openai/Qwen/Qwen2.5-0.5B-Instruct, api_base: \"http://127.0.0.1:8001/v1\", api_key: none}\n  - model_name: assistant\n    litellm_params: {model: openai/Qwen/Qwen2.5-1.5B-Instruct, api_base: \"http://127.0.0.1:8000/v1\", api_key: none}\ngeneral_settings:\n  master_key: sk-local-learning-key\nrouter_settings:\n  num_retries: 2\n  allowed_fails: 1\n  cooldown_time: 30\nYAML\ncat \"$HOME/nvl/litellm.yaml\" | head -4",
+    "requires": [],
+    "timeoutSec": 30,
+    "long": false,
+    "where": "server"
+  },
+  "5-start-the-router.c1": {
+    "lesson": "module-5",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\n. venv/bin/activate\nnohup litellm --config litellm.yaml --host 127.0.0.1 --port 4000 > litellm.log 2>&1 &\necho $! > litellm.pid\ntimeout 180 bash -c 'until curl -sf http://127.0.0.1:4000/health/liveliness > /dev/null; do sleep 2; done'; echo \"exit code $?\"",
+    "requires": [],
+    "timeoutSec": 240,
+    "long": false,
+    "where": "server"
+  },
+  "6-call-the-models-through-the-router.c1": {
+    "lesson": "module-5",
+    "session": 1,
+    "script": "python3 - << 'PY'\nimport json, urllib.request\nfor name in (\"fast\", \"smart\", \"assistant\"):\n    body = {\"model\": name, \"messages\": [{\"role\": \"user\", \"content\": \"Say hello in three words.\"}], \"max_tokens\": 20}\n    req = urllib.request.Request(\"http://127.0.0.1:4000/v1/chat/completions\", json.dumps(body).encode(), {\"Content-Type\": \"application/json\", \"Authorization\": \"Bearer sk-local-learning-key\"})\n    with urllib.request.urlopen(req, timeout=60) as r:\n        text = json.load(r)[\"choices\"][0][\"message\"][\"content\"]\n        print(f\"{name:<10} answered by {r.headers.get('x-litellm-model-name')} | {text}\")\nPY",
+    "requires": [],
+    "timeoutSec": 120,
+    "long": false,
+    "where": "server"
+  },
+  "7-switch-a-model-off-on-purpose.c1": {
+    "lesson": "module-5",
+    "session": 1,
+    "script": "kill \"$(cat \"$HOME/nvl/small.pid\")\"\nsleep 8\npython3 - << 'PY'\nimport json, urllib.request\nfor i in range(6):\n    body = {\"model\": \"assistant\", \"messages\": [{\"role\": \"user\", \"content\": \"Say hi.\"}], \"max_tokens\": 10}\n    req = urllib.request.Request(\"http://127.0.0.1:4000/v1/chat/completions\", json.dumps(body).encode(), {\"Content-Type\": \"application/json\", \"Authorization\": \"Bearer sk-local-learning-key\"})\n    with urllib.request.urlopen(req, timeout=120) as r:\n        print(f\"request {i + 1}: answered by {r.headers.get('x-litellm-model-name')} | {json.load(r)['choices'][0]['message']['content']}\")\nPY",
+    "requires": [],
+    "timeoutSec": 400,
+    "long": true,
+    "where": "server"
+  },
+  "8-let-an-agent-use-a-tool.c1": {
+    "lesson": "module-5",
+    "session": 1,
+    "script": "cat > \"$HOME/nvl/agent.py\" << 'PY'\nimport json, urllib.request\n\ndef ask(messages):\n    body = {\"model\": \"smart\", \"messages\": messages, \"max_tokens\": 200,\n            \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as 17 * 23\",\n                       \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}]}\n    req = urllib.request.Request(\"http://127.0.0.1:4000/v1/chat/completions\", json.dumps(body).encode(), {\"Content-Type\": \"application/json\", \"Authorization\": \"Bearer sk-local-learning-key\"})\n    return json.load(urllib.request.urlopen(req, timeout=120))[\"choices\"][0][\"message\"]\n\ndef calculate(expression):\n    if not all(c in \"0123456789+-*/(). \" for c in expression):\n        return \"refused: only digits and + - * / ( ) are allowed\"\n    return str(eval(expression))\n\nmessages = [{\"role\": \"user\", \"content\": \"What is 17 times 23? Use the calculate tool.\"}]\nfor step in range(4):\n    reply = ask(messages)\n    messages.append(reply)\n    if not reply.get(\"tool_calls\"):\n        print(\"answer:\", reply[\"content\"])\n        break\n    for call in reply[\"tool_calls\"]:\n        args = json.loads(call[\"function\"][\"arguments\"])\n        result = calculate(args[\"expression\"])\n        print(\"tool call:\", call[\"function\"][\"name\"], args, \"->\", result)\n        messages.append({\"role\": \"tool\", \"tool_call_id\": call[\"id\"], \"content\": result})\nPY\n. \"$HOME/nvl/venv/bin/activate\"\npython \"$HOME/nvl/agent.py\"",
+    "requires": [],
+    "timeoutSec": 240,
+    "long": false,
+    "where": "server"
+  },
+  "9-stop-everything-you-started.c1": {
+    "lesson": "module-5",
+    "session": 1,
+    "script": "cd \"$HOME/nvl\"\nkill \"$(cat litellm.pid)\" \"$(cat big.pid)\" 2> /dev/null\nsleep 8\nnvidia-smi --query-gpu=memory.used --format=csv,noheader",
+    "requires": [],
+    "timeoutSec": 120,
+    "long": false,
+    "where": "server"
+  },
+  "__evidence:module-5": [
+    {
+      "label": "the router is installed",
+      "block": "1-install-the-router.c1",
+      "contains": [
+        "litellm"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "both models were running",
+      "block": "3-start-the-smaller-model.c1",
+      "contains": [
+        "exit code 0"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "the router answered",
+      "block": "5-start-the-router.c1",
+      "contains": [
+        "exit code 0"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "you called three names through one address",
+      "block": "6-call-the-models-through-the-router.c1",
+      "contains": [
+        "answered by"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "requests still worked with one model down",
+      "block": "7-switch-a-model-off-on-purpose.c1",
+      "contains": [
+        "answered by"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "an agent used a tool",
+      "block": "8-let-an-agent-use-a-tool.c1",
+      "contains": [
+        "tool call:"
+      ],
+      "codeZero": true
+    },
+    {
+      "label": "everything was stopped and the memory freed",
+      "block": "9-stop-everything-you-started.c1",
+      "contains": [
+        "MiB"
+      ],
+      "codeZero": true
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "lesson": "module-4",
+  "note": "Original text.",
+  "blocks": {
+    "1-check-the-machine.c1": {
+      "where": "server",
+      "timeoutSec": 60
+    },
+    "2-make-the-test-repeatable.c1": {
+      "where": "server",
+      "timeoutSec": 60
+    },
+    "2-make-the-test-repeatable.c2": {
+      "where": "server",
+      "timeoutSec": 60
+    },
+    "3-the-baseline-one-gpu.c1": {
+      "where": "server",
+      "timeoutSec": 1500,
+      "long": true,
+      "note": "Starts a server, runs the benchmark, stops it. A few minutes."
+    },
+    "4-the-same-test-on-two-gpus.c1": {
+      "where": "server",
+      "timeoutSec": 1500,
+      "long": true,
+      "note": "Same again, on two GPUs. A few minutes."
+    },
+    "5-look-at-what-changed-in-the-server.c1": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "6-compare-the-two-results.c1": {
+      "where": "server",
+      "timeoutSec": 60
+    },
+    "7-stop-what-you-started.c1": {
+      "where": "server",
+      "timeoutSec": 60
+    }
+  },
+  "sections": {
+    "module-4-one-gpu-or-two": {
+      "predict": {
+        "q": "You add a second GPU for the same small model. Do you expect twice the speed?",
+        "expect": "Probably **not**. For a model that already fits on one GPU, splitting it adds communication between the GPUs after every layer, and that can cost as much as the extra arithmetic saves. A second GPU is mostly about memory (bigger models) and capacity."
+      },
+      "explain": "There are two reasons to add a GPU. **Memory**: a model or a cache that does not fit on one GPU fits on two. **Throughput**: more GPUs can serve more requests, and, if the link between them is fast, a single request can finish sooner. This module measures the second reason honestly on a model that fits on one GPU, which is the case where the cost of splitting shows most clearly.",
+      "watch": [
+        "This module needs a machine with **two** GPUs. A rented server with two GPUs costs more per hour: do this module in one sitting and remove the server afterwards.",
+        "On a laptop with one GPU the module cannot run. Read it, and look at the comparison in your own notes from Module 3."
+      ],
+      "sourceHash": "a26c30af4a69"
+    },
+    "1-check-the-machine": {
+      "predict": {
+        "q": "What decides how costly it is for two GPUs to exchange results after every layer?",
+        "expect": "The **link** between them: NVLink is many times faster than the PCIe bus. The matrix from `topo -m` tells you which one you have."
+      },
+      "explain": "`nvidia-smi -L` counts the GPUs. `nvidia-smi topo -m` draws a table of every pair: `NV#` is NVLink, `PIX` and `PXB` are PCIe through a switch, `PHB` goes through the CPU's host bridge, and `SYS` crosses between CPU sockets, the slowest.",
+      "checks": [
+        {
+          "q": "Which link between two GPUs is the fastest?",
+          "choices": [
+            "PHB",
+            "SYS",
+            "NV2 (NVLink)",
+            "They are all equal"
+          ],
+          "answer": 2,
+          "why": "NVLink is a dedicated GPU-to-GPU link."
+        }
+      ],
+      "sourceHash": "b888e3dfdba8"
+    },
+    "2-make-the-test-repeatable": {
+      "predict": {
+        "q": "Why put the whole test in one script, taking the GPUs and the parallel size as arguments?",
+        "expect": "So the two runs differ in exactly one thing. If you typed the commands twice by hand, a typo or a different flag could be mistaken for an effect of the second GPU."
+      },
+      "explain": "`CUDA_VISIBLE_DEVICES` decides which GPUs a program may see, and `--tensor-parallel-size` says how many of them to split the model across. The script starts a server, waits (and stops if the server dies), runs the same benchmark, saves a result file named after the case, and stops the server.",
+      "checks": [
+        {
+          "q": "What does CUDA_VISIBLE_DEVICES=0 do?",
+          "choices": [
+            "Disables CUDA",
+            "Lets the program see only GPU 0",
+            "Sets the memory",
+            "Selects the driver"
+          ],
+          "answer": 1,
+          "why": "It limits which GPUs are visible to the program."
+        }
+      ],
+      "sourceHash": "f8da6890210e"
+    },
+    "3-the-baseline-one-gpu": {
+      "explain": "A comparison needs a baseline: the same test, same machine, one GPU. Everything else in this module is measured against it.",
+      "sourceHash": "966bb397dd66"
+    },
+    "4-the-same-test-on-two-gpus": {
+      "predict": {
+        "q": "Before the result: will the two-GPU run be faster for one request alone, for eight at once, both, or neither?",
+        "expect": "Write your guess down. The honest answer for a small model on a typical server is usually *less improvement than you hoped* and sometimes a slowdown for one request."
+      },
+      "explain": "`--tensor-parallel-size 2` starts two worker processes, one per GPU, and a communication library (NCCL) connects them. Loading takes longer because both GPUs initialise and agree.",
+      "sourceHash": "2537646a79a4",
+      "watch": [
+        "If it does not start within a few minutes, read the end of `serve-two-gpus.log`: a stop after the NCCL lines means the GPUs cannot talk to each other on this machine (see the note above). The step then reports that the server did not start, instead of waiting forever."
+      ]
+    },
+    "5-look-at-what-changed-in-the-server": {
+      "explain": "The log is where the server tells you what it decided: how many workers, which communication path (NVLink or PCIe, peer-to-peer or through the CPU). If the path is slow, that is a reason the second GPU did not help.",
+      "sourceHash": "f2b4fec576ab"
+    },
+    "6-compare-the-two-results": {
+      "predict": {
+        "q": "Which rows would you look at to decide whether the second GPU was worth it for this model?",
+        "expect": "The **total** throughput at the concurrency your users will really have, and the time to the first response. If neither improves much, the second GPU is not buying anything for this model."
+      },
+      "explain": "The table puts the same test side by side. A positive change means the two-GPU run was better. Read it as a decision aid: it answers *for this model and this link*, not for all models.",
+      "checks": [
+        {
+          "q": "A model fits on one GPU. Two GPUs give only +10 % throughput. What is a sensible conclusion?",
+          "choices": [
+            "Always use two GPUs",
+            "The second GPU is not worth the cost for this model; use it for a bigger model or run two independent servers",
+            "The benchmark is wrong",
+            "Buy four GPUs"
+          ],
+          "answer": 1,
+          "why": "Splitting a small model mostly adds communication."
+        }
+      ],
+      "sourceHash": "cb11d403a9ad"
+    },
+    "7-stop-what-you-started": {
+      "explain": "Both servers were stopped by the script. This step stops the text file server and shows the memory of both GPUs. Then remove the rented server if you used one.",
+      "sourceHash": "ade91ba7d582"
+    },
+    "what-you-learned": {
+      "evidence": [
+        {
+          "label": "the machine has two GPUs",
+          "block": "1-check-the-machine.c1",
+          "contains": [
+            "GPU 1:"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you wrote a repeatable test",
+          "block": "2-make-the-test-repeatable.c1",
+          "contains": [],
+          "codeZero": true
+        },
+        {
+          "label": "you measured one GPU",
+          "block": "3-the-baseline-one-gpu.c1",
+          "contains": [
+            "one-gpu: done"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you measured two GPUs",
+          "block": "4-the-same-test-on-two-gpus.c1",
+          "contains": [
+            "two-gpus: done"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you compared them",
+          "block": "6-compare-the-two-results.c1",
+          "contains": [
+            "one GPU",
+            "two GPUs"
+          ],
+          "codeZero": true
+        }
+      ],
+      "explain": "You have measured the one thing that matters about a second GPU: what it bought for this model on this machine.",
+      "sourceHash": "d6c6c76bb184"
+    }
+  },
+  "recap": {
+    "questions": [
+      {
+        "q": "What does tensor parallelism do?",
+        "choices": [
+          "Splits each layer's weights across GPUs, which then exchange partial results",
+          "Runs a model twice",
+          "Compresses the model",
+          "Trains it"
+        ],
+        "answer": 0,
+        "why": "Each GPU holds a part of every layer."
+      },
+      {
+        "q": "Why can two GPUs be slower than one for a small model?",
+        "choices": [
+          "They are older",
+          "The communication between them costs more than the arithmetic saved",
+          "They use less memory",
+          "The driver"
+        ],
+        "answer": 1,
+        "why": "Communication after every layer."
+      },
+      {
+        "q": "What are the two reasons to add a GPU?",
+        "choices": [
+          "Colour and noise",
+          "Memory (bigger models) and throughput (more requests)",
+          "Price and size",
+          "None"
+        ],
+        "answer": 1,
+        "why": "Memory and capacity."
+      },
+      {
+        "q": "Why make the test a script with arguments?",
+        "choices": [
+          "It looks nicer",
+          "So the two runs differ in exactly one thing",
+          "It is faster",
+          "Linux requires it"
+        ],
+        "answer": 1,
+        "why": "A fair comparison."
+      },
+      {
+        "q": "What does NVLink change compared with PCIe?",
+        "choices": [
+          "Nothing",
+          "A much faster link, so splitting costs less",
+          "The model size",
+          "The batch size"
+        ],
+        "answer": 1,
+        "why": "Faster exchange between GPUs."
+      }
+    ],
+    "reflect": "In your own words: when would you choose two GPUs for one model, and when two separate servers on one GPU each?"
+  }
+}

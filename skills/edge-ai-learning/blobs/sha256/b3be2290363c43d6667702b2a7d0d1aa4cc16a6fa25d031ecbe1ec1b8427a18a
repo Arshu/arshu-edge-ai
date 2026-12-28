@@ -1,0 +1,109 @@
+[
+  {
+    "id": "00",
+    "title": "introduction and get set up",
+    "task": "The introduction, then Get set up lists the models and the pods that can be chosen.",
+    "intro": true
+  },
+  {
+    "id": "01",
+    "title": "module 1, meet your gpu server",
+    "task": "Lesson 1 is read: a prediction, a command looked at before it runs, a check question.",
+    "page": "module-1.html",
+    "predict": "My guess before reading."
+  },
+  {
+    "id": "02",
+    "title": "module 2, serve with vllm",
+    "task": "Lesson 2 is read: a prediction, a command looked at before it runs, a check question.",
+    "page": "module-2.html",
+    "predict": "My guess before reading."
+  },
+  {
+    "id": "03",
+    "title": "module 3, measure the server",
+    "task": "Lesson 3 is read: a prediction, a command looked at before it runs, a check question.",
+    "page": "module-3.html",
+    "predict": "My guess before reading."
+  },
+  {
+    "id": "04",
+    "title": "module 4, two gpus",
+    "task": "Lesson 4 is read: a prediction, a command looked at before it runs, a check question.",
+    "page": "module-4.html",
+    "predict": "My guess before reading."
+  },
+  {
+    "id": "05",
+    "title": "module 5, route and agent",
+    "task": "Lesson 5 is read: a prediction, a command looked at before it runs, a check question.",
+    "page": "module-5.html",
+    "predict": "My guess before reading."
+  },
+  {
+    "id": "10",
+    "title": "The helper answers on this PC only",
+    "task": "The pages come from a helper that listens on this PC's own address.",
+    "checks": [
+      {
+        "name": "the page is served from 127.0.0.1",
+        "eval": "location.hostname==='127.0.0.1'"
+      }
+    ]
+  },
+  {
+    "id": "11",
+    "title": "Every helper call needs the page's token",
+    "task": "A call without the page's token is refused.",
+    "checks": [
+      {
+        "name": "a call without the token was refused with 401",
+        "eval": "fetch('/api/state').then(r=>r.status===401)"
+      }
+    ]
+  },
+  {
+    "id": "12",
+    "title": "The lesson commands stay on the helper's side",
+    "task": "The file that holds the commands of the lessons is never served.",
+    "checks": [
+      {
+        "name": "runs.json is not served",
+        "eval": "fetch('/runs.json').then(r=>r.status===404)"
+      }
+    ]
+  },
+  {
+    "id": "13",
+    "title": "A step that is not in the lessons cannot be run",
+    "task": "The helper runs only steps that the lesson text defines.",
+    "checks": [
+      {
+        "name": "an unknown step was refused with 404",
+        "eval": "fetch('/api/run',{method:'POST',headers:{'x-helper-token':window.__HELPER.token,'content-type':'application/json'},body:JSON.stringify({block:'no-such-step'})}).then(r=>r.status===404)"
+      }
+    ]
+  },
+  {
+    "id": "14",
+    "title": "A path outside the pages is refused",
+    "task": "The helper serves only the workshop's own pages.",
+    "checks": [
+      {
+        "name": "a path that climbs out of the pages folder was not served",
+        "eval": "fetch('/%2e%2e/%2e%2e/package.json').then(async r=>r.status!==200||!/\"name\"/.test(await r.text()))"
+      }
+    ]
+  },
+  {
+    "id": "15",
+    "title": "The RunPod key is never sent to the page",
+    "task": "The page learns where the key comes from, never the key.",
+    "checks": [
+      {
+        "name": "the pod state holds no key",
+        "eval": "fetch('/api/runpod',{headers:{'x-helper-token':window.__HELPER.token,'content-type':'application/json'}}).then(r=>r.json()).then(s=>!('key' in s))"
+      }
+    ]
+  }
+]

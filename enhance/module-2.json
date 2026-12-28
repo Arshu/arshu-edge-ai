@@ -1,0 +1,329 @@
+{
+  "lesson": "module-2",
+  "note": "Original text.",
+  "blocks": {
+    "1-install-vllm.c1": {
+      "where": "server",
+      "timeoutSec": 1800,
+      "long": true,
+      "note": "The largest download of the path (several GB). It can take 10 minutes or more the first time."
+    },
+    "1-install-vllm.c2": {
+      "where": "server",
+      "timeoutSec": 60
+    },
+    "2-choose-a-model-that-fits.c1": {
+      "where": "server",
+      "timeoutSec": 60
+    },
+    "3-download-the-model.c1": {
+      "where": "server",
+      "timeoutSec": 1200,
+      "long": true,
+      "note": "About 3 GB."
+    },
+    "4-start-the-server.c1": {
+      "where": "server",
+      "timeoutSec": 60
+    },
+    "5-wait-until-it-is-ready.c1": {
+      "where": "server",
+      "timeoutSec": 660,
+      "long": true
+    },
+    "5-wait-until-it-is-ready.c2": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "6-talk-to-it.c1": {
+      "where": "server",
+      "timeoutSec": 30
+    },
+    "6-talk-to-it.c2": {
+      "where": "server",
+      "timeoutSec": 120
+    },
+    "6-talk-to-it.c3": {
+      "where": "server",
+      "timeoutSec": 60
+    },
+    "7-stop-it-and-check-the-memory.c1": {
+      "where": "server",
+      "timeoutSec": 120
+    }
+  },
+  "sections": {
+    "module-2-serve-a-model-with-vllm": {
+      "predict": {
+        "q": "A single-user server such as llama-server already answers requests. What do you expect a server built for many users to do differently?",
+        "expect": "Handle **many requests at the same time** by batching them into the same pass over the GPU, and manage GPU memory for each request's working data (the cache) so that concurrency does not run the GPU out of memory."
+      },
+      "explain": "Serving is where the GPU pays off. One request at a time leaves most of the GPU idle; several together use it well. vLLM's design (continuous batching and a paged cache for each request) is about exactly that, and the numbers in its log in step 5 show the result.",
+      "watch": [
+        "Everything here runs on the rented pod, not in your PC's own terminal."
+      ],
+      "sourceHash": "829bb1fcd822"
+    },
+    "1-install-vllm": {
+      "predict": {
+        "q": "Why is the vLLM install so much bigger than a normal Python package?",
+        "expect": "It brings its own build of PyTorch and the CUDA libraries, plus GPU kernels. Several gigabytes in total."
+      },
+      "explain": "`uv pip install vllm` installs vLLM and everything it depends on into the environment from Module 1. Because that is slow and large, it happens once and everything later reuses it.",
+      "watch": [
+        "Do not stop the install half way. If it is interrupted, run the same step again: it resumes from the packages already downloaded."
+      ],
+      "checks": [
+        {
+          "q": "Where does vLLM get installed?",
+          "choices": [
+            "Into the system Python",
+            "Into the venv in the nvl folder",
+            "Onto the GPU",
+            "Into your Windows folders"
+          ],
+          "answer": 1,
+          "why": "Into the environment you made and activated in Module 1."
+        }
+      ],
+      "sourceHash": "19958e203f4c"
+    },
+    "2-choose-a-model-that-fits": {
+      "predict": {
+        "q": "A 7-billion-parameter model stored at 2 bytes per parameter: how much memory do the weights alone need?",
+        "expect": "About **14 GB**. That is why it does not fit an 8 GB GPU, and why this module uses a 1.5-billion-parameter model (about 3 GB)."
+      },
+      "explain": "Weights are a fixed cost: parameters times bytes each. On top of that every request needs cache memory that grows with its length. So the real question is not only \"do the weights fit\" but \"how much room is left for the cache\".",
+      "checks": [
+        {
+          "q": "A GPU has 16 GB. Which model can run on it comfortably in 16-bit weights?",
+          "choices": [
+            "A 3-billion-parameter model (about 6 GB)",
+            "A 13-billion-parameter model (about 26 GB)",
+            "A 70-billion-parameter model",
+            "Any model"
+          ],
+          "answer": 0,
+          "why": "Weights plus cache must fit: 6 GB leaves room, 26 GB does not."
+        }
+      ],
+      "sourceHash": "940a5e4a1f72"
+    },
+    "3-download-the-model": {
+      "explain": "The model comes from the Hugging Face hub and is kept in a cache folder, so a second start does not download it again. Doing it in its own step separates the slow part (network) from the part you want to time (loading to the GPU).",
+      "sourceHash": "74fba437cfce"
+    },
+    "4-start-the-server": {
+      "predict": {
+        "q": "Why start the server in the background and save its process number to a file?",
+        "expect": "So this terminal stays free for the next steps, and so you can stop **exactly this** server later without hunting for it or touching anything else."
+      },
+      "explain": "`nohup ... &` runs it detached from the terminal, `> vllm.log 2>&1` sends everything it prints to a file, and `echo $! > vllm.pid` saves its process number. The two limits matter: `--max-model-len` caps the conversation length, `--gpu-memory-utilization` caps the share of GPU memory it may use.",
+      "watch": [
+        "If a rented server has a different CUDA compiler from PyTorch, a start without the `VLLM_USE_FLASHINFER_SAMPLER=0` switch can fail with a `ninja` error. This is why the step carries it."
+      ],
+      "checks": [
+        {
+          "q": "What does --gpu-memory-utilization 0.85 limit?",
+          "choices": [
+            "The GPU's temperature",
+            "The share of GPU memory vLLM may use",
+            "The number of users",
+            "The download speed"
+          ],
+          "answer": 1,
+          "why": "Weights, cache and work space together must stay within 85 % of the memory."
+        }
+      ],
+      "sourceHash": "1d8b0de018d5"
+    },
+    "5-wait-until-it-is-ready": {
+      "predict": {
+        "q": "How do you know a server is ready, without guessing a number of seconds?",
+        "expect": "You ask it. A health address answers only when the model is loaded; the loop asks every few seconds and stops as soon as it does (or when the process has died)."
+      },
+      "explain": "Waiting for a fixed time is fragile: the first start downloads and compiles things, later ones do not. A health check is exact. The log lines then show the engine's own plan: the memory the weights took, the **KV cache** size in tokens, and how many full-length conversations fit at once (maximum concurrency).",
+      "checks": [
+        {
+          "q": "The log says maximum concurrency 21x for 4096 tokens per request. What does that mean?",
+          "choices": [
+            "21 GPUs",
+            "About 21 full-length conversations fit in the cache at once",
+            "21 seconds to load",
+            "21 users maximum, always"
+          ],
+          "answer": 1,
+          "why": "It is how many requests of that length fit in the cache together."
+        }
+      ],
+      "sourceHash": "e84a6d17983f"
+    },
+    "6-talk-to-it": {
+      "predict": {
+        "q": "The chat request names a model. Where did you get that exact name?",
+        "expect": "From the previous call: `/v1/models` lists what the server offers. A client that cannot find its model should ask there first."
+      },
+      "explain": "This is the same API format that hosted AI services use, so a tool built for one can use yours by changing the address. Streaming returns the answer in small pieces as they are produced: each `data:` line is one piece, and the stream ends with `data: [DONE]`.",
+      "checks": [
+        {
+          "q": "What do you change in a tool made for a hosted chat API to use your server?",
+          "choices": [
+            "The model weights",
+            "The base address (and the model name)",
+            "Your GPU",
+            "Nothing, it cannot work"
+          ],
+          "answer": 1,
+          "why": "The format is the same; only the address and name differ."
+        }
+      ],
+      "sourceHash": "5aa36997ea2d"
+    },
+    "7-stop-it-and-check-the-memory": {
+      "predict": {
+        "q": "After stopping the server, what should the GPU memory in use be?",
+        "expect": "Close to what it was before you started (near 0 MiB on a quiet machine)."
+      },
+      "explain": "Stopping the process by its saved number removes only your server. Checking the memory afterwards proves it let go; a server that did not stop would still hold gigabytes and block the next module.",
+      "watch": [
+        "On a shared server never use `pkill` by name or kill other people's processes. Stop only what you started, by its saved process number."
+      ],
+      "checks": [
+        {
+          "q": "Why stop the server with the process number you saved?",
+          "choices": [
+            "It is faster",
+            "It stops exactly your server and nothing else",
+            "It is the only way Linux allows",
+            "It saves disk"
+          ],
+          "answer": 1,
+          "why": "On a shared machine other processes may look similar."
+        }
+      ],
+      "sourceHash": "7f2e5cf97932"
+    },
+    "what-you-learned": {
+      "evidence": [
+        {
+          "label": "vLLM is installed",
+          "block": "1-install-vllm.c2",
+          "contains": [
+            "vllm "
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the model is downloaded",
+          "block": "3-download-the-model.c1",
+          "contains": [
+            "huggingface"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "the server became ready",
+          "block": "5-wait-until-it-is-ready.c1",
+          "contains": [
+            "exit code 0"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you read its memory plan from the log",
+          "block": "5-wait-until-it-is-ready.c2",
+          "contains": [
+            "KV cache"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you called it with the chat API",
+          "block": "6-talk-to-it.c2",
+          "contains": [
+            "choices"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you streamed an answer",
+          "block": "6-talk-to-it.c3",
+          "contains": [
+            "data:"
+          ],
+          "codeZero": true
+        },
+        {
+          "label": "you stopped it and the memory was released",
+          "block": "7-stop-it-and-check-the-memory.c1",
+          "contains": [
+            "MiB"
+          ],
+          "codeZero": true
+        }
+      ],
+      "explain": "These ticks show a model served, called and stopped cleanly. Module 3 puts load on the same server and measures it.",
+      "sourceHash": "76bccf66239c"
+    }
+  },
+  "recap": {
+    "questions": [
+      {
+        "q": "What makes a serving engine better than running a model once per request?",
+        "choices": [
+          "It batches many requests through the GPU together",
+          "It makes the model smaller",
+          "It needs no GPU",
+          "It trains the model"
+        ],
+        "answer": 0,
+        "why": "Batching keeps the GPU busy."
+      },
+      {
+        "q": "What must fit in GPU memory?",
+        "choices": [
+          "Weights only",
+          "Weights plus the cache for the requests in flight",
+          "Only the prompt",
+          "Nothing"
+        ],
+        "answer": 1,
+        "why": "Both, which is why long conversations and many users need more memory."
+      },
+      {
+        "q": "How do you know a server is ready?",
+        "choices": [
+          "Wait 30 seconds",
+          "Its health address answers",
+          "The GPU is hot",
+          "The log is empty"
+        ],
+        "answer": 1,
+        "why": "A health check is exact."
+      },
+      {
+        "q": "Where do you find the model name to put in a request?",
+        "choices": [
+          "/v1/models",
+          "The GPU",
+          "The log only",
+          "Nowhere"
+        ],
+        "answer": 0,
+        "why": "The models list is the source of truth."
+      },
+      {
+        "q": "How do you stop only your own server?",
+        "choices": [
+          "Restart the machine",
+          "Kill the process number you saved",
+          "pkill python",
+          "Unplug the GPU"
+        ],
+        "answer": 1,
+        "why": "Saved process number, nothing else."
+      }
+    ],
+    "reflect": "In your own words: what are the two memory costs of serving a model, and which one grows with more users?"
+  }
+}

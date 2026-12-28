@@ -1,0 +1,16 @@
+{
+  "captures": "ArshuCaptures",
+  "gifCompare": {
+    "note": "A gif counts as changed when its size differs, or when the mean grey difference (0-255) of `samples` evenly spaced frames, each shrunk to 96x54, is at least `threshold`. A byte difference alone is not a change: every re-recording differs in bytes.",
+    "threshold": 10,
+    "samples": 8
+  },
+  "website": {
+    "part": "00",
+    "gif": "assets/edgeai-start.gif",
+    "caption": "The workshop in the shared browser: the Introduction, then Get set up, where the model and the pod to rent are chosen. The skill records this itself.",
+    "alt": "A recording of the workshop: the Introduction page, then Get set up listing the models and the pods"
+  },
+  "launcherReports": "https://launcher.arshucs.com/Verification/verification-report.html",
+  "indexUrl": "https://github.com/Arshu/EdgeAI/blob/main/Verification/README.md"
+}
