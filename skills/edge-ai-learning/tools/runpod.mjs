@@ -4,7 +4,7 @@
 //
 //   node runpod.mjs reap <.local folder> <pod id> <epoch seconds>     (started by the helper: removes that pod at that time)
 import { planPod } from './pods.mjs';
-import { note } from './usage.mjs';
+import { note, noteSeen, setSkill, startedBy } from './usage.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const API = 'https://api.runpod.io/v2';
 const PREFIX = 'edge-ai-learning-';
+setSkill('edge-ai-learning');
 const IMAGE = 'runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404';
 
 export class RunPod {
@@ -79,7 +80,13 @@ export class RunPod {
   async plan(role, model) { return planPod(this.dir, role, await this.offers(), model); }
 
   /** Rents one pod. The caller has shown the price (maxPerHr) and the learner has confirmed. */
-  async start({ role, model, maxPerHr }) {
+  async start(wanted) {
+    if (this.starting) throw new Error('A pod is being started already. Wait for it.');
+    this.starting = true;
+    try { return await this.rent(wanted); } finally { this.starting = false; }
+  }
+
+  async rent({ role, model, maxPerHr }) {
     if (this.load().pod) throw new Error('A pod is already running. Remove it first.');
     const plan = await this.plan(role, model);
     if (plan.problem) throw new Error(plan.problem);
@@ -89,10 +96,11 @@ export class RunPod {
     const publicKey = this.book.makeKey();
     fs.rmSync(path.join(this.dir, 'pod_known_hosts'), { force: true });
     const until = Date.now() + plan.minutes * 60000;
-    const pod = await this.api('POST', '/pods', { name: `${PREFIX}${until.toString(36)}`, image: IMAGE, cloud: 'SECURE', gpu: { id: plan.gpu, count: plan.count, minCudaVersion: '12.8' }, ports: ['22/tcp'], env: { PUBLIC_KEY: publicKey }, disk: Math.max(60, Math.ceil(model.bytes / 2 ** 30) + 40) });
+    const name = `${PREFIX}${until.toString(36)}`;
+    const pod = await this.api('POST', '/pods', { name, image: IMAGE, cloud: 'SECURE', gpu: { id: plan.gpu, count: plan.count, minCudaVersion: '12.8' }, ports: ['22/tcp'], env: { PUBLIC_KEY: publicKey }, disk: Math.max(60, Math.ceil(model.bytes / 2 ** 30) + 40) });
     // saved at once, so it can be removed whatever happens next
     this.save({ ...this.load(), pod: { id: pod.id, gpu: plan.gpuName, count: plan.count, perHr: plan.perHr, until } });
-    note(this.dir, { kind: 'pod', id: pod.id, gpu: plan.gpuName, count: plan.count, perHr: plan.perHr });
+    note(this.dir, { kind: 'pod', id: pod.id, name, gpu: plan.gpuName, count: plan.count, perHr: plan.perHr, limitMinutes: plan.minutes });
     spawn(process.execPath, [fileURLToPath(import.meta.url), 'reap', this.dir, pod.id, String(Math.floor(until / 1000))], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
     return this.view();
   }
@@ -116,6 +124,38 @@ export class RunPod {
     const d = this.load();
     if (d.pod) note(this.dir, { kind: 'pod-end', id: d.pod.id, end, estimated });
     delete d.pod; this.save(d);
+  }
+
+  /** What RunPod billed per pod between two times (it posts by the hour, some time after). Reads only. */
+  async billed(from, to) {
+    const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, 'Z');
+    const r = await this.api('GET', `/billing/pods?bucketSize=hour&startTime=${iso(from)}&endTime=${iso(to)}`);
+    const out = new Map();
+    for (const x of r.records || []) {
+      const b = out.get(x.podId) || { amount: 0, seconds: 0 };
+      b.amount += x.totalAmount || 0; b.seconds += (x.timeBilledMs || 0) / 1000;
+      out.set(x.podId, b);
+    }
+    return out;
+  }
+
+  /** Every pod on the account now, whoever started it. Read only: Remove the pod still removes this workshop's pods only. */
+  async account() {
+    if (!this.key()) return [];
+    const pods = ((await this.api('GET', '/pods')).pods || []).map((x) => ({ id: x.id, name: String(x.name || ''), startedBy: startedBy(x.name), gpu: (x.gpu?.count > 1 ? x.gpu.count + ' x ' : '') + String(x.gpu?.id || '').replace(/^NVIDIA /, ''), perHr: Number(x.cost) || 0, since: Date.parse(x.startedAt || x.createdAt) || 0 }));
+    noteSeen(this.dir, pods);
+    return pods;
+  }
+
+  /** What RunPod billed between two times, per pod: Map of id to { amount, seconds, start }. Read only. */
+  async billed(from, to) {
+    const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, 'Z'), pods = new Map();
+    for (const x of (await this.api('GET', `/billing/pods?bucketSize=hour&startTime=${iso(from)}&endTime=${iso(to)}`)).records || []) {
+      const p = pods.get(x.podId) || { amount: 0, seconds: 0, start: Date.parse(x.startTime) };
+      p.amount += Number(x.totalAmount) || 0; p.seconds += (Number(x.timeBilledMs) || 0) / 1000; p.start = Math.min(p.start, Date.parse(x.startTime));
+      pods.set(x.podId, p);
+    }
+    return pods;
   }
 
   /** Terminates every pod of this workshop on the account, and only those. */

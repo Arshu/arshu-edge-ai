@@ -270,6 +270,7 @@ function podBox(lesson) {
 <p class="ui-sub">Choose another pod on <a href="setup.html#pods">Get set up</a>.</p>
 <div class="actions"><button type="button" class="btn alt podprices" disabled>Look again</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
 <div class="podlive" hidden><p class="podsays"></p><div class="actions"><button type="button" class="btn danger podremove">Remove the pod</button></div></div>
+<p class="ui-sub podothers" hidden></p>
 <p class="macstate podstate" role="status">Renting and running work only with the workshop skill running.</p></div>`;
 }
 
@@ -297,6 +298,7 @@ ${enhFile.recap.reflect ? `<div class="box predict"><div class="box-h">Reflect</
 <title>${esc(lesson.title)} | ${esc(index.title)}</title><link rel="icon" href="data:,"><style>${css}</style></head>
 <body class="lesson" data-lesson="${esc(lesson.id)}" data-role="${lesson.pod}">
 <header class="topnav"><span class="brand">${esc(index.title)}</span><nav>${navHtml('lessons.html')}</nav></header>
+<div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div></div>
 <div class="shell">
 <nav class="side" aria-label="Sections"><a class="home" href="lessons.html">All lessons</a><div class="side-t">${esc(lesson.short)}</div>
 <div class="bar"><div class="bar-i" id="bar"></div></div><div class="bar-t" id="bar-t"></div>
@@ -312,19 +314,49 @@ ${recap}
 ${lesson.podAfter ? `<section class="sec podend" id="podend" hidden><header class="sec-h"><span class="kicker">When you finish</span></header><div class="box"><div class="box-h">Remove the rented pod</div><p>${esc(lesson.podAfter)}</p><p>A pod costs money for as long as it exists, and what you installed on it is lost when it is removed.</p><div class="row"><button type="button" class="btn" id="podend-remove">Remove the pod now</button> <button type="button" class="btn alt" id="podend-keep">Keep it for now</button></div><p class="meta" id="podend-msg"></p></div></section>` : ''}
 <footer class="foot">${esc(index.footer || '')}${src.public && src.repo ? ` Source: <a href="https://github.com/${esc(src.repo)}/tree/${esc(src.commit)}" target="_blank" rel="noopener noreferrer">${esc(src.repo)}</a> at commit <code>${esc(src.commit.slice(0, 7))}</code>.` : ''}</footer>
 </main></div>
-<script>${js}</script><script>${fs.readFileSync(path.join(HERE, 'edit.js'), 'utf8')}</script><script>${fs.readFileSync(path.join(HERE, 'groups.js'), 'utf8')}</script></body></html>`;
+<script>${js}</script><script>${POD_BAR_JS}</script><script>${fs.readFileSync(path.join(HERE, 'edit.js'), 'utf8')}</script><script>${fs.readFileSync(path.join(HERE, 'groups.js'), 'utf8')}</script></body></html>`;
 }
 
 // ---------- the intro (home) and setup pages: they read about.json, nothing is guessed ----------
 const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+
+const POD_BAR_JS = [
+  '(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };\n const esc = (x) => String(x).replace(/[&<>"]/g, "");',
+  'function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }',
+  'window.addEventListener("resize", setStick); setStick();',
+  'const pod = document.getElementById("podbar");',
+  'async function pollPod() { if (!pod) return; let v = {}; try { v = await (await fetch("/api/runpod", { headers: hd })).json(); } catch (e) { return; }',
+  '  let a = {}; try { if (v.source) a = await (await fetch("/api/runpod/account", { headers: hd })).json(); } catch (e) { a = {}; }',
+  '  const others = (a.pods || []).filter((o) => !v.pod || o.id !== v.pod.id).map((o) => "Also running: " + o.name + ", started by " + o.startedBy + ", $" + o.perHr.toFixed(2) + " an hour, running " + Math.round((Date.now() - o.since) / 60000) + " min" + (Date.now() - o.since > 3600000 ? " (over an hour: is it still needed?)" : "") + ". ").join("");',
+  '  if (!v.pod) { pod.hidden = !others; pod.textContent = others; setStick(); return; }',
+  '  pod.hidden = false; pod.textContent = "A RunPod pod is rented by Edge AI Learning: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. " + others;',
+  '  const x = document.createElement("button"); x.type = "button"; x.className = "btn danger"; x.textContent = "Remove the pod"; x.addEventListener("click", async () => { x.disabled = true; await fetch("/api/runpod/remove", { method: "POST", headers: hd }); await pollPod(); document.dispatchEvent(new Event("isw:pod")); }); pod.appendChild(x);',
+  '  setStick();',
+  '}',
+  'pollPod(); setInterval(pollPod, 15000); document.addEventListener("isw:podnew", pollPod);',
+  '})();',
+].join('\n');
+
+const CLEAR_JS = [
+  '(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };',
+  'for (const b of document.querySelectorAll("button[data-clear]")) { const name = b.dataset.label, url = "/api/" + b.dataset.clear, note = document.createElement("p"); note.className = "rec-line"; b.after(note); b.hidden = false; let size = 0, until = 0;',
+  '  const label = () => { b.textContent = name + (size ? " (" + (size >= 1e9 ? (size / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(size / 1e6)) + " MB") + ")" : "") + (Date.now() < until ? "?" : ""); b.disabled = !size; };',
+  '  const poll = async () => { try { size = (await (await fetch(url, { headers: hd })).json()).size; label(); } catch (e) {} };',
+  '  b.addEventListener("click", async () => { if (Date.now() >= until) { until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }',
+  '    until = 0; b.disabled = true; const r = await fetch(url, { method: "POST", headers: hd }), j = await r.json(); note.textContent = r.ok ? name + ": done." : j.error; poll(); });',
+  '  poll(); setInterval(poll, 5000); }',
+  '})();',
+].join('\n');
 
 const NAV_LINKS = [['index.html', 'Introduction'], ['setup.html', 'Get set up'], ['walk.html', 'Walkthrough'], ['lessons.html', 'Lessons'], ['analysis.html', 'Analysis']];
 const navHtml = (active) => NAV_LINKS.map(([h, t]) => `<a href="${h}"${h === active ? ' class="on"' : ''}>${t}</a>`).join('');
 function chrome(title, index, css, body, active, extraScript = '') {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} | ${esc(index.title)}</title><link rel="icon" href="data:,"><style>${css}</style></head>
 <body class="menu"><header class="topnav"><span class="brand">${esc(index.title)}</span><nav>${navHtml(active)}</nav></header>
+<div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div></div>
 <div class="modebar" id="modebar">Workshop pages. Setting up and the Run buttons need the workshop helper running on your PC.</div>
 <main class="wrap">${body}</main>
+<script>${POD_BAR_JS}</script>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> Setting up and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on a rented GPU, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>${fs.readFileSync(path.join(HERE, 'edit.js'), 'utf8')}</script>${extraScript ? `<script>${extraScript}</script>` : ''}</body></html>`;
 }
 
@@ -401,6 +433,13 @@ function setupPage(about, index, css) {
 <div class="actions"><button type="submit" class="btn alt">Add the model</button></div></form>
 <p class="macstate modelstate" role="status"></p>
 </section>
+<section id="runpod" class="ui" hidden>
+<h2 class="ui-title">RunPod</h2>
+<p class="ui-sub">The lessons run on a rented GPU. RunPod bills for as long as a pod exists. Nothing is rented here: you start a pod from a lesson, after seeing its price.</p>
+<p class="macstate rpstate" role="status"></p>
+<form autocomplete="off"><div class="fields"><label class="field w6">API key<input type="password" name="apikey" autocomplete="new-password" placeholder="Leave empty to use RUNPOD_API_KEY"><small>An added key is kept in the .local folder of this workspace and never shown again.</small></label></div>
+<div class="actions"><button type="submit" class="btn">Save and test</button><button type="button" class="btn alt rpforget" hidden>Forget the added key</button></div></form>
+</section>
 <section id="pods" class="ui" hidden>
 <h2 class="ui-title">Which RunPod pod?</h2>
 <p class="ui-sub">What Start a pod on a lesson rents. Nothing is rented on this page. If your pod's GPU is not free, or costs more than your limit, nothing is rented: it is never swapped for another.</p>
@@ -416,13 +455,6 @@ function setupPage(about, index, css) {
 </div>
 <div class="actions"><button type="submit" class="btn alt">Add the pod</button></div></form>
 <p class="macstate podsstate" role="status"></p>
-</section>
-<section id="runpod" class="ui" hidden>
-<h2 class="ui-title">RunPod</h2>
-<p class="ui-sub">The lessons run on a rented GPU. RunPod bills for as long as a pod exists. Nothing is rented here: you start a pod from a lesson, after seeing its price.</p>
-<p class="macstate rpstate" role="status"></p>
-<form autocomplete="off"><div class="fields"><label class="field w6">API key<input type="password" name="apikey" autocomplete="new-password" placeholder="Leave empty to use RUNPOD_API_KEY"><small>An added key is kept in the .local folder of this workspace and never shown again.</small></label></div>
-<div class="actions"><button type="submit" class="btn">Save and test</button><button type="button" class="btn alt rpforget" hidden>Forget the added key</button></div></form>
 </section>
 <section id="ssh" class="ui" hidden>
 <h2 class="ui-title">Computers over SSH</h2>
@@ -459,21 +491,27 @@ dotnet run runArshuLauncher.cs -- --newterminal --harness claude --skill ${esc(a
   return chrome('Get set up', index, css, body, 'setup.html', readText(path.join(HERE, 'sshconn.js')));
 }
 
-/** Analysis: the time and money the lessons used. Filled by build/usage.js from the helper; the website has nothing to show. */
+/** Analysis: the pods on the account, and the time and money the lessons used. Filled by build/usage.js from the helper.
+ * This function is the same in Local AI Learning and Edge AI Learning: change both together. */
 function analysisPage(about, index, css) {
+  const table = (name, heads) => `<div class="restable" data-table="${name}"><table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody></tbody></table></div>`;
   const body = `
 <p class="eyebrow">${esc(about.workshop.title)}</p>
 <h1>Analysis</h1>
-<p class="lead">What the lessons used on this PC: rented RunPod pods, the steps run on them over SSH, and connections to your own computers.</p>
+<p class="lead">The RunPod pods on your account now, and what the lessons used: pods, steps and connections to your own computers. The record is kept on this PC only.</p>
 <div class="hero warn usageoffline"><p>This needs the workshop skill running on your PC. See <a href="setup.html">Get set up</a>.</p></div>
 <div id="usage" hidden>
-<section class="ui"><h2 class="ui-title">RunPod pods</h2><p class="ui-sub usagetotal"></p>
-<div class="restable" data-table="pods"><table><thead><tr><th>Started</th><th>GPU</th><th>An hour</th><th>Rented for</th><th>Cost, about</th><th>Steps run</th></tr></thead><tbody></tbody></table></div>
-<p class="ui-sub">Cost is the price shown when the pod was rented times how long it existed. RunPod's own bill is the authority: it can add storage and differ slightly. Pods rented before this tab existed, or outside this workshop, are not listed.</p></section>
-<section class="ui"><h2 class="ui-title">By lesson</h2><p class="ui-sub">Time the steps themselves ran, and what that time cost. The rest of a pod's time is waiting and reading, and it is billed too.</p>
-<div class="restable" data-table="lessons"><table><thead><tr><th>Lesson</th><th>Steps run</th><th>Failed</th><th>Time running</th><th>Cost while running</th></tr></thead><tbody></tbody></table></div></section>
-<section class="ui"><h2 class="ui-title">Your computers over SSH</h2><p class="ui-sub">No lesson runs steps on these yet, so only connections are listed. They have no hourly price.</p>
-<div class="restable" data-table="ssh"><table><thead><tr><th>Computer</th><th>Connections</th><th>Failed</th><th>Time connecting</th><th>Last</th></tr></thead><tbody></tbody></table></div></section>
+<section class="ui"><h2 class="ui-title">Pods on your RunPod account now</h2><p class="ui-sub accountsays">Looking.</p>
+<div class="actions"><button type="button" class="btn alt podcheck">Check for pods now</button><span class="ui-sub podchecked" role="status"></span></div>
+${table('account', ['Pod', 'Started by', 'GPU', 'An hour', 'Running since', 'Running for'])}
+<p class="ui-sub">Look here before removing a pod anywhere else: another workshop may be using it. Each workshop removes only the pods it started. It is also checked every 30 seconds while this page is open, and every 5 minutes while the helper runs. A pod over an hour old is flagged; whether it is doing any work cannot be seen.</p></section>
+<section class="ui"><h2 class="ui-title">Pod history</h2><p class="ui-sub usagetotal"></p>
+${table('pods', ['Started', 'Pod', 'Started by', 'GPU', 'An hour', 'Time limit', 'Existed for', 'Estimated cost', 'Billed by RunPod', 'Steps run'])}
+<p class="ui-sub">You pay for the time a pod exists, not for its time limit. Estimated cost is the hourly price times that time. Billed by RunPod is its own record, storage included: it is posted some time later and can still grow. "At most" means the pod was not seen being removed.</p></section>
+<section class="ui"><h2 class="ui-title">Steps</h2><p class="ui-sub">Time the steps themselves ran. Only time on a pod has a price; the rest of a pod's time is waiting and reading, and it is billed too.</p>
+${table('steps', ['Lesson or tab', 'Where', 'Steps run', 'Failed', 'Time running', 'Cost while running'])}</section>
+<section class="ui"><h2 class="ui-title">Your computers over SSH</h2><p class="ui-sub">Connections made on Get set up. They have no hourly price.</p>
+${table('ssh', ['Computer', 'Connections', 'Failed', 'Time connecting', 'Last'])}</section>
 </div>`;
   return chrome('Analysis', index, css, body, 'analysis.html', readText(path.join(HERE, 'usage.js')));
 }
@@ -488,9 +526,9 @@ function walkPage(about, index, css) {
 <div id="la-rec" class="ui" hidden>
 <h2 class="ui-title">Walk through and verify</h2>
 <p class="ui-sub"><strong>Record Walkthrough</strong> records the introduction and Get set up. <strong>Record Verification</strong> also opens each lesson, predicts, shows a command and answers a question, and checks the helper's safety rules. <strong>With a pod running</strong>, it also runs every step of the modules that pod can take, which takes several minutes. Keep the browser window in view while it runs.</p>
-<div class="actions"><button type="button" class="btn" id="la-walk" disabled>Record Walkthrough</button><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt" href="/results/README.md" target="_blank">Results</a></div>
+<div class="actions"><button type="button" class="btn" id="la-walk" disabled>Record Walkthrough</button><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt" href="/results/README.md" target="_blank">Results</a><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
 <p class="rec-line" role="status"></p></div>`;
-  return chrome('Walkthrough', index, css, body, 'walk.html', readText(path.join(HERE, 'walk.js')));
+  return chrome('Walkthrough', index, css, body, 'walk.html', readText(path.join(HERE, 'walk.js')) + '\n' + CLEAR_JS);
 }
 
 function lessonsPage(index, lessons, css) {

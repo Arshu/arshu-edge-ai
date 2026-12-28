@@ -181,6 +181,7 @@ body.menu .ui h2.ui-title{margin:0}
 .rows .dot.off{background:var(--line)}.grptab:disabled,.side .grp-h:disabled{opacity:.4;cursor:not-allowed}
 </style></head>
 <body class="menu"><header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html" class="on">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="lessons.html">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
+<div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div></div>
 <div class="modebar" id="modebar">Workshop pages. Setting up and the Run buttons need the workshop helper running on your PC.</div>
 <main class="wrap">
 
@@ -210,6 +211,21 @@ body.menu .ui h2.ui-title{margin:0}
 
 <div class="row"><a class="btn" href="setup.html">Get set up</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div>
 <p class="foot">An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation; other names and brands may be claimed as the property of others. The lesson text is original, written for this project from the public documentation of the tools it uses;</p></main>
+<script>(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
+ const esc = (x) => String(x).replace(/[&<>"]/g, "");
+function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
+window.addEventListener("resize", setStick); setStick();
+const pod = document.getElementById("podbar");
+async function pollPod() { if (!pod) return; let v = {}; try { v = await (await fetch("/api/runpod", { headers: hd })).json(); } catch (e) { return; }
+  let a = {}; try { if (v.source) a = await (await fetch("/api/runpod/account", { headers: hd })).json(); } catch (e) { a = {}; }
+  const others = (a.pods || []).filter((o) => !v.pod || o.id !== v.pod.id).map((o) => "Also running: " + o.name + ", started by " + o.startedBy + ", $" + o.perHr.toFixed(2) + " an hour, running " + Math.round((Date.now() - o.since) / 60000) + " min" + (Date.now() - o.since > 3600000 ? " (over an hour: is it still needed?)" : "") + ". ").join("");
+  if (!v.pod) { pod.hidden = !others; pod.textContent = others; setStick(); return; }
+  pod.hidden = false; pod.textContent = "A RunPod pod is rented by Edge AI Learning: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. " + others;
+  const x = document.createElement("button"); x.type = "button"; x.className = "btn danger"; x.textContent = "Remove the pod"; x.addEventListener("click", async () => { x.disabled = true; await fetch("/api/runpod/remove", { method: "POST", headers: hd }); await pollPod(); document.dispatchEvent(new Event("isw:pod")); }); pod.appendChild(x);
+  setStick();
+}
+pollPod(); setInterval(pollPod, 15000); document.addEventListener("isw:podnew", pollPod);
+})();</script>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> Setting up and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on a rented GPU, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>// Edit, Restore and Save beside Copy on every command. Run and Copy use the SAVED version if there is one, otherwise the original;
 // text typed but not saved never runs. Saved versions live in this browser only (localStorage), one per step, per mode (reading / helper).
 (() => {

@@ -184,6 +184,7 @@ body.menu .ui h2.ui-title{margin:0}
 </style></head>
 <body class="lesson" data-lesson="module-1" data-role="single">
 <header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="lessons.html" class="on">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
+<div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div></div>
 <div class="shell">
 <nav class="side" aria-label="Sections"><a class="home" href="lessons.html">All lessons</a><div class="side-t">Your server</div>
 <div class="bar"><div class="bar-i" id="bar"></div></div><div class="bar-t" id="bar-t"></div>
@@ -206,6 +207,7 @@ body.menu .ui h2.ui-title{margin:0}
 <p class="ui-sub">Choose another pod on <a href="setup.html#pods">Get set up</a>.</p>
 <div class="actions"><button type="button" class="btn alt podprices" disabled>Look again</button><button type="button" class="btn podstart" disabled>Start a pod</button></div></div>
 <div class="podlive" hidden><p class="podsays"></p><div class="actions"><button type="button" class="btn danger podremove">Remove the pod</button></div></div>
+<p class="ui-sub podothers" hidden></p>
 <p class="macstate podstate" role="status">Renting and running work only with the workshop skill running.</p></div>
 
 <section class="sec" id="module-1-meet-your-gpu-server" data-sec="module-1-meet-your-gpu-server">
@@ -715,6 +717,17 @@ python -c &quot;import torch; print(&#39;torch&#39;, torch.__version__); print(&
       start.disabled = !!plan.problem;
       say2(plan.problem ? 'bad' : '', plan.problem || 'Price now. Nothing is rented yet.');
     }
+    // pods of other workshops (or none) on the same account: shown, never touched
+    async function others() {
+      const el = q('.podothers');
+      try {
+        const a = await (await call('/api/runpod/account')).json();
+        const list = (a.pods || []).filter((p) => !p.name.startsWith('edge-ai-learning-'));
+        el.hidden = !list.length;
+        el.textContent = list.length ? 'Also on your RunPod account: ' + list.map((p) => p.name + ' (started by ' + p.startedBy + ', $' + p.perHr.toFixed(2) + ' an hour)').join('; ') + '. This lesson does not use or remove it.' : '';
+      } catch { el.hidden = true; }
+    }
+    others(); setInterval(others, 30000);
     prices.addEventListener('click', look);
     // renting costs money: the first press says what it will cost, the second rents
     start.addEventListener('click', async () => {
@@ -725,7 +738,7 @@ python -c &quot;import torch; print(&#39;torch&#39;, torch.__version__); print(&
       start.disabled = false;
       // the offer can be gone by the time it is asked for: look again, and keep what RunPod said
       if (r.error) { await look(); return say2('bad', r.error); }
-      say2('', ''); show(r);
+      say2('', ''); show(r); document.dispatchEvent(new Event('isw:podnew'));
     });
     const remove = async () => {
       say2('', 'Removing...');
@@ -733,7 +746,8 @@ python -c &quot;import torch; print(&#39;torch&#39;, torch.__version__); print(&
       if (r.error) return say2('bad', r.error);
       show(r); await look(); say2('good', 'The pod is removed. Nothing is costing money now.');
     };
-    q('.podremove').addEventListener('click', remove);
+    q('.podremove').addEventListener('click', async () => { await remove(); document.dispatchEvent(new Event('isw:podnew')); });
+    document.addEventListener('isw:pod', async () => { await refresh(); await look(); }); // removed from the banner
     const end = document.getElementById('podend');
     if (end) {
       end.hidden = false;
@@ -851,7 +865,21 @@ python -c &quot;import torch; print(&#39;torch&#39;, torch.__version__); print(&
   });
   paint();
 })();
-</script><script>// Edit, Restore and Save beside Copy on every command. Run and Copy use the SAVED version if there is one, otherwise the original;
+</script><script>(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
+ const esc = (x) => String(x).replace(/[&<>"]/g, "");
+function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
+window.addEventListener("resize", setStick); setStick();
+const pod = document.getElementById("podbar");
+async function pollPod() { if (!pod) return; let v = {}; try { v = await (await fetch("/api/runpod", { headers: hd })).json(); } catch (e) { return; }
+  let a = {}; try { if (v.source) a = await (await fetch("/api/runpod/account", { headers: hd })).json(); } catch (e) { a = {}; }
+  const others = (a.pods || []).filter((o) => !v.pod || o.id !== v.pod.id).map((o) => "Also running: " + o.name + ", started by " + o.startedBy + ", $" + o.perHr.toFixed(2) + " an hour, running " + Math.round((Date.now() - o.since) / 60000) + " min" + (Date.now() - o.since > 3600000 ? " (over an hour: is it still needed?)" : "") + ". ").join("");
+  if (!v.pod) { pod.hidden = !others; pod.textContent = others; setStick(); return; }
+  pod.hidden = false; pod.textContent = "A RunPod pod is rented by Edge AI Learning: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. " + others;
+  const x = document.createElement("button"); x.type = "button"; x.className = "btn danger"; x.textContent = "Remove the pod"; x.addEventListener("click", async () => { x.disabled = true; await fetch("/api/runpod/remove", { method: "POST", headers: hd }); await pollPod(); document.dispatchEvent(new Event("isw:pod")); }); pod.appendChild(x);
+  setStick();
+}
+pollPod(); setInterval(pollPod, 15000); document.addEventListener("isw:podnew", pollPod);
+})();</script><script>// Edit, Restore and Save beside Copy on every command. Run and Copy use the SAVED version if there is one, otherwise the original;
 // text typed but not saved never runs. Saved versions live in this browser only (localStorage), one per step, per mode (reading / helper).
 (() => {
   const H = !!window.__HELPER, MODE = H ? 'h' : 'r';

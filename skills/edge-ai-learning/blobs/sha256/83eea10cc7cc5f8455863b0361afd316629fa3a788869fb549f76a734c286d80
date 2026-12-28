@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Introduction | Edge AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Walkthrough | Edge AI Learning</title><link rel="icon" href="data:,"><style>:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--ink:#16202c;--muted:#5b6776;--line:#dde2e9;--accent:#0a64ad;--accent-ink:#fff;--code:#0f1722;--code-ink:#e6edf5;--ok:#1a7f4b;--bad:#b3261e;--warn-bg:#fff6df;--warn-line:#e0b94b;--pred-bg:#eef5ff;--pred-line:#9cc2ee;--expl-bg:#f1f8f3;--expl-line:#9ccfae;--src-line:#c9ced6}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202a;--ink:#e7edf4;--muted:#9aa7b6;--line:#2a3441;--accent:#5aa9ec;--accent-ink:#06121e;--code:#0a0f15;--code-ink:#e6edf5;--ok:#58c58a;--bad:#ff8a80;--warn-bg:#2b2412;--warn-line:#8a7120;--pred-bg:#14263a;--pred-line:#2f5d8f;--expl-bg:#12281d;--expl-line:#2f6b49;--src-line:#3a4554}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -180,36 +180,34 @@ body.menu .ui h2.ui-title{margin:0}
 .restable .num{text-align:right;font-variant-numeric:tabular-nums}.restable .best{color:var(--ok);font-weight:700}
 .rows .dot.off{background:var(--line)}.grptab:disabled,.side .grp-h:disabled{opacity:.4;cursor:not-allowed}
 </style></head>
-<body class="menu"><header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html" class="on">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html">Walkthrough</a><a href="lessons.html">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
+<body class="menu"><header class="topnav"><span class="brand">Edge AI Learning</span><nav><a href="index.html">Introduction</a><a href="setup.html">Get set up</a><a href="walk.html" class="on">Walkthrough</a><a href="lessons.html">Lessons</a><a href="analysis.html">Analysis</a></nav></header>
+<div class="bars" id="bars"><div class="podbar" id="podbar" hidden></div></div>
 <div class="modebar" id="modebar">Workshop pages. Setting up and the Run buttons need the workshop helper running on your PC.</div>
 <main class="wrap">
-
-<p class="eyebrow">Hands-on, self-paced</p>
-<h1>Edge AI Learning</h1>
-<p class="lead">Edge AI Learning: Serve, benchmark and route language models on a rented GPU server, step by step</p>
-<div class="hero good"><p>A personal, hands-on learning path. Every lesson is written for this project, explains why each step exists, asks you to predict before you run, and checks what you learned. With the skill running on your PC, the steps can be run for you, one at a time, inside one workspace folder.</p></div>
-
-
-<h2>What you will do</h2>
-<p>You look at a GPU server, serve a model on it through an OpenAI-compatible API, measure how throughput changes with concurrency and with a second GPU, and put a router and an AI agent in front of it. Each step is a command you run and a result you check.</p>
-<ul></ul>
-
-<h2>About this session and the workshop</h2><ul><li><strong>Format:</strong> Online, self-paced</li><li><strong>Author:</strong> Sridharan Srinivasan (Author)</li><li><strong>Reference:</strong> <a href="https://github.com/malcolmchanhaoxian/Intel-SG-Workshop-2026" target="_blank" rel="noopener noreferrer">malcolmchanhaoxian/Intel-SG-Workshop-2026</a> (the Intel SG AI Workshop 2026 by Chan, Malcolm Hao Xian, which this path follows in outline. This tool has its own text)</li></ul>
-
-
-
-<h2>Before you start</h2>
-<ul><li><strong>A RunPod account and API key.</strong> The lessons run on a GPU pod rented from RunPod. It costs money for as long as it exists; each pod shows its price and asks before it starts. NVIDIA GPUs only for now.</li><li><strong>On your PC.</strong> Node.js 20 or newer and the OpenSSH client (Windows 11 has it). No GPU is needed on your PC.</li><li><strong>Running a model on your own GPU.</strong> That is the Local AI Learning workshop (localai.arshucs.com); this one starts at a GPU server.</li></ul>
-
-<h2>Two ways to take it</h2>
-<p>Read the lessons anywhere, or run them: each step then runs on a GPU pod you rent from RunPod.</p>
-<div class="two">
-<div class="card static"><h3>Read online</h3><p>Open the pages in any browser. Read each lesson (written for this project), predict, answer the check questions and copy commands. Nothing runs on your computer and nothing is saved except your answers, in your own browser.</p></div>
-<div class="card static"><h3>With the workshop skill</h3><p>Install the launcher and the skill (see <a href="setup.html">Get set up</a>). The same pages then open from your own PC: you choose the model and the pod on Get set up, rent the pod from the lesson, and get a <strong>Run</strong> button on each step. Your key and settings stay in the workspace folder.</p></div>
-</div>
-
-<div class="row"><a class="btn" href="setup.html">Get set up</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div>
-<p class="foot">An independent personal learning project, not affiliated with or endorsed by NVIDIA or Intel. NVIDIA and CUDA are trademarks of NVIDIA Corporation, and Intel is a trademark of Intel Corporation; other names and brands may be claimed as the property of others. The lesson text is original, written for this project from the public documentation of the tools it uses;</p></main>
+<p class="eyebrow">Edge AI Learning</p>
+<h1>Walkthrough</h1>
+<p class="lead">Let the workshop play its own pages, check them and record them. It never starts a pod. It runs lesson steps only on a pod you already have running.</p>
+<div class="hero warn walkoffline"><p>This needs the workshop skill running on your PC. See <a href="setup.html">Get set up</a>.</p></div>
+<div id="la-rec" class="ui" hidden>
+<h2 class="ui-title">Walk through and verify</h2>
+<p class="ui-sub"><strong>Record Walkthrough</strong> records the introduction and Get set up. <strong>Record Verification</strong> also opens each lesson, predicts, shows a command and answers a question, and checks the helper's safety rules. <strong>With a pod running</strong>, it also runs every step of the modules that pod can take, which takes several minutes. Keep the browser window in view while it runs.</p>
+<div class="actions"><button type="button" class="btn" id="la-walk" disabled>Record Walkthrough</button><button type="button" class="btn" id="la-record" disabled>Record Verification</button><a class="btn alt" href="/results/README.md" target="_blank">Results</a><button type="button" class="btn ghost" data-clear="recordings" data-label="Clear Recordings" hidden>Clear Recordings</button></div>
+<p class="rec-line" role="status"></p></div></main>
+<script>(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
+ const esc = (x) => String(x).replace(/[&<>"]/g, "");
+function setStick() { const nav = document.querySelector(".topnav"), bars = document.getElementById("bars"); document.documentElement.style.setProperty("--stick", ((nav ? nav.offsetHeight : 0) + (bars ? bars.offsetHeight : 0)) + "px"); }
+window.addEventListener("resize", setStick); setStick();
+const pod = document.getElementById("podbar");
+async function pollPod() { if (!pod) return; let v = {}; try { v = await (await fetch("/api/runpod", { headers: hd })).json(); } catch (e) { return; }
+  let a = {}; try { if (v.source) a = await (await fetch("/api/runpod/account", { headers: hd })).json(); } catch (e) { a = {}; }
+  const others = (a.pods || []).filter((o) => !v.pod || o.id !== v.pod.id).map((o) => "Also running: " + o.name + ", started by " + o.startedBy + ", $" + o.perHr.toFixed(2) + " an hour, running " + Math.round((Date.now() - o.since) / 60000) + " min" + (Date.now() - o.since > 3600000 ? " (over an hour: is it still needed?)" : "") + ". ").join("");
+  if (!v.pod) { pod.hidden = !others; pod.textContent = others; setStick(); return; }
+  pod.hidden = false; pod.textContent = "A RunPod pod is rented by Edge AI Learning: " + v.pod.gpu + ", $" + v.pod.perHr.toFixed(2) + " an hour. It is removed at " + new Date(v.pod.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " at the latest. " + others;
+  const x = document.createElement("button"); x.type = "button"; x.className = "btn danger"; x.textContent = "Remove the pod"; x.addEventListener("click", async () => { x.disabled = true; await fetch("/api/runpod/remove", { method: "POST", headers: hd }); await pollPod(); document.dispatchEvent(new Event("isw:pod")); }); pod.appendChild(x);
+  setStick();
+}
+pollPod(); setInterval(pollPod, 15000); document.addEventListener("isw:podnew", pollPod);
+})();</script>
 <script>(() => { const bar = document.getElementById('modebar'), H = window.__HELPER; if (H) { bar.className = 'modebar local'; bar.innerHTML = '<strong>Workshop skill running on this PC.</strong> Setting up and running the lesson steps are switched on.'; } else { bar.className = 'modebar online'; bar.innerHTML = '<strong>Reading online.</strong> You can read everything, answer questions and copy commands. To run the steps on a rented GPU, follow <a href="setup.html">Get set up</a>.'; } for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => { const t = b.closest('figure').querySelector('code').textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); }); })();</script><script>// Edit, Restore and Save beside Copy on every command. Run and Copy use the SAVED version if there is one, otherwise the original;
 // text typed but not saved never runs. Saved versions live in this browser only (localStorage), one per step, per mode (reading / helper).
 (() => {
@@ -251,4 +249,36 @@ body.menu .ui h2.ui-title{margin:0}
     refresh();
   }
 })();
-</script></body></html>
+</script><script>// The Walkthrough page: two presses start record.mjs through the helper, and its progress line is shown.
+(() => {
+  const H = window.__HELPER, box = document.getElementById('la-rec');
+  if (!H || !box) return;
+  box.hidden = false;
+  const off = document.querySelector('.walkoffline'); if (off) off.hidden = true;
+  const line = box.querySelector('.rec-line');
+  const head = { 'x-helper-token': H.token, 'content-type': 'application/json' };
+  let running = false;
+  const buttons = [['#la-walk', 'Record Walkthrough', true], ['#la-record', 'Record Verification', false]].map(([id, text, walkthrough]) => ({ el: box.querySelector(id), text, walkthrough, until: 0 }));
+  const label = () => { for (const b of buttons) { b.el.textContent = Date.now() < b.until ? 'Press again to start' : b.text; b.el.disabled = running; } };
+  async function poll() {
+    try { const s = await (await fetch('/api/record', { headers: head })).json(); running = !!s.running; if (s.line) line.textContent = 'Recording: ' + s.line; } catch (e) { /* the next poll tries again */ }
+    label();
+  }
+  for (const b of buttons) b.el.addEventListener('click', async () => {
+    if (Date.now() >= b.until) { b.until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }
+    b.until = 0; running = true; label();
+    const r = await fetch('/api/record', { method: 'POST', headers: head, body: JSON.stringify({ walkthrough: b.walkthrough }) });
+    if (!r.ok) line.textContent = (await r.json()).error;
+    poll();
+  });
+  poll(); setInterval(poll, 3000);
+})();
+
+(() => { const H = window.__HELPER; if (!H) return; const hd = { "x-helper-token": H.token };
+for (const b of document.querySelectorAll("button[data-clear]")) { const name = b.dataset.label, url = "/api/" + b.dataset.clear, note = document.createElement("p"); note.className = "rec-line"; b.after(note); b.hidden = false; let size = 0, until = 0;
+  const label = () => { b.textContent = name + (size ? " (" + (size >= 1e9 ? (size / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(size / 1e6)) + " MB") + ")" : "") + (Date.now() < until ? "?" : ""); b.disabled = !size; };
+  const poll = async () => { try { size = (await (await fetch(url, { headers: hd })).json()).size; label(); } catch (e) {} };
+  b.addEventListener("click", async () => { if (Date.now() >= until) { until = Date.now() + 3000; label(); setTimeout(label, 3050); return; }
+    until = 0; b.disabled = true; const r = await fetch(url, { method: "POST", headers: hd }), j = await r.json(); note.textContent = r.ok ? name + ": done." : j.error; poll(); });
+  poll(); setInterval(poll, 5000); }
+})();</script></body></html>

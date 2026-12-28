@@ -21,7 +21,7 @@ import { RunPod } from './runpod.mjs';
 import { ROLES, loadPods, choosePod, setMinutes, addPod, removePod } from './pods.mjs';
 import { allModels, addModel, removeModel, chosenModel, smallModel, chooseModel, withModel } from './models.mjs';
 import { prepareScript } from './prepare.mjs';
-import { note, summary } from './usage.mjs';
+import { note, summary, billing } from './usage.mjs';
 import { resultFile } from './results.mjs';
 
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : dflt; };
@@ -39,6 +39,7 @@ const runpod = new RunPod(LOCAL, book);
 /** What BashShell runs on: the pod that exists now. */
 const podTarget = { load: () => runpod.conn(), bash: (conn) => book.bash(conn), once: (script, { cfg }) => book.once(cfg, script) };
 const shells = new Map();
+let billedAt = 0, billedError = '';
 const prepared = new Set();
 const shell = (id) => { if (!shells.has(id)) shells.set(id, new BashShell(podTarget)); return shells.get(id); };
 const drop = () => { for (const s of shells.values()) s.kill(); shells.clear(); prepared.clear(); };
@@ -125,8 +126,27 @@ async function api(req, res, port) {
   const post = req.method === 'POST';
 
   if (url === '/api/state') return send(res, 200, { helper: true, workspace: WORKSPACE, lab: LOCAL });
-  if (url === '/api/usage') return send(res, 200, summary(LOCAL));
+  if (url === '/api/runpod/account' && !post) {
+    try { return send(res, 200, { key: !!runpod.source(), pods: runpod.source() ? await runpod.account() : [] }); } catch (e) { return send(res, 200, { key: true, pods: [], error: e.message }); }
+  }
+  if (url === '/api/usage') {
+    // RunPod is asked at most once a minute; without it the provisioned costs still show
+    if (runpod.source() && (new URL(req.url, 'http://x').searchParams.has('fresh') || Date.now() - billedAt > 60000)) {
+      billedAt = Date.now();
+      try { await billing(LOCAL, (from, to) => runpod.billed(from, to)); billedError = ''; } catch (e) { billedError = e.message; }
+    }
+    return send(res, 200, { ...summary(LOCAL), billedError });
+  }
   if (url === '/api/tabs') return send(res, 200, { lessons: lessonTabs() });
+  if (url === '/api/recordings') {
+    const stores = ['la-verify', 'la-walkthrough'].map((d) => path.join(WORKSPACE, 'ArshuCaptures', d));
+    const sizeOf = (p) => { try { const s = fs.statSync(p); return s.isDirectory() ? fs.readdirSync(p).reduce((n, f) => n + sizeOf(path.join(p, f)), 0) : s.size; } catch { return 0; } };
+    if (post) {
+      if (recording().running) return send(res, 409, { error: 'A verification run is going.' });
+      try { for (const p of stores) fs.rmSync(p, { recursive: true, force: true }); } catch (e) { return send(res, 409, { error: 'Not everything could be removed: ' + e.message }); }
+    }
+    return send(res, 200, { size: stores.reduce((n, p) => n + sizeOf(p), 0) });
+  }
   if (url === '/api/record') {
     if (post) {
       if (recording().running) return send(res, 409, { error: 'A run is already going.' });
@@ -218,7 +238,7 @@ async function api(req, res, port) {
     }
     result = result || await sh.run(entry.script, out, { timeoutMs: (entry.timeoutSec || 600) * 1000 });
     const ev = loadEvidence(); ev[block] = { ...(entry.edited ? { edited: true } : {}), code: result.code, at: new Date().toISOString(), text: seen.join('\n').slice(-24000) }; saveEvidence(ev);
-    note(LOCAL, { kind: 'step', podId: pod.id, lesson: entry.lesson, block, seconds: (Date.now() - began) / 1000, ok: result.code === 0 });
+    note(LOCAL, { kind: 'step', group: entry.lesson, place: 'RunPod', podId: pod.id, block, seconds: (Date.now() - began) / 1000, ok: result.code === 0 });
     emit({ t: 'end', code: result.code, ms: result.ms });
     return res.end();
   }
@@ -252,6 +272,9 @@ function listen(port, attempt = 0) {
   });
   server.on('error', (e) => { if (e.code === 'EADDRINUSE' && attempt < 50) listen(port + 1, attempt + 1); else { console.error(`helper: ${e.message}`); process.exit(1); } });
   server.listen(port, '127.0.0.1', () => {
+    // every pod on the account, noted and said even when no page is open, so a forgotten one is not left billing unseen
+    const look = () => runpod.account().then((pods) => { for (const p of pods) console.log(`RunPod pod running: ${p.name}, started by ${p.startedBy}, $${p.perHr.toFixed(2)} an hour, for ${Math.round((Date.now() - p.since) / 60000)} min`); }).catch(() => {});
+    look(); setInterval(look, 300000).unref();
     const url = `http://127.0.0.1:${server.address().port}/`;
     fs.writeFileSync(path.join(LOCAL, 'helper.json'), JSON.stringify({ url, pid: process.pid, started: new Date().toISOString() }));
     console.log(`workshop-helper ready: ${url}index.html   (workspace ${WORKSPACE})`);

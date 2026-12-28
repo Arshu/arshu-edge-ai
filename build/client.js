@@ -140,6 +140,17 @@
       start.disabled = !!plan.problem;
       say2(plan.problem ? 'bad' : '', plan.problem || 'Price now. Nothing is rented yet.');
     }
+    // pods of other workshops (or none) on the same account: shown, never touched
+    async function others() {
+      const el = q('.podothers');
+      try {
+        const a = await (await call('/api/runpod/account')).json();
+        const list = (a.pods || []).filter((p) => !p.name.startsWith('edge-ai-learning-'));
+        el.hidden = !list.length;
+        el.textContent = list.length ? 'Also on your RunPod account: ' + list.map((p) => p.name + ' (started by ' + p.startedBy + ', $' + p.perHr.toFixed(2) + ' an hour)').join('; ') + '. This lesson does not use or remove it.' : '';
+      } catch { el.hidden = true; }
+    }
+    others(); setInterval(others, 30000);
     prices.addEventListener('click', look);
     // renting costs money: the first press says what it will cost, the second rents
     start.addEventListener('click', async () => {
@@ -150,7 +161,7 @@
       start.disabled = false;
       // the offer can be gone by the time it is asked for: look again, and keep what RunPod said
       if (r.error) { await look(); return say2('bad', r.error); }
-      say2('', ''); show(r);
+      say2('', ''); show(r); document.dispatchEvent(new Event('isw:podnew'));
     });
     const remove = async () => {
       say2('', 'Removing...');
@@ -158,7 +169,8 @@
       if (r.error) return say2('bad', r.error);
       show(r); await look(); say2('good', 'The pod is removed. Nothing is costing money now.');
     };
-    q('.podremove').addEventListener('click', remove);
+    q('.podremove').addEventListener('click', async () => { await remove(); document.dispatchEvent(new Event('isw:podnew')); });
+    document.addEventListener('isw:pod', async () => { await refresh(); await look(); }); // removed from the banner
     const end = document.getElementById('podend');
     if (end) {
       end.hidden = false;
