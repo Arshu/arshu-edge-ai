@@ -4,7 +4,7 @@
 > [!WARNING]
 > **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://launcher.arshucs.com/Verification/behaviour-report.html) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://launcher.arshucs.com/Verification/structure-report.html) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [0BSD License](https://launcher.arshucs.com/license.html)): use it at your own risk.
 >
-> **Verification index:** [Verification/README.md](Verification/README.md) lists 17 scenarios, all passed on 2026-12-28, run and recorded by the skill itself: the run 32 min 8 s, the clips 8 min 8 s (GIF 67.7 MB, MP4 31.9 MB).
+> **Verification index:** [Verification/README.md](Verification/README.md) lists 17 scenarios, all passed on 2026-12-28.
 >
 > **Working today, not perfect.** Verified here means it passed the checks we wrote, on the dates shown. A requirement or a check may be missing or wrong, so the honest claim is that it works as far as we know today; it will improve as issues are found. Read the [verification report](https://launcher.arshucs.com/Verification/verification-report.html).
 >
@@ -22,11 +22,11 @@ over SSH is planned.
 
 ## See it run
 
-The recordings show the pages being read and checked, and every lesson step of Modules 1 to 5 being run on rented RunPod pods.
+Every lesson step of Modules 1 to 5 was recorded on rented RunPod pods.
 
 ![A recording of the workshop: the Introduction page, then Get set up listing the models and the pods](assets/edgeai-start.gif)
 
-The workshop in the shared browser: the Introduction, then Get set up, where the model and the pod to rent are chosen. The skill records this itself. (12 s, 1.7 MB)
+The workshop in the shared browser: the Introduction, then Get set up, where the model and the pod to rent are chosen.
 
 ## What is in this repository
 
@@ -101,4 +101,4 @@ Issues for bug fixes and fine-tuning are handled when time is available, so plea
 
 ## License
 
-0BSD, see `LICENSE`.
+[0BSD](LICENSE) © 2026 Sridharan Srinivasan
