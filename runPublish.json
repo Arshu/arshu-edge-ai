@@ -8,7 +8,7 @@
   "website": {
     "part": "00",
     "gif": "assets/edgeai-start.gif",
-    "caption": "The workshop in the shared browser: the Introduction, then Get set up, where the model and the pod to rent are chosen.",
+    "caption": "The Introduction, then Get set up, where the model and pod are chosen.",
     "alt": "A recording of the workshop: the Introduction page, then Get set up listing the models and the pods"
   },
   "launcherReports": "https://launcher.arshucs.com/Verification/verification-report.html",

@@ -2,31 +2,22 @@
 
 <!-- disclaimer:start v=2 ai -->
 > [!WARNING]
-> **Fully vibe engineered and verified.** This software was written entirely with an AI coding assistant, Claude, and verified in two ways. [Behaviour Verification](https://launcher.arshucs.com/Verification/behaviour-report.html) is the screen recordings made with the [C# Launcher](https://launcher.arshucs.com), listed in the Verification Index, and the tests that apply. [Structure Verification](https://launcher.arshucs.com/Verification/structure-report.html) is the shape, proof and function shape checks against a backing Lean4 implementation. It comes with no warranty (see the [0BSD License](https://launcher.arshucs.com/license.html)): use it at your own risk.
+> **Fully vibe engineered and verified.** Written entirely with an AI coding assistant (Claude) and checked by [behaviour](https://launcher.arshucs.com/Verification/behaviour-report.html) and [structure](https://launcher.arshucs.com/Verification/structure-report.html) verification. No warranty ([0BSD](https://launcher.arshucs.com/license.html)): use at your own risk.
 >
 > **Verification index:** [Verification/README.md](Verification/README.md) lists 17 scenarios, all passed on 2026-12-28.
 >
-> **Working today, not perfect.** Verified here means it passed the checks we wrote, on the dates shown. A requirement or a check may be missing or wrong, so the honest claim is that it works as far as we know today; it will improve as issues are found. Read the [verification report](https://launcher.arshucs.com/Verification/verification-report.html).
->
-> **Contributing:** code contributions are not accepted; see [Contributing](#contributing).
+> **Working today, not perfect.** Verified means it passed our checks on the dates shown; a check may be missing or wrong. [Verification report](https://launcher.arshucs.com/Verification/verification-report.html).
 <!-- disclaimer:end -->
 
-Learn to serve a language model on a GPU server: meet the server, serve with vLLM, measure it, compare one and two GPUs, and put a
-router and an agent in front. Each step asks you to guess what will happen, shows the command, explains why it is there, and checks what
-you learned. Read it online at <https://edgeai.arshucs.com>, or let your AI assistant teach it with the
-[Arshu Launcher](https://launcher.arshucs.com). It is the server-side companion of
-[Local AI Learning](https://localai.arshucs.com), which runs a model on your own GPU.
+Learn to serve a language model on a GPU server with vLLM: measure it, compare one and two GPUs, then add a router and an agent. The **Active Learning** companion of [Local AI Learning](https://localai.arshucs.com). Read it at <https://edgeai.arshucs.com>, or have your assistant teach it with the [Arshu Launcher](https://launcher.arshucs.com).
 
-The steps run on a rented [RunPod](https://www.runpod.io) pod with NVIDIA GPUs. **A pod costs money for as long as it exists.** Intel
-over SSH is planned.
+The steps run on a rented [RunPod](https://www.runpod.io) NVIDIA pod, which **costs money for as long as it exists**. Intel over SSH is planned.
 
 ## See it run
 
-Every lesson step of Modules 1 to 5 was recorded on rented RunPod pods.
-
 ![A recording of the workshop: the Introduction page, then Get set up listing the models and the pods](assets/edgeai-start.gif)
 
-The workshop in the shared browser: the Introduction, then Get set up, where the model and the pod to rent are chosen.
+The Introduction, then Get set up, where the model and pod are chosen.
 
 ## What is in this repository
 
@@ -42,8 +33,7 @@ The workshop in the shared browser: the Introduction, then Get set up, where the
 
 ## Use
 
-Needs Node.js 20 or newer, the OpenSSH client, .NET 10, a RunPod API key (`RUNPOD_API_KEY`, or added on Get set up) and an AI
-assistant. In PowerShell (the launcher downloads the skill from this repository; answer yes when it asks):
+Needs Node.js 20+, the OpenSSH client, .NET 10, a RunPod API key and an AI assistant. In PowerShell (answer yes when the launcher asks):
 
 ```
 mkdir $HOME\EdgeAI -Force; cd $HOME\EdgeAI
@@ -72,9 +62,7 @@ node tools/helper.mjs
 
 ## The website is the skill, simulated
 
-The published pages in `site/` are the ones the skill serves. With no helper behind them, `build/offline.js` stands in: Run replays the output a recorded
-run printed (`build/replay.json`), a pod or server starts and stops in the browser tab only, and the fields that take a key or a password are locked.
-After a new recorded run, `npm run capture` keeps what it printed (personal details replaced, and it stops if one is left), then `npm run build`.
+The pages in `site/` are the ones the skill serves. Online, `build/offline.js` stands in: Run replays a recorded run (`build/replay.json`), and key and password fields are locked. After a new run: `npm run capture` (replaces personal details), then `npm run build`.
 
 ## Reference and credit
 
@@ -85,18 +73,9 @@ their owners; this project is not affiliated with or endorsed by them.
 <!-- contributing:start v=1 ai -->
 ## Contributing
 
-This is a free and open source project under the [0BSD License](LICENSE). You are free to use, share and change it, even in a paid service.
+Free and open source under the [0BSD License](LICENSE).
 
-**Code contributions are not accepted.** Only the maintainer changes this repository.
-
-If you want to change something:
-
-1. **Fork** the repository and make the change in your fork.
-2. Open an issue in this repository with a link to your fork, so others can find it. You can also use an issue to suggest a feature or report a problem.
-
-Your fork may be used as a reference when the maintainer works on the issue (you will be credited in the release notes), but it will not be merged as it is. Contributions written by an LLM without your own review are not welcome.
-
-Issues for bug fixes and fine-tuning are handled when time is available, so please be patient.
+**Code contributions are not accepted.** To suggest a change, fork the repository and open an issue with a link to your fork; report problems and ideas there too. A fork may be used as a reference (you are credited in the release notes) but is not merged. Unreviewed LLM-written contributions are not welcome. Issues are handled when time is available.
 <!-- contributing:end -->
 
 ## License

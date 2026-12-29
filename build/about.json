@@ -23,17 +23,17 @@
   },
   "edition": {
     "title": "Hands-on, self-paced",
-    "text": "A personal, hands-on learning path. Every lesson is written for this project, explains why each step exists, asks you to predict before you run, and checks what you learned. With the skill running on your PC, the steps can be run for you, one at a time, inside one workspace folder."
+    "text": "Predict each step, run it, then check what you learned."
   },
   "overview": {
-    "text": "You look at a GPU server, serve a model on it through an OpenAI-compatible API, measure how throughput changes with concurrency and with a second GPU, and put a router and an AI agent in front of it. Each step is a command you run and a result you check.",
+    "text": "Serve a model, measure concurrency and a second GPU, then add a router and an agent.",
     "modules": []
   },
   "preparation": [
     {
       "id": "runpod",
       "title": "A RunPod account and API key",
-      "text": "The lessons run on a GPU pod rented from RunPod. It costs money for as long as it exists; each pod shows its price and asks before it starts. NVIDIA GPUs only for now."
+      "text": "A rented NVIDIA pod, paid while it exists. Each shows its price and asks first."
     },
     {
       "id": "pc",

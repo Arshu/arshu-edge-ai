@@ -384,17 +384,13 @@ function introPage(about, index, css) {
     w.repoUrl && `<strong>${esc(w.repoLabel || 'Material')}:</strong> ${link(w.repoUrl, w.sourceRepo)}${w.repoNote ? ` (${esc(w.repoNote)})` : ''}`,
   ].filter(Boolean);
   const history = ev.previous?.length ? `<h2>Earlier sessions</h2>${list(ev.previous.map((p) => [p.date, p.time, p.venue, p.format].filter(Boolean).map(esc).join(', ')))}` : '';
-  const hero = ev.mode === 'online' ? about.edition.text : [ev.kind, when && `${when}.`, ev.venue && `${ev.venue}.`].filter(Boolean).join(' ');
   const body = `
 ${about.status === 'draft' ? `<div class="draftnote"><strong>Draft.</strong> ${esc(about.statusText)}</div>` : ''}
 <p class="eyebrow">${esc(ev.mode === 'online' ? about.edition.title : modeLabel)}</p>
 <h1>${esc(ev.title || w.title)}</h1>
-<p class="lead">${esc(w.title)}: ${esc(w.subtitle)}</p>
-<div class="hero good"><p>${esc(hero)}</p></div>
 ${ev.notes?.length ? list(ev.notes.map(esc)) : ''}
 
-<h2>What you will do</h2>
-<p>${esc(about.overview.text)}${ev.mode === 'online' ? '' : ` ${esc(about.edition.text)}`}</p>
+<p class="lead">${esc(about.overview.text)}${ev.mode === 'online' ? '' : ` ${esc(about.edition.text)}`}</p>
 ${list((about.overview.modules || []).map((m) => `<strong>${esc(m.name)}</strong>: ${esc(m.text)}`))}
 
 <h2>About this session and the workshop</h2>${list(facts)}
@@ -405,10 +401,9 @@ ${history}
 ${list(prep.map((p) => `<strong>${esc(p.title)}.</strong> ${esc(p.text)}`))}
 
 <h2>Two ways to take it</h2>
-<p>Read the lessons anywhere, or run them: each step then runs on a GPU pod you rent from RunPod.</p>
 <div class="two">
-<div class="card static"><h3>Read online</h3><p>Open the pages in any browser: they are the pages the skill serves, simulated. Read each lesson, predict, answer the check questions, and press <strong>Run</strong> to see what a recorded run printed. Nothing runs on any computer, nothing is rented, and nothing leaves your browser.</p></div>
-<div class="card static"><h3>With the workshop skill</h3><p>Install the launcher and the skill (see <a href="setup.html">Get set up</a>). The same pages then open from your own PC: you choose the model and the pod on Get set up, rent the pod from the lesson, and get a <strong>Run</strong> button on each step. Your key and settings stay in the workspace folder.</p></div>
+<div class="card static"><h3>Read online</h3><p>Predict and answer in any browser. <strong>Run</strong> shows a recorded run's output; nothing runs or is rented.</p></div>
+<div class="card static"><h3>With the workshop skill</h3><p><a href="setup.html">Get set up</a>, choose a model and pod, then <strong>Run</strong> each step. Your key stays in the workspace folder.</p></div>
 </div>
 
 <div class="row"><a class="btn" href="setup.html">Get set up</a><a class="btn alt" href="lessons.html">Browse the lessons</a></div>
@@ -443,7 +438,7 @@ function setupPage(about, index, css) {
 </section>
 <section id="pods" class="ui" hidden>
 <h2 class="ui-title">Which RunPod pod?</h2>
-<p class="ui-sub">What Start a pod on a lesson rents. Nothing is rented on this page. If your pod's GPU is not free, or costs more than your limit, nothing is rented: it is never swapped for another.</p>
+<p class="ui-sub">What Start a pod rents. If that GPU is not free or costs over your limit, nothing is rented.</p>
 <span class="ui-label">Modules 1, 2, 3 and 5 (one GPU)</span><div class="rows podlist" data-role="single"></div>
 <span class="ui-label">Module 4 (two GPUs)</span><div class="rows podlist" data-role="multi"></div>
 <form class="podadd" autocomplete="off"><span class="ui-label">Add your own</span>
@@ -505,11 +500,11 @@ function analysisPage(about, index, css) {
 <section class="ui"><h2 class="ui-title">Pods on your RunPod account now</h2><p class="ui-sub accountsays">Looking.</p>
 <div class="actions"><button type="button" class="btn alt podcheck">Check for pods now</button><span class="ui-sub podchecked" role="status"></span></div>
 ${table('account', ['Pod', 'Started by', 'GPU', 'An hour', 'Running since', 'Running for'])}
-<p class="ui-sub">Look here before removing a pod anywhere else: another workshop may be using it. Each workshop removes only the pods it started. It is also checked every 30 seconds while this page is open, and every 5 minutes while the helper runs. A pod over an hour old is flagged; whether it is doing any work cannot be seen.</p></section>
+<p class="ui-sub">Another workshop may be using a pod; each removes only its own. Pods over an hour old are flagged.</p></section>
 <section class="ui"><h2 class="ui-title">Pod history</h2><p class="ui-sub usagetotal"></p>
 ${table('pods', ['Started', 'Pod', 'Started by', 'GPU', 'An hour', 'Time limit', 'Existed for', 'Estimated cost', 'Billed by RunPod', 'Steps run'])}
-<p class="ui-sub">You pay for the time a pod exists, not for its time limit. Estimated cost is the hourly price times that time. Billed by RunPod is its own record, storage included: it is posted some time later and can still grow. "At most" means the pod was not seen being removed.</p></section>
-<section class="ui"><h2 class="ui-title">Steps</h2><p class="ui-sub">Time the steps themselves ran. Only time on a pod has a price; the rest of a pod's time is waiting and reading, and it is billed too.</p>
+<p class="ui-sub">Estimate: hourly price times the time the pod existed. RunPod's bill arrives later and includes storage. "At most": removal was not seen.</p></section>
+<section class="ui"><h2 class="ui-title">Steps</h2><p class="ui-sub">Time the steps ran. A pod's idle time is billed too.</p>
 ${table('steps', ['Lesson or tab', 'Where', 'Steps run', 'Failed', 'Time running', 'Cost while running'])}</section>
 <section class="ui"><h2 class="ui-title">Your computers over SSH</h2><p class="ui-sub">Connections made on Get set up. They have no hourly price.</p>
 ${table('ssh', ['Computer', 'Connections', 'Failed', 'Time connecting', 'Last'])}</section>
@@ -537,7 +532,7 @@ function lessonsPage(index, lessons, css) {
   const cards = lessons.map((l) => `<a class="card" href="${esc(l.id)}.html"><h2>${esc(l.title)}</h2><p>${esc(l.outcome)}</p>
 <p class="meta"><span>Runs on: ${esc(l.runsOn)}</span><span>About ${l.minutes} minutes${l.minutesNote && l.minutesNote !== 'estimate' ? ` (${esc(l.minutesNote)})` : ''}</span></p>${l.pod ? `<p class="meta"><span>${esc(podNote[l.pod])}</span></p>` : ''}<p class="prog" data-prog="${esc(l.id)}">Not started</p></a>`).join('\n');
   const body = `<p class="eyebrow">${esc(index.eyebrow || index.title)}</p><h1>Lessons</h1>
-<p class="lead">Each lesson is written for this project, with a prediction before, plain-words explanations after, and questions to check yourself. The steps run on a rented RunPod pod: do <a href="setup.html">Get set up</a> first. A pod always shows its price and asks before it starts.</p>
+<p class="lead">Predict, run, then check yourself. Steps run on a paid RunPod pod; do <a href="setup.html">Get set up</a> first.</p>
 <div class="cards">${cards}</div>`;
   const script = `(async () => { const H = window.__HELPER; if (!H) return;
 try {
