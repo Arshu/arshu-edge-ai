@@ -101,10 +101,11 @@
 
   <section>
     <h2>Start it</h2>
-    <p class="note">Needs Claude Code signed in, .NET 10, Node.js 20+, the OpenSSH client and a RunPod API key; no GPU on your PC. In PowerShell:</p>
+    <p class="note">Needs Claude Code, Codex or pi signed in, .NET 10, Node.js 20+, the OpenSSH client and a RunPod API key; no GPU on your PC. In PowerShell:</p>
     <pre class="cmd"><code>mkdir $HOME\EdgeAI -Force; cd $HOME\EdgeAI
 iwr https://raw.githubusercontent.com/Arshu/ArshuLauncher/main/csharp/Tools/ArshuLauncher/runArshuLauncher.cs -OutFile runArshuLauncher.cs
 dotnet run runArshuLauncher.cs -- --harness claude --skill arshu-edge-ai --newterminal</code></pre>
+    <p class="note">Pass <code>--harness codex</code> or <code>pi</code> for those.</p>
     <p class="note">For a model on your own GPU, see <a href="https://localai.arshucs.com">Local AI Learning</a>.</p>
   </section>
 

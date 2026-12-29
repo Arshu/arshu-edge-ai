@@ -33,7 +33,7 @@ The Introduction, then Get set up, where the model and pod are chosen.
 
 ## Use
 
-Needs Node.js 20+, the OpenSSH client, .NET 10, a RunPod API key and an AI assistant. In PowerShell (answer yes when the launcher asks):
+Needs Node.js 20+, the OpenSSH client, .NET 10, a RunPod API key and Claude Code, Codex or pi (pass `--harness codex` or `pi`). In PowerShell (answer yes when the launcher asks):
 
 ```
 mkdir $HOME\EdgeAI -Force; cd $HOME\EdgeAI
