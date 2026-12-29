@@ -15,7 +15,7 @@ The workspace is the folder the launcher was started from. Run every command fro
 
 1. **Dependencies.** Node.js 20 or newer (`node --version`) and the OpenSSH client (`ssh`, `ssh-keygen`). If one is missing, tell the learner and stop. In a clone only: if `node_modules/marked` is missing, run `npm install --omit=dev`, and if `site/module-1.html` is missing, run `npm run build`.
 2. **Start the helper in the background** (Bash tool with `run_in_background: true`): `node <helper>`. It prints one ready line, `workshop-helper ready: http://127.0.0.1:<port>/index.html`. Read it once for the port. If a helper of this workspace is already running, reuse it.
-3. **Open the pages.** Load the `arshu-browser` skill and drive **this session's** browser: its port is `cdp` in `.arshu/arshu-launcher/session.json`, passed as `ARSHU_CDP` or `--cdp` on every call (without it the skill uses port 9222, which may be another session's). Start the cost bar (`costbar start`), then `open http://127.0.0.1:<port>/index.html`.
+3. **Open the pages.** Load the `arshu-browser` skill and drive **this session's** browser: its port is `cdp` in `.arshu/arshu-launcher/session.json`, passed as `ARSHU_CDP` or `--cdp` on every call (without it the skill uses port 9222, which may be another session's). Start the cost bar (`costbar start`), then `open http://127.0.0.1:<port>/index.html --name arshu-edge-ai` (the workshop keeps one tab of its own).
 4. **Tell the learner what comes next**, in two or three lines: **Get set up** (RunPod key, model, pod), then **Module 1**.
 
 ## Walkthrough and verification
