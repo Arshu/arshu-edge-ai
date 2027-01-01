@@ -197,12 +197,14 @@ try {
   const helper = readJson(path.join(LOCAL, 'helper.json'), null);
   if (!helper) throw new Error('no helper: start the workshop first');
   base = helper.url;
-  const session = readJson(path.join(WORKSPACE, '.arshu', 'arshu-launcher', 'session.json'), null);
+  const session = readJson(process.env.SKILL_SESSION || '', null)
+    ?? readJson(path.join(WORKSPACE, '.agent-session', 'session.json'), null)
+    ?? readJson(path.join(WORKSPACE, '.arshu', 'arshu-launcher', 'session.json'), null);
   const cdp = process.env.ARSHU_CDP || session?.cdp;
   if (!cdp) throw new Error('no session browser: start the launcher first');
   let run = parts.filter((p) => !only.length || only.includes(p.id));
   if (!run.length) throw new Error('no such part: ' + only.join(' '));
-  const { chromium } = createRequire(import.meta.url)(path.join(os.homedir(), '.arshu-browser', 'node', 'node_modules', 'playwright-core'));
+  const { chromium } = createRequire(import.meta.url)(path.join(session?.playwright || path.join(os.homedir(), '.arshu-browser', 'node'), 'node_modules', 'playwright-core'));
   browser = await chromium.connectOverCDP(cdp);
   page = await browser.contexts()[0].newPage();
   await page.emulateMedia({ colorScheme: null });   // or attaching turns a dark browser's page light
